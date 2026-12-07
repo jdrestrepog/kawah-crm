@@ -1,4 +1,4 @@
-# Kawah CRM — Spec inicial (v0.4)
+# Kawah CRM — Spec inicial (v0.5)
 
 Dec 7, 2026 · @Juan David Rpo
 
@@ -46,7 +46,7 @@ El usuario principal es un equipo pequeño que usa el CRM a diario desde el comp
 | Gerente | Jefe de ventas o de punto | Revisa embudo, carga de casos y desempeño; ve todo en la empresa | \[C\] |
 | Vendedor | Asesor de Kawah, encargado de eventos en un restaurante, vendedor en tienda de tecnología | Registra leads, avanza oportunidades, agenda tareas; ve sus registros y los compartidos con su equipo | \[C\] |
 | Soporte | Soporte de Kawah, mesero líder, técnico de tienda | Gestiona solicitudes de soporte, consultas e incidentes; consulta historial de compras | \[C\] |
-| Superadministrador de plataforma | Equipo Kawah que opera el SaaS | Crea empresas, gestiona planes y soporte de plataforma; sin acceso a datos de clientes salvo autorización | \[S\] rol; \[C\] reglas de acceso |
+| Superadministrador de plataforma | Equipo Kawah que opera el SaaS (el primero es el propietario del producto) | Crea una o muchas empresas, invita a su administrador, las suspende o reactiva; entra a una empresa cliente solo con autorización y auditoría | \[C\] |
 
 Segmentos de empresa cliente:
 
@@ -116,7 +116,7 @@ Como referencia aproximada aportada por Kawah, algunos POS colombianos publican 
 
 ## Flujos principales
 
-Cinco flujos cubren el uso diario; todos ocurren dentro de una sola empresa y respetan sus permisos \[S\].
+Seis flujos cubren el uso diario; todos ocurren dentro de una sola empresa y respetan sus permisos \[S\].
 
 ### F1. De lead a cliente
 
@@ -146,6 +146,18 @@ Cinco flujos cubren el uso diario; todos ocurren dentro de una sola empresa y re
 
 1. Al entrar, cada usuario ve sus tareas de hoy y vencidas, casos asignados y oportunidades sin actividad reciente.
 2. Marca tareas como hechas o las reprograma en un clic.
+
+### F6. Alta de una empresa y entrada como soporte
+
+1. El superadministrador abre el panel de plataforma y ve el directorio de empresas: nombre, NIT, estado y fecha de alta. No ve sus registros \[C\].
+2. Crea una empresa con nombre, NIT y correo y nombre de su administrador inicial. La empresa nace con el pipeline de Ventas y los motivos de pérdida por defecto \[C\].
+3. El administrador recibe la invitación. Al registrarse con ese correo, queda dentro de su empresa con rol administrador. Si el correo ya tenía usuario sin empresa, se vincula de inmediato \[C\].
+4. Puede suspender una empresa: sus usuarios pierden el acceso hasta que se reactive. La empresa interna de Kawah no se suspende \[C\].
+5. **Entrar a una empresa** \[C\]:
+   - **Kawah (empresa interna):** el superadministrador también es su administrador y entra directo.
+   - **Empresa cliente:** el administrador del cliente autoriza el acceso con motivo, alcance (solo lectura o lectura y escritura) y duración. Con la autorización vigente, el superadministrador elige "Entrar como soporte" y trabaja dentro de esa empresa con un aviso visible permanente y un botón para salir.
+   - **Emergencia:** sin autorización previa, solo con motivo escrito; queda registrada y se notifica al administrador del cliente.
+   - Toda entrada y salida queda en el registro de auditoría con usuario, empresa, motivo, alcance y duración.
 
 ## Entidades y relaciones
 
@@ -185,6 +197,8 @@ Todas las entidades pertenecen a una sola empresa; no existen registros comparti
 | Compra POS | Copia de lectura de una venta del POS | N:1 vínculo; fecha, total, estado, sede cuando exista; productos y cantidades bajo demanda; sin datos de tarjeta ni de pago sensibles | \[C\] |
 | Resumen de compras | Acumulado por cuenta: total comprado, cantidad de compras, última compra, ticket promedio | 1:1 cuenta y POS | \[C\] |
 | Registro de auditoría | Acceso de Kawah a datos de un cliente | Guarda usuario, empresa, motivo, alcance y duración | \[C\] |
+| Superadministrador | Persona del equipo Kawah con acceso a la plataforma | Independiente de las empresas; puede ser además usuario de la empresa interna | \[C\] |
+| Invitación | Alta pendiente de un usuario en una empresa | N:1 empresa; correo, nombre, rol; vence a los 14 días \[S\]; se acepta al registrarse | \[C\] |
 | Reporte | Vista agregada sobre las entidades | Lee datos de la empresa actual únicamente; filtrable por sistema de origen | \[C aislamiento; S filtro\] |
 
 La atención (solicitudes de soporte, consultas e incidentes) se gestiona en el CRM como casos \[C\]. Una misma cuenta puede tener vínculos con KawahPOS y con Kawah Tech; cómo se muestran juntas sus compras se define con el inventario de tablas.
@@ -214,7 +228,9 @@ La prioridad indica qué entra al MVP: P0 = imprescindible, P1 = deseable en el 
 | RF-17 | Filtros por fecha, responsable, estado y sistema de origen en reportes | P1 | \[S\] |
 | RF-18 | Importar leads, cuentas y contactos desde CSV con validación | P0 | \[S\] |
 | RF-19 | Administrar usuarios, roles, permisos, equipos y etapas dentro de la empresa | P0 | \[C\] |
-| RF-20 | Alta de nuevas empresas por el superadministrador de Kawah | P0 | \[S\] |
+| RF-20 | El superadministrador crea una o muchas empresas con su administrador inicial, las lista, suspende y reactiva | P0 | \[C\] |
+| RF-20a | Invitaciones de usuario por correo: el superadministrador invita al administrador inicial; el administrador invita al resto | P0 | \[C\] |
+| RF-20b | Entrar a una empresa como soporte: directo en Kawah; en clientes con autorización vigente o emergencia; aviso visible y salida en un clic | P0 | \[C\] |
 | RF-21 | Acceso de soporte de Kawah a datos de un cliente solo con autorización del cliente, motivo, alcance y duración; solo lectura cuando baste; auditado | P0 | \[C\] |
 | RF-22 | Registrar y notificar al cliente los accesos urgentes por excepción | P0 | \[C\] |
 | RF-23 | Interfaz en español, adaptable a celular | P0 | \[S\] |
@@ -232,7 +248,8 @@ El aislamiento entre empresas no admite excepciones \[C\]. El stack es React y S
 
 - Cada registro pertenece a exactamente una empresa; toda lectura, búsqueda, reporte, importación y exportación se filtra por la empresa del usuario \[C\].
 - El aislamiento se aplica en la base de datos y el servidor, no solo en la interfaz \[C aislamiento; S dónde se aplica\].
-- Un usuario pertenece a una empresa en el MVP; usuarios en varias empresas quedan para después \[S\].
+- Un usuario pertenece a una empresa en el MVP; usuarios en varias empresas quedan para después \[S\]. El superadministrador es la excepción: no pertenece a ninguna empresa cliente y solo entra a ellas como soporte (F6) \[C\].
+- Una empresa suspendida no da acceso a ninguno de sus usuarios \[C\].
 - Las conexiones con los POS son seguras y sus credenciales son por empresa \[C conexión segura; S por empresa\].
 - El modelo de datos deja espacio para sedes dentro de una empresa \[C\].
 - Pruebas automatizadas de aislamiento antes de cada versión \[S\].
@@ -484,6 +501,7 @@ Las preguntas de las dos primeras versiones quedaron resueltas el 7 de diciembre
 | Roles y permisos | Administrador, gerente, vendedor y soporte, con la matriz de permisos y exportación acordada |
 | Visibilidad | Vendedores: propios y compartidos con su equipo; gerentes y administradores: toda la empresa |
 | Acceso de Kawah | Solo con autorización del cliente, temporal, auditado; excepciones urgentes registradas y notificadas |
+| Superadministrador | Rol confirmado. Crea una o muchas empresas e invita a su administrador; entra a Kawah directo y a clientes como soporte autorizado (F6) |
 | Pipeline | Nuevo → Intento de contacto → Contactado → Calificado → Demostración agendada → Demostración realizada → Propuesta → Negociación → Ganado o Perdido; Seguimiento futuro; motivo obligatorio en Perdido |
 | Metas de ventas | Por vendedor: 20 prospectos y 5 demostraciones por semana; primer contacto en menos de 1 hora hábil en el 90 % de entrantes |
 | Sedes | No existen hoy en los POS; el modelo debe poder incorporarlas |
