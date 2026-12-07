@@ -30,7 +30,7 @@ CRM multiempresa de la suite Kawah. Kawah es la primera empresa que lo usa (fase
 - Montos en COP, pesos enteros, mostrados como `$1.250.000` con números tabulares.
 - Fechas en `timestamptz` (UTC); mostrar y agrupar por día en `America/Bogota`.
 - Migraciones SQL en `supabase/migrations/YYYYMMDDHHMMSS_descripcion.sql`.
-- Identidad visual: sección "Identidad visual" del spec (Figtree, Petróleo #0F766E, botones primarios en Grafito, sin sombras ni degradados). Ícono en `docs/assets/icono-crm-1024.png`.
+- Identidad visual: sistema de diseño de la familia Kawah en [docs/spec-diseno.md](docs/spec-diseno.md) (Figtree, acento Petróleo #0F766E, botones primarios en Grafito, sin degradados). Ícono en `docs/assets/icono-crm-1024.png`.
 
 ## 5. Alcance actual: fase 0
 
