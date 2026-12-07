@@ -1,5 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import { Clock } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/cn';
 import { formatBogotaDate, formatCOP } from '@/lib/format';
@@ -34,7 +35,13 @@ export function OpportunityCard({ opportunity, stages, ownerName, onMove, overla
       )}
     >
       <p className="font-semibold text-foreground">{opportunity.name}</p>
-      <p className="truncate text-sm text-muted-foreground">{opportunity.accounts?.name ?? '—'}</p>
+      <Link
+        to={`/cuentas/${opportunity.account_id}`}
+        onPointerDown={(e) => e.stopPropagation()}
+        className="block truncate text-sm text-muted-foreground hover:text-brand"
+      >
+        {opportunity.accounts?.name ?? '—'}
+      </Link>
       <p className="mt-2 text-right font-semibold text-foreground tabular-nums">{formatCOP(opportunity.amount)}</p>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="truncate">{ownerName}</span>

@@ -11,6 +11,12 @@ const LeadsPage = lazy(() => import('@/features/leads').then((m) => ({ default: 
 const OpportunitiesPage = lazy(() =>
   import('@/features/opportunities').then((m) => ({ default: m.OpportunitiesPage })),
 );
+const AccountsPage = lazy(() =>
+  import('@/features/accounts').then((m) => ({ default: m.AccountsPage })),
+);
+const AccountDetailPage = lazy(() =>
+  import('@/features/accounts').then((m) => ({ default: m.AccountDetailPage })),
+);
 const PlatformPage = lazy(() =>
   import('@/features/platform').then((m) => ({ default: m.PlatformPage })),
 );
@@ -86,6 +92,8 @@ export function AppRoutes() {
           <Route path="/" element={company ? <MyDayPlaceholder /> : <Navigate to="/plataforma" replace />} />
           {company && <Route path="/leads" element={<LeadsPage />} />}
           {company && <Route path="/oportunidades" element={<OpportunitiesPage />} />}
+          {company && <Route path="/cuentas" element={<AccountsPage />} />}
+          {company && <Route path="/cuentas/:id" element={<AccountDetailPage />} />}
           <Route
             path="/configuracion"
             element={
