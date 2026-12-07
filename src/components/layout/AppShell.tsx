@@ -1,4 +1,16 @@
-import { Building, Building2, KanbanSquare, LifeBuoy, LogOut, Menu, Settings, Sun, UserPlus, X } from 'lucide-react';
+import {
+  BarChart3,
+  Building,
+  Building2,
+  KanbanSquare,
+  LifeBuoy,
+  LogOut,
+  Menu,
+  Settings,
+  Sun,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthProvider';
@@ -15,7 +27,12 @@ export function AppShell({ children }: AppShellProps) {
 
   const navItems = [
     { to: '/', label: 'Mi día', icon: Sun, show: Boolean(company) },
-    { to: '/leads', label: 'Leads', icon: UserPlus, show: Boolean(company) && profile?.role !== 'support' },
+    {
+      to: '/leads',
+      label: 'Leads',
+      icon: UserPlus,
+      show: Boolean(company) && profile?.role !== 'support',
+    },
     {
       to: '/oportunidades',
       label: 'Oportunidades',
@@ -25,6 +42,7 @@ export function AppShell({ children }: AppShellProps) {
     },
     { to: '/cuentas', label: 'Cuentas', icon: Building, show: Boolean(company) },
     { to: '/casos', label: 'Casos', icon: LifeBuoy, show: Boolean(company) },
+    { to: '/reportes', label: 'Reportes', icon: BarChart3, show: Boolean(company) },
     {
       to: '/configuracion',
       label: 'Configuración',

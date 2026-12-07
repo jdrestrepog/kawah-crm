@@ -536,3 +536,10 @@ Las preguntas de las dos primeras versiones quedaron resueltas el 7 de diciembre
 - [ ] Actividades y Mi día: registrar una llamada, WhatsApp, visita, correo o reunión sobre un lead en Nuevo lo pasa a Intento de contacto y fija el primer contacto con la hora en que ocurrió; una nota no cuenta como contacto. Una oportunidad abierta sin actividad en 7 días aparece en Mi día. El recordatorio de tareas es la propia vista Mi día (vencidas y de hoy); no hay notificaciones push ni por correo en el MVP. Valores supuestos para validar \[S\].
 - [ ] Casos: estados Abierto, En curso, Esperando al cliente, Resuelto y Cerrado; prioridades Baja, Normal, Alta y Urgente; número consecutivo por empresa; resolver o cerrar exige escribir la resolución; la primera actividad (no nota) o el primer cambio de estado cuenta como primera respuesta. El vendedor ve los casos de sus cuentas sin poder editarlos. Estados fijos por ahora; el spec pide configurables \[S\].
 - [ ] Orígenes de lead: la lista sugerida (registro manual, WhatsApp, formulario web, referido, evento, redes sociales, importación, otro) es un supuesto; ¿se configura por empresa? \[S\]
+
+### Notas de implementación: reportes (fase 0)
+
+- [S] Una oportunidad cuenta como "demo" cuando entra a una etapa marcada `counts_as_demo` (por defecto, "Demo realizada").
+- [S] Las semanas van de lunes a domingo en America/Bogota. La semana en curso se muestra como parcial.
+- [S] Los tiempos de casos (primera respuesta y resolución) se miden en horas calendario, no en horas hábiles.
+- [S] El rango por defecto son las últimas 4 semanas. "Clientes con más compras" queda pendiente de la integración con KawahPOS.
