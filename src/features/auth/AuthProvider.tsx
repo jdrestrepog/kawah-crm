@@ -16,6 +16,8 @@ interface AuthContextValue {
   session: Session | null;
   profile: UserProfile | null;
   company: Company | null;
+  /** Superadministrador de plataforma (equipo Kawah). */
+  isPlatformAdmin: boolean;
   loading: boolean;
   signOut: () => Promise<void>;
 }
@@ -26,14 +28,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [company, setCompany] = useState<Company | null>(null);
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
   async function loadProfileAndCompany(userId: string) {
-    const { data: profileData } = await supabase
-      .from('user_profiles')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle();
+    const [{ data: profileData }, { data: platformAdmin }] = await Promise.all([
+      supabase.from('user_profiles').select('*').eq('id', userId).maybeSingle(),
+      supabase.rpc('am_i_platform_admin'),
+    ]);
+
+    setIsPlatformAdmin(platformAdmin === true);
 
     setProfile(profileData ?? null);
 
@@ -69,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           setProfile(null);
           setCompany(null);
+          setIsPlatformAdmin(false);
         }
         setLoading(false);
       },
@@ -85,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, profile, company, loading, signOut }}>
+    <AuthContext.Provider value={{ session, profile, company, isPlatformAdmin, loading, signOut }}>
       {children}
     </AuthContext.Provider>
   );

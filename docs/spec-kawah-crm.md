@@ -531,3 +531,5 @@ Las preguntas de las dos primeras versiones quedaron resueltas el 7 de diciembre
 - [ ] Pipeline: ¿las etapas Nuevo a Calificado son estados del lead y la oportunidad nace en Calificado, o todo el recorrido es un solo pipeline?
 - [ ] Horario hábil de Kawah para medir el primer contacto en menos de 1 hora.
 - [ ] Exportación del gerente: ¿activada o desactivada por defecto?
+- [ ] Envío automático del correo de invitación al crear una empresa o invitar un usuario (requiere una función de servidor con la llave de servicio). Mientras tanto se invita desde Supabase → Authentication → Invite user \[S\].
+- [ ] Orígenes de lead: la lista sugerida (registro manual, WhatsApp, formulario web, referido, evento, redes sociales, importación, otro) es un supuesto; ¿se configura por empresa? \[S\]

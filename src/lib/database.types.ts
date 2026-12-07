@@ -158,7 +158,9 @@ export type Database = {
         Row: {
           business_hours: NonNullable<Json>
           created_at: string
+          created_by: string | null
           id: string
+          is_internal: boolean
           name: string
           nit: string | null
           status: Database["public"]["Enums"]["company_status"]
@@ -168,7 +170,9 @@ export type Database = {
         Insert: {
           business_hours?: NonNullable<Json>
           created_at?: string
+          created_by?: string | null
           id?: string
+          is_internal?: boolean
           name: string
           nit?: string | null
           status?: Database["public"]["Enums"]["company_status"]
@@ -177,13 +181,69 @@ export type Database = {
         Update: {
           business_hours?: NonNullable<Json>
           created_at?: string
+          created_by?: string | null
           id?: string
+          is_internal?: boolean
           name?: string
           nit?: string | null
           status?: Database["public"]["Enums"]["company_status"]
           updated_at?: string
         }
         Relationships: []
+      }
+      company_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_user_id: string | null
+          can_export: boolean
+          company_id: string
+          created_at: string
+          email: string
+          email_normalized: string | null
+          expires_at: string
+          full_name: string
+          id: string
+          invited_by: string | null
+          role: Database["public"]["Enums"]["user_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          can_export?: boolean
+          company_id: string
+          created_at?: string
+          email: string
+          email_normalized?: never
+          expires_at?: string
+          full_name: string
+          id?: string
+          invited_by?: string | null
+          role: Database["public"]["Enums"]["user_role"]
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          can_export?: boolean
+          company_id?: string
+          created_at?: string
+          email?: string
+          email_normalized?: never
+          expires_at?: string
+          full_name?: string
+          id?: string
+          invited_by?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_invitations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       contacts: {
         Row: {
@@ -744,6 +804,31 @@ export type Database = {
           },
         ]
       }
+      platform_admins: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          is_active: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          is_active?: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          is_active?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       platform_support_access_logs: {
         Row: {
           actor_user_id: string
@@ -922,6 +1007,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      am_i_platform_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       business_minutes_between: {
         Args: { p_company_id: string; p_from: string; p_to: string }
         Returns: number
@@ -940,6 +1029,22 @@ export type Database = {
       normalize_document: { Args: { p: string }; Returns: string }
       normalize_email: { Args: { p: string }; Returns: string }
       normalize_phone: { Args: { p: string }; Returns: string }
+      platform_create_company: {
+        Args: {
+          p_admin_email: string
+          p_admin_full_name: string
+          p_name: string
+          p_nit: string
+        }
+        Returns: Json
+      }
+      platform_set_company_status: {
+        Args: {
+          p_company_id: string
+          p_status: Database["public"]["Enums"]["company_status"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       account_kind: "business" | "person"
