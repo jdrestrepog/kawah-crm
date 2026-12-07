@@ -1,4 +1,4 @@
-import type { UserRole } from './database.types';
+import type { UserRole } from './db';
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   admin: 'Administrador',
