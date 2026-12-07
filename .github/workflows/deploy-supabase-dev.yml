@@ -1,5 +1,6 @@
 name: Deploy Supabase DEV
 
+# Aplica migraciones pendientes en el proyecto Supabase DEV al hacer merge a dev
 on:
   push:
     branches: [dev]
