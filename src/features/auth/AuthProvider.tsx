@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { Database } from '../../lib/database.types';
 import { supabase } from '../../lib/supabase';
@@ -16,76 +10,104 @@ interface AuthContextValue {
   session: Session | null;
   profile: UserProfile | null;
   company: Company | null;
+  /** Superadministrador de plataforma (equipo Kawah). */
+  isPlatformAdmin: boolean;
+  /** Error al cargar perfil o empresa; nunca se trata como "sin empresa" en silencio. */
+  loadError: string | null;
   loading: boolean;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [company, setCompany] = useState<Company | null>(null);
-  const [loading, setLoading] = useState(true);
+interface UserContext {
+  profile: UserProfile | null;
+  company: Company | null;
+  isPlatformAdmin: boolean;
+}
 
-  async function loadProfileAndCompany(userId: string) {
-    const { data: profileData } = await supabase
-      .from('user_profiles')
+async function loadUserContext(userId: string): Promise<UserContext> {
+  const [profileRes, platformRes] = await Promise.all([
+    supabase.from('user_profiles').select('*').eq('id', userId).maybeSingle(),
+    supabase.rpc('am_i_platform_admin'),
+  ]);
+  if (profileRes.error) throw new Error(`Perfil: ${profileRes.error.message}`);
+  if (platformRes.error) throw new Error(`Plataforma: ${platformRes.error.message}`);
+
+  let company: Company | null = null;
+  if (profileRes.data) {
+    const companyRes = await supabase
+      .from('companies')
       .select('*')
-      .eq('id', userId)
+      .eq('id', profileRes.data.company_id)
       .maybeSingle();
-
-    setProfile(profileData ?? null);
-
-    if (profileData) {
-      const { data: companyData } = await supabase
-        .from('companies')
-        .select('*')
-        .eq('id', profileData.company_id)
-        .maybeSingle();
-      setCompany(companyData ?? null);
-    } else {
-      setCompany(null);
-    }
+    if (companyRes.error) throw new Error(`Empresa: ${companyRes.error.message}`);
+    company = companyRes.data;
   }
 
+  return { profile: profileRes.data, company, isPlatformAdmin: platformRes.data === true };
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [sessionReady, setSessionReady] = useState(false);
+  const [context, setContext] = useState<UserContext | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const userId = session?.user.id ?? null;
+
+  // 1. Sesión: el callback de Supabase solo guarda la sesión (consultar aquí puede bloquear el cliente).
   useEffect(() => {
-    let active = true;
-
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!active) return;
+    supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
-      if (data.session?.user) {
-        await loadProfileAndCompany(data.session.user.id);
-      }
-      if (active) setLoading(false);
+      setSessionReady(true);
     });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setSessionReady(true);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      async (_event, nextSession) => {
-        setSession(nextSession);
-        if (nextSession?.user) {
-          await loadProfileAndCompany(nextSession.user.id);
-        } else {
-          setProfile(null);
-          setCompany(null);
-        }
-        setLoading(false);
-      },
-    );
-
+  // 2. Perfil, empresa y rol de plataforma: se cargan cuando cambia el usuario.
+  useEffect(() => {
+    if (!userId) {
+      setContext(null);
+      setLoadError(null);
+      return;
+    }
+    let active = true;
+    setContext(null);
+    setLoadError(null);
+    loadUserContext(userId)
+      .then((ctx) => active && setContext(ctx))
+      .catch((error: unknown) => {
+        if (!active) return;
+        setLoadError(error instanceof Error ? error.message : 'Error desconocido');
+        setContext({ profile: null, company: null, isPlatformAdmin: false });
+      });
     return () => {
       active = false;
-      listener.subscription.unsubscribe();
     };
-  }, []);
+  }, [userId]);
 
   async function signOut() {
     await supabase.auth.signOut();
   }
 
+  const loading = !sessionReady || (userId !== null && context === null);
+
   return (
-    <AuthContext.Provider value={{ session, profile, company, loading, signOut }}>
+    <AuthContext.Provider
+      value={{
+        session,
+        profile: context?.profile ?? null,
+        company: context?.company ?? null,
+        isPlatformAdmin: context?.isPlatformAdmin ?? false,
+        loadError,
+        loading,
+        signOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

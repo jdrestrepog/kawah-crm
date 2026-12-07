@@ -1,4 +1,4 @@
-import { LogOut, Menu, Settings, Sun, X } from 'lucide-react';
+import { Building, Building2, KanbanSquare, LifeBuoy, LogOut, Menu, Settings, Sun, UserPlus, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthProvider';
@@ -10,17 +10,28 @@ interface AppShellProps {
 }
 
 export function AppShell({ children }: AppShellProps) {
-  const { profile, company, signOut } = useAuth();
+  const { profile, company, isPlatformAdmin, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
-    { to: '/', label: 'Mi día', icon: Sun, show: true },
+    { to: '/', label: 'Mi día', icon: Sun, show: Boolean(company) },
+    { to: '/leads', label: 'Leads', icon: UserPlus, show: Boolean(company) && profile?.role !== 'support' },
+    {
+      to: '/oportunidades',
+      label: 'Oportunidades',
+      icon: KanbanSquare,
+      // Soporte no administra oportunidades (matriz de permisos del spec)
+      show: Boolean(company) && profile?.role !== 'support',
+    },
+    { to: '/cuentas', label: 'Cuentas', icon: Building, show: Boolean(company) },
+    { to: '/casos', label: 'Casos', icon: LifeBuoy, show: Boolean(company) },
     {
       to: '/configuracion',
       label: 'Configuración',
       icon: Settings,
       show: profile ? canConfigureCompany(profile.role) : false,
     },
+    { to: '/plataforma', label: 'Plataforma', icon: Building2, show: isPlatformAdmin },
   ].filter((item) => item.show);
 
   const sidebarContent = (
