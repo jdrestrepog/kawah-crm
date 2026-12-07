@@ -30,7 +30,7 @@ CRM multiempresa de la suite Kawah. Kawah es la primera empresa que lo usa (fase
 - Montos en COP, pesos enteros, mostrados como `$1.250.000` con números tabulares.
 - Fechas en `timestamptz` (UTC); mostrar y agrupar por día en `America/Bogota`.
 - Migraciones SQL en `supabase/migrations/YYYYMMDDHHMMSS_descripcion.sql`.
-- Identidad visual: sección "Identidad visual" del spec (Figtree, Petróleo #0F766E, botones primarios en Grafito, sin sombras ni degradados). Ícono en `docs/assets/icono-crm-1024.png`.
+- Identidad visual: sistema de diseño de la familia Kawah en [docs/spec-diseno.md](docs/spec-diseno.md) (Figtree, acento Petróleo #0F766E, botones primarios en Grafito, sin degradados). Ícono en `docs/assets/icono-crm-1024.png`.
 
 ## 5. Alcance actual: fase 0
 
@@ -43,6 +43,7 @@ La integración con KawahPOS espera decisiones abiertas (ver "Decisiones y pregu
 - Antes de un cambio grande: plan corto y esperar aprobación.
 - No inventar requisitos. Si el spec no lo dice, preguntar o marcarlo como supuesto.
 - Cada PR: migración + RLS + pruebas de aislamiento + tipos generados, cuando aplique.
+- **Git:** el propietario sube siempre los cambios. El agente puede hacer commits locales, pero nunca hace `push`, no abre PR ni hace merge. Al terminar cada ajuste, deja el trabajo listo y avisa qué commits quedan pendientes de subir.
 
 ## 7. Lineamientos de frontend
 

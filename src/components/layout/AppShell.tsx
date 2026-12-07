@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthProvider';
 import { canConfigureCompany, ROLE_LABELS } from '../../lib/permissions';
-import { BrandMark } from '../ui/BrandMark';
+import { KawahLogo } from '../brand/KawahLogo';
 
 interface AppShellProps {
   children: ReactNode;
@@ -24,13 +24,13 @@ export function AppShell({ children }: AppShellProps) {
   ].filter((item) => item.show);
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-ink text-[#F2F2F4]">
-      <div className="flex items-center justify-between px-5 py-5 border-b border-[#333438]">
-        <BrandMark variant="dark" />
+    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+      <div className="flex items-center justify-between px-5 py-5 border-b border-sidebar-border">
+        <KawahLogo tone="on-dark" />
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="md:hidden text-[#A1A1A6] hover:text-white"
+          className="md:hidden text-sidebar-muted hover:text-sidebar-foreground"
           aria-label="Cerrar menú"
         >
           <X className="h-5 w-5" />
@@ -38,8 +38,8 @@ export function AppShell({ children }: AppShellProps) {
       </div>
 
       {company && (
-        <div className="px-5 py-3 border-b border-[#333438]">
-          <p className="text-[12px] font-semibold uppercase tracking-wide text-[#A1A1A6]">
+        <div className="px-5 py-3 border-b border-sidebar-border">
+          <p className="text-[12px] font-semibold uppercase tracking-wide text-sidebar-muted">
             Empresa
           </p>
           <p className="mt-0.5 text-sm font-medium truncate">{company.name}</p>
@@ -56,8 +56,8 @@ export function AppShell({ children }: AppShellProps) {
             className={({ isActive }) =>
               `relative flex items-center gap-3 px-5 py-2.5 text-sm font-medium transition-colors ${
                 isActive
-                  ? 'text-white bg-[#242528] before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[3px] before:bg-brand-dark'
-                  : 'text-[#A1A1A6] hover:text-white hover:bg-[#242528]/60'
+                  ? 'text-sidebar-foreground bg-sidebar-accent before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[3px] before:bg-sidebar-brand'
+                  : 'text-sidebar-muted hover:text-sidebar-foreground hover:bg-sidebar-accent/60'
               }`
             }
           >
@@ -67,19 +67,17 @@ export function AppShell({ children }: AppShellProps) {
         ))}
       </nav>
 
-      <div className="border-t border-[#333438] p-4">
+      <div className="border-t border-sidebar-border p-4">
         {profile && (
           <div className="mb-3 px-1">
             <p className="text-sm font-medium truncate">{profile.full_name}</p>
-            <p className="text-xs text-[#A1A1A6]">
-              {ROLE_LABELS[profile.role]}
-            </p>
+            <p className="text-xs text-sidebar-muted">{ROLE_LABELS[profile.role]}</p>
           </div>
         )}
         <button
           type="button"
           onClick={signOut}
-          className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-[#A1A1A6] hover:bg-[#242528] hover:text-white cursor-pointer"
+          className="flex w-full items-center gap-2 rounded-control px-2 py-2 text-sm text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground cursor-pointer"
         >
           <LogOut className="h-4 w-4" />
           <span>Cerrar sesión</span>
@@ -89,7 +87,7 @@ export function AppShell({ children }: AppShellProps) {
   );
 
   return (
-    <div className="min-h-screen flex bg-bg">
+    <div className="min-h-screen flex bg-background">
       {/* Sidebar desktop */}
       <aside className="hidden md:block w-60 shrink-0">{sidebarContent}</aside>
 
@@ -108,22 +106,20 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Contenido principal */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="md:hidden flex items-center justify-between border-b border-border px-4 py-3 bg-bg">
+        <header className="md:hidden flex items-center justify-between border-b border-border px-4 py-3 bg-background">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="text-ink"
+            className="text-foreground"
             aria-label="Abrir menú"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <BrandMark variant="light" />
+          <KawahLogo tone="auto" />
           <div className="w-5" />
         </header>
 
-        <main className="flex-1 p-6 md:p-8 max-w-6xl w-full mx-auto">
-          {children}
-        </main>
+        <main className="flex-1 p-6 md:p-8 max-w-6xl w-full mx-auto">{children}</main>
       </div>
     </div>
   );

@@ -1,31 +1,160 @@
 @import "tailwindcss";
 
+/* Fuentes locales (sin Google Fonts por red) — docs/spec-diseno.md §3 */
+@import "@fontsource/figtree/400.css";
+@import "@fontsource/figtree/500.css";
+@import "@fontsource/figtree/600.css";
+@import "@fontsource/figtree/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/* Modo oscuro por clase .dark, igual que la familia Kawah */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Tokens de la familia Kawah (docs/spec-diseno.md §2).
+ * Regla de oro: --primary es Grafito; --brand (Petróleo) solo para la pierna
+ * de la K, el indicador activo del sidebar, foco, enlaces y detalles de marca.
+ */
+:root {
+  --background: hsl(240 11% 96%);          /* Niebla #F5F5F7 */
+  --foreground: hsl(240 3% 12%);           /* Grafito #1D1D1F */
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(240 3% 12%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(240 3% 12%);
+  --primary: hsl(240 3% 12%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(240 5% 93%);
+  --secondary-foreground: hsl(240 3% 12%);
+  --accent: hsl(240 5% 93%);
+  --accent-foreground: hsl(240 3% 12%);
+  --muted: hsl(240 5% 94%);
+  --muted-foreground: hsl(240 2% 44%);     /* #6E6E73 */
+  --border: hsl(240 10% 90%);              /* #E3E3E8 */
+  --input: hsl(240 10% 90%);
+  --destructive: hsl(0 72% 51%);           /* #DC2626 */
+  --destructive-foreground: hsl(0 0% 100%);
+  --success: hsl(142 71% 45%);
+  --warning: hsl(38 92% 50%);
+  --pending: hsl(45 93% 47%);
+
+  /* Acento del producto: Petróleo */
+  --brand: #0f766e;
+  --ring: #0f766e;                         /* Foco en Petróleo (decisión ?3) */
+
+  /* Estados de negocio: texto e íconos con contraste AA (decisión ?4) */
+  --state-won: #15803d;
+  --state-risk: #b45309;
+  --state-lost: #dc2626;
+
+  /* Sidebar Grafito */
+  --sidebar: hsl(240 3% 12%);
+  --sidebar-foreground: hsl(240 8% 95%);
+  --sidebar-muted: hsl(240 3% 64%);
+  --sidebar-accent: hsl(240 3% 18%);
+  --sidebar-border: hsl(240 3% 20%);
+  --sidebar-brand: #5eead4;
+
+  /* Sombra solo para menús y diálogos flotantes (decisión ?2) */
+  --shadow-floating: 0 8px 24px hsl(240 3% 12% / 0.08), 0 1px 3px hsl(240 3% 12% / 0.05);
+}
+
+.dark {
+  --background: hsl(220 6% 10%);          /* #191A1C */
+  --foreground: hsl(240 8% 95%);          /* #F2F2F4 */
+  --card: hsl(225 6% 13%);                /* #1F2023 */
+  --card-foreground: hsl(240 8% 95%);
+  --popover: hsl(225 6% 13%);
+  --popover-foreground: hsl(240 8% 95%);
+  --primary: hsl(240 8% 95%);
+  --primary-foreground: hsl(240 3% 12%);
+  --secondary: hsl(228 5% 18%);
+  --secondary-foreground: hsl(240 8% 95%);
+  --accent: hsl(228 5% 18%);
+  --accent-foreground: hsl(240 8% 95%);
+  --muted: hsl(228 5% 16%);
+  --muted-foreground: hsl(240 3% 64%);    /* #A1A1A6 */
+  --border: hsl(228 4% 21%);              /* #333438 */
+  --input: hsl(228 4% 21%);
+  --destructive: hsl(0 91% 71%);
+  --destructive-foreground: hsl(240 3% 12%);
+
+  --brand: #5eead4;
+  --ring: #5eead4;
+
+  --state-won: #4ade80;
+  --state-risk: #fbbf24;
+  --state-lost: hsl(0 91% 71%);
+
+  --sidebar: hsl(220 7% 8%);
+  --shadow-floating: 0 8px 24px hsl(0 0% 0% / 0.4);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-pending: var(--pending);
+  --color-brand: var(--brand);
+  --color-state-won: var(--state-won);
+  --color-state-risk: var(--state-risk);
+  --color-state-lost: var(--state-lost);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-brand: var(--sidebar-brand);
+
+  --shadow-floating: var(--shadow-floating);
+}
+
 @theme {
-  /* Colores Kawah CRM (modo claro) */
-  --color-bg: #ffffff;
-  --color-panel: #f5f5f7;
-  --color-ink: #1d1d1f;
-  --color-ink-secondary: #6e6e73;
-  --color-border: #e3e3e8;
-  --color-brand: #0f766e;
-  --color-brand-dark: #5eead4;
+  /* Radios (decisión ?5): controles 10 px, tarjetas 16 px, chips 999 px */
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
+  --radius-chip: 999px;
 
-  /* Estados semánticos */
-  --color-state-won: #15803d;
-  --color-state-risk: #b45309;
-  --color-state-lost: #dc2626;
-
-  /* Tipografía */
   --font-sans: "Figtree", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
   body {
     font-family: var(--font-sans);
     font-size: 15px;
-    color: var(--color-ink);
-    background-color: var(--color-bg);
+    color: var(--foreground);
+    background-color: var(--background);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 

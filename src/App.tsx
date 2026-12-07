@@ -12,13 +12,13 @@ function MyDayPlaceholder() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[28px] font-bold text-ink">Mi día</h1>
-        <p className="mt-1 text-sm text-ink-secondary">
+        <h1 className="text-[28px] font-bold text-foreground">Mi día</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           {profile?.full_name} · {company?.name}
         </p>
       </div>
-      <div className="rounded-[16px] border border-border p-8 text-center">
-        <p className="text-ink-secondary">
+      <div className="rounded-card border border-border bg-card p-8 text-center">
+        <p className="text-muted-foreground">
           Base multiempresa y permisos listos. Las tareas, leads y oportunidades
           llegarán en las siguientes entregas.
         </p>
@@ -32,7 +32,7 @@ function AppRoutes() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-bg text-ink-secondary text-sm">
+      <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground text-sm">
         Cargando...
       </div>
     );
