@@ -3,7 +3,12 @@ import { addDaysToDate } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import type { TaskFormValues } from '../schemas/task-schema';
 
-export type TaskParent = { kind: 'lead'; id: string } | { kind: 'account'; id: string };
+export type TaskParent =
+  | { kind: 'lead'; id: string }
+  | { kind: 'account'; id: string }
+  | { kind: 'case'; id: string };
+
+const TASK_PARENT_COLUMN = { lead: 'lead_id', account: 'account_id', case: 'case_id' } as const;
 
 export const taskKeys = {
   all: ['tasks'] as const,
@@ -15,7 +20,7 @@ export const taskKeys = {
 };
 
 const TASK_COLUMNS =
-  'id, title, notes, due_date, due_time, status, assigned_to, lead_id, account_id, opportunity_id, accounts(name), leads(first_name, last_name, business_name)' as const;
+  'id, title, notes, due_date, due_time, status, assigned_to, lead_id, account_id, opportunity_id, accounts(name), leads(first_name, last_name, business_name), case_id, cases(number, subject)' as const;
 
 /** Mis tareas abiertas: vencidas, de hoy y de los próximos 7 días. */
 export function myTasksQuery(companyId: string, userId: string, today: string) {
@@ -46,7 +51,7 @@ export function parentTasksQuery(companyId: string, parent: TaskParent) {
       const { data, error } = await supabase
         .from('tasks')
         .select(TASK_COLUMNS)
-        .eq(parent.kind === 'lead' ? 'lead_id' : 'account_id', parent.id)
+        .eq(TASK_PARENT_COLUMN[parent.kind], parent.id)
         .eq('status', 'open')
         .order('due_date')
         .limit(50);
@@ -62,6 +67,7 @@ export async function createTask(companyId: string, values: TaskFormValues, pare
     ...values,
     lead_id: parent?.kind === 'lead' ? parent.id : null,
     account_id: parent?.kind === 'account' ? parent.id : null,
+    case_id: parent?.kind === 'case' ? parent.id : null,
   });
   if (error) throw error;
 }

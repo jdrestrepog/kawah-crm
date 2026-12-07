@@ -7,6 +7,7 @@ import type { TaskRow } from '../api/tasks-api';
 import { useTaskActions } from '../hooks/useTaskActions';
 
 function relatedLabel(task: TaskRow): { to: string; label: string } | null {
+  if (task.case_id && task.cases) return { to: `/casos/${task.case_id}`, label: `Caso #${task.cases.number}` };
   if (task.account_id && task.accounts) return { to: `/cuentas/${task.account_id}`, label: task.accounts.name };
   if (task.lead_id && task.leads) {
     const l = task.leads;

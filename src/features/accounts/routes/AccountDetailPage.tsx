@@ -9,9 +9,16 @@ import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { ActivityPanel } from '@/features/activities';
 import { useAuth } from '@/features/auth/AuthProvider';
+import {
+  accountCasesQuery,
+  CASE_STATUS_LABELS,
+  CASE_STATUS_TONES,
+  CaseFormDialog,
+} from '@/features/cases';
 import { TaskPanel } from '@/features/tasks';
 import { membersQuery } from '@/features/users';
 import { formatBogotaDate, formatCOP } from '@/lib/format';
+import { canManageCases } from '@/lib/permissions';
 import { accountDetailQuery, accountKeys, archiveAccount, type AccountDetail } from '../api/accounts-api';
 import { ACCOUNT_KIND_LABELS, ACCOUNT_STATUS_LABELS, ACCOUNT_STATUS_TONES } from '../account-labels';
 import { AccountFormDialog } from '../components/AccountFormDialog';
@@ -62,6 +69,8 @@ export function AccountDetailPage() {
   const [editing, setEditing] = useState(false);
   const [contact, setContact] = useState<Contact | null | undefined>(undefined);
   const [archiving, setArchiving] = useState(false);
+  const [creatingCase, setCreatingCase] = useState(false);
+  const cases = useQuery({ ...accountCasesQuery(companyId, id), enabled: Boolean(companyId && id) });
 
   const archive = useMutation({
     mutationFn: () => archiveAccount(id),
@@ -196,6 +205,36 @@ export function AccountDetailPage() {
             </Section>
           )}
 
+          <Section
+            title="Casos"
+            action={
+              profile && canManageCases(profile.role) ? (
+                <Button size="sm" variant="secondary" onClick={() => setCreatingCase(true)}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Nuevo caso
+                </Button>
+              ) : undefined
+            }
+          >
+            {cases.data && cases.data.length > 0 ? (
+              <ul className="divide-y divide-border">
+                {cases.data.map((k) => (
+                  <li key={k.id} className="py-3 first:pt-0 last:pb-0">
+                    <Link to={`/casos/${k.id}`} className="flex items-center justify-between gap-3 hover:text-brand">
+                      <span className="min-w-0 truncate">
+                        <span className="mr-2 font-mono text-sm text-muted-foreground">#{k.number}</span>
+                        {k.subject}
+                      </span>
+                      <Badge tone={CASE_STATUS_TONES[k.status]}>{CASE_STATUS_LABELS[k.status]}</Badge>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">Sin casos.</p>
+            )}
+          </Section>
+
           <Section title="Compras">
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <ShoppingBag className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -227,6 +266,7 @@ export function AccountDetailPage() {
       </div>
 
       <AccountFormDialog open={editing} onClose={() => setEditing(false)} account={a} />
+      <CaseFormDialog open={creatingCase} onClose={() => setCreatingCase(false)} account={{ id: a.id, name: a.name }} />
       <ContactFormDialog accountId={a.id} contact={contact} isFirst={contacts.length === 0} onClose={() => setContact(undefined)} />
       <Dialog
         open={archiving}

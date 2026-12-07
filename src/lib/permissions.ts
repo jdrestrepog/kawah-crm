@@ -16,3 +16,8 @@ export function canExportData(role: UserRole, canExportFlag: boolean): boolean {
   if (role === 'manager') return canExportFlag;
   return false;
 }
+
+/** Admin, gerente y soporte gestionan casos; el vendedor solo los ve (matriz del spec). */
+export function canManageCases(role: UserRole): boolean {
+  return role === 'admin' || role === 'manager' || role === 'support';
+}

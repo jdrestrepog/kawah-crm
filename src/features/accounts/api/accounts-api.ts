@@ -179,3 +179,18 @@ export async function updateContact(accountId: string, id: string, values: Conta
   const { error } = await supabase.from('contacts').update(values).eq('id', id);
   if (error) throw error;
 }
+
+/** Opciones para elegir una cuenta en formularios (máx. 20, búsqueda por nombre). */
+export function accountPickerQuery(companyId: string, q: string) {
+  return queryOptions({
+    queryKey: [...accountKeys.company(companyId), 'picker', q] as const,
+    queryFn: async () => {
+      let query = supabase.from('accounts').select('id, name').is('archived_at', null).order('name').limit(20);
+      const term = sanitize(q);
+      if (term) query = query.ilike('name', `%${term}%`);
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+  });
+}

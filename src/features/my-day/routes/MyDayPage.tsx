@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ErrorState, LoadingState, PageHeader } from '@/components/ui/States';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { CASE_PRIORITY_LABELS, CASE_PRIORITY_TONES, CASE_STATUS_LABELS, myOpenCasesQuery } from '@/features/cases';
 import { myLeadsToContactQuery } from '@/features/leads';
 import { myQuietOpportunitiesQuery, NO_ACTIVITY_DAYS } from '@/features/opportunities';
 import { myTasksQuery, TaskFormDialog, TaskItem, type TaskRow } from '@/features/tasks';
@@ -58,6 +59,7 @@ export function MyDayPage() {
 
   const tasks = useQuery({ ...myTasksQuery(companyId, userId, today), enabled });
   const leads = useQuery({ ...myLeadsToContactQuery(companyId, userId), enabled: enabled && !isSupport });
+  const cases = useQuery({ ...myOpenCasesQuery(companyId, userId), enabled });
   const quiet = useQuery({ ...myQuietOpportunitiesQuery(companyId, userId), enabled: enabled && !isSupport });
 
   const overdue = tasks.data?.filter((t) => t.due_date < today) ?? [];
@@ -164,9 +166,38 @@ export function MyDayPage() {
             </Section>
           )}
 
-          <Section title="Casos asignados">
-            <p className="text-sm text-muted-foreground">Los casos de soporte llegan en la próxima entrega.</p>
-          </Section>
+          {(isSupport || (cases.data?.length ?? 0) > 0) && (
+            <Section title="Casos asignados" count={cases.data?.length}>
+              {cases.isPending ? (
+                <LoadingState />
+              ) : cases.isError ? (
+                <ErrorState error={cases.error} onRetry={() => cases.refetch()} />
+              ) : cases.data.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No tienes casos abiertos.</p>
+              ) : (
+                <ul className="divide-y divide-border">
+                  {cases.data.map((k) => (
+                    <li key={k.id} className="py-2.5 first:pt-0 last:pb-0">
+                      <Link to={`/casos/${k.id}`} className="flex items-center justify-between gap-3 hover:text-brand">
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-foreground">
+                            <span className="mr-1.5 font-mono text-xs text-muted-foreground">#{k.number}</span>
+                            {k.subject}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {k.accounts?.name} · {CASE_STATUS_LABELS[k.status]} · {timeAgo(k.opened_at)}
+                          </p>
+                        </div>
+                        {k.priority !== 'normal' && (
+                          <Badge tone={CASE_PRIORITY_TONES[k.priority]}>{CASE_PRIORITY_LABELS[k.priority]}</Badge>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Section>
+          )}
         </div>
       </div>
 

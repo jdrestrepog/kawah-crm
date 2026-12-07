@@ -16,14 +16,19 @@ interface Props {
   parent: ActivityParent;
   /** Llaves extra a refrescar (p. ej. la lista de leads, cuyo estado cambia al registrar contacto). */
   invalidateKeys?: readonly (readonly unknown[])[];
+  /** Solo historial, sin formulario (p. ej. vendedor viendo un caso). */
+  readOnly?: boolean;
 }
 
 /** Registrar lo que pasó (incluido WhatsApp a mano, RF-15) y ver el historial. */
-export function ActivityPanel({ parent, invalidateKeys = [] }: Props) {
+export function ActivityPanel({ parent, invalidateKeys = [], readOnly = false }: Props) {
   const { company } = useAuth();
   const companyId = company?.id ?? '';
   const queryClient = useQueryClient();
-  const activities = useQuery({ ...activitiesQuery(companyId, parent), enabled: Boolean(companyId) });
+  const activities = useQuery({
+    ...activitiesQuery(companyId, parent),
+    enabled: Boolean(companyId),
+  });
   const members = useQuery({ ...membersQuery(companyId), enabled: Boolean(companyId) });
 
   const {
@@ -44,7 +49,9 @@ export function ActivityPanel({ parent, invalidateKeys = [] }: Props) {
     mutationFn: (values: ActivityFormValues) => createActivity(companyId, parent, values),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['activities', companyId] });
-      await Promise.all(invalidateKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      await Promise.all(
+        invalidateKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      );
     },
   });
 
@@ -53,7 +60,9 @@ export function ActivityPanel({ parent, invalidateKeys = [] }: Props) {
       await mutation.mutateAsync(values);
       reset({ type: values.type, body: '', occurred_at: nowForDateTimeInput() });
     } catch (error) {
-      setError('root', { message: error instanceof Error ? error.message : 'No se pudo registrar.' });
+      setError('root', {
+        message: error instanceof Error ? error.message : 'No se pudo registrar.',
+      });
     }
   }
 
@@ -61,42 +70,57 @@ export function ActivityPanel({ parent, invalidateKeys = [] }: Props) {
 
   return (
     <div className="space-y-5">
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
-        <div role="radiogroup" aria-label="Tipo de actividad" className="flex flex-wrap gap-2">
-          {ACTIVITY_TYPES.map(({ value, label, icon: Icon }) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={selectedType === value}
-              onClick={() => setValue('type', value)}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-chip border px-3 py-1.5 text-sm',
-                selectedType === value
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border text-foreground hover:bg-accent',
-              )}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              {label}
-            </button>
-          ))}
-        </div>
-        <Textarea
-          aria-label="Qué pasó"
-          aria-invalid={Boolean(errors.body)}
-          placeholder={selectedType === 'whatsapp' ? 'Resume la conversación de WhatsApp' : '¿Qué pasó? ¿Qué sigue?'}
-          {...register('body')}
-        />
-        {errors.body && <p className="text-xs text-state-lost">{errors.body.message}</p>}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Input type="datetime-local" aria-label="Cuándo ocurrió" className="h-9 w-auto text-sm" {...register('occurred_at')} />
-          <Button type="submit" size="sm" disabled={isSubmitting}>
-            {isSubmitting ? 'Guardando…' : 'Registrar'}
-          </Button>
-        </div>
-        {errors.root && <p role="alert" className="text-sm text-state-lost">{errors.root.message}</p>}
-      </form>
+      {!readOnly && (
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
+          <div role="radiogroup" aria-label="Tipo de actividad" className="flex flex-wrap gap-2">
+            {ACTIVITY_TYPES.map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={selectedType === value}
+                onClick={() => setValue('type', value)}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-chip border px-3 py-1.5 text-sm',
+                  selectedType === value
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border text-foreground hover:bg-accent',
+                )}
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
+          <Textarea
+            aria-label="Qué pasó"
+            aria-invalid={Boolean(errors.body)}
+            placeholder={
+              selectedType === 'whatsapp'
+                ? 'Resume la conversación de WhatsApp'
+                : '¿Qué pasó? ¿Qué sigue?'
+            }
+            {...register('body')}
+          />
+          {errors.body && <p className="text-xs text-state-lost">{errors.body.message}</p>}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Input
+              type="datetime-local"
+              aria-label="Cuándo ocurrió"
+              className="h-9 w-auto text-sm"
+              {...register('occurred_at')}
+            />
+            <Button type="submit" size="sm" disabled={isSubmitting}>
+              {isSubmitting ? 'Guardando…' : 'Registrar'}
+            </Button>
+          </div>
+          {errors.root && (
+            <p role="alert" className="text-sm text-state-lost">
+              {errors.root.message}
+            </p>
+          )}
+        </form>
+      )}
 
       {activities.isError ? (
         <p className="text-sm text-state-lost">No se pudo cargar el historial.</p>
@@ -111,7 +135,10 @@ export function ActivityPanel({ parent, invalidateKeys = [] }: Props) {
                 </span>
                 <p className="text-sm">
                   <span className="font-semibold text-foreground">{label}</span>{' '}
-                  <span className="text-muted-foreground" title={formatBogotaDateTime(a.occurred_at)}>
+                  <span
+                    className="text-muted-foreground"
+                    title={formatBogotaDateTime(a.occurred_at)}
+                  >
                     · {timeAgo(a.occurred_at)} · {memberName(a.owner_id)}
                   </span>
                 </p>

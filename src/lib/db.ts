@@ -21,3 +21,6 @@ export type OpportunityStatus = Enums<'opportunity_status'>;
 export type StageKind = Enums<'stage_kind'>;
 export type ActivityType = Enums<'activity_type'>;
 export type TaskStatus = Enums<'task_status'>;
+export type CaseType = Enums<'case_type'>;
+export type CasePriority = Enums<'case_priority'>;
+export type CaseStatus = Enums<'case_status'>;

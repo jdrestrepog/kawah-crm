@@ -1,4 +1,4 @@
-import { Building, Building2, KanbanSquare, LogOut, Menu, Settings, Sun, UserPlus, X } from 'lucide-react';
+import { Building, Building2, KanbanSquare, LifeBuoy, LogOut, Menu, Settings, Sun, UserPlus, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthProvider';
@@ -24,6 +24,7 @@ export function AppShell({ children }: AppShellProps) {
       show: Boolean(company) && profile?.role !== 'support',
     },
     { to: '/cuentas', label: 'Cuentas', icon: Building, show: Boolean(company) },
+    { to: '/casos', label: 'Casos', icon: LifeBuoy, show: Boolean(company) },
     {
       to: '/configuracion',
       label: 'Configuración',

@@ -8,9 +8,15 @@ import type { ActivityFormValues } from '../schemas/activity-schema';
 export type ActivityParent =
   | { kind: 'lead'; id: string }
   | { kind: 'account'; id: string }
-  | { kind: 'opportunity'; id: string };
+  | { kind: 'opportunity'; id: string }
+  | { kind: 'case'; id: string };
 
-const PARENT_COLUMN = { lead: 'lead_id', account: 'account_id', opportunity: 'opportunity_id' } as const;
+const PARENT_COLUMN = {
+  lead: 'lead_id',
+  account: 'account_id',
+  opportunity: 'opportunity_id',
+  case: 'case_id',
+} as const;
 
 export const activityKeys = {
   all: ['activities'] as const,
@@ -50,6 +56,7 @@ export async function createActivity(
     lead_id: parent.kind === 'lead' ? parent.id : null,
     account_id: parent.kind === 'account' ? parent.id : null,
     opportunity_id: parent.kind === 'opportunity' ? parent.id : null,
+    case_id: parent.kind === 'case' ? parent.id : null,
   });
   if (error) throw error;
 }

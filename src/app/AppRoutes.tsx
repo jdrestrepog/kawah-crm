@@ -17,6 +17,10 @@ const AccountsPage = lazy(() =>
 const AccountDetailPage = lazy(() =>
   import('@/features/accounts').then((m) => ({ default: m.AccountDetailPage })),
 );
+const CasesPage = lazy(() => import('@/features/cases').then((m) => ({ default: m.CasesPage })));
+const CaseDetailPage = lazy(() =>
+  import('@/features/cases').then((m) => ({ default: m.CaseDetailPage })),
+);
 const MyDayPage = lazy(() => import('@/features/my-day').then((m) => ({ default: m.MyDayPage })));
 const PlatformPage = lazy(() =>
   import('@/features/platform').then((m) => ({ default: m.PlatformPage })),
@@ -82,6 +86,8 @@ export function AppRoutes() {
           {company && <Route path="/oportunidades" element={<OpportunitiesPage />} />}
           {company && <Route path="/cuentas" element={<AccountsPage />} />}
           {company && <Route path="/cuentas/:id" element={<AccountDetailPage />} />}
+          {company && <Route path="/casos" element={<CasesPage />} />}
+          {company && <Route path="/casos/:id" element={<CaseDetailPage />} />}
           <Route
             path="/configuracion"
             element={
