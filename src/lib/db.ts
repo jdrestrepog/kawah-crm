@@ -18,3 +18,4 @@ export type CompanyStatus = Enums<'company_status'>;
 export type SourceSystem = Enums<'source_system'>;
 export type LeadStatus = Enums<'lead_status'>;
 export type OpportunityStatus = Enums<'opportunity_status'>;
+export type StageKind = Enums<'stage_kind'>;

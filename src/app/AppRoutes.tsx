@@ -8,6 +8,9 @@ import { LoginPage } from '@/features/auth/LoginPage';
 
 // Carga diferida por funcionalidad (docs/lineamientos-frontend.md §5)
 const LeadsPage = lazy(() => import('@/features/leads').then((m) => ({ default: m.LeadsPage })));
+const OpportunitiesPage = lazy(() =>
+  import('@/features/opportunities').then((m) => ({ default: m.OpportunitiesPage })),
+);
 const PlatformPage = lazy(() =>
   import('@/features/platform').then((m) => ({ default: m.PlatformPage })),
 );
@@ -82,6 +85,7 @@ export function AppRoutes() {
         <Routes>
           <Route path="/" element={company ? <MyDayPlaceholder /> : <Navigate to="/plataforma" replace />} />
           {company && <Route path="/leads" element={<LeadsPage />} />}
+          {company && <Route path="/oportunidades" element={<OpportunitiesPage />} />}
           <Route
             path="/configuracion"
             element={

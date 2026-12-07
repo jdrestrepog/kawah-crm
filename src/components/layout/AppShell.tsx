@@ -1,4 +1,4 @@
-import { Building2, LogOut, Menu, Settings, Sun, UserPlus, X } from 'lucide-react';
+import { Building2, KanbanSquare, LogOut, Menu, Settings, Sun, UserPlus, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthProvider';
@@ -15,7 +15,14 @@ export function AppShell({ children }: AppShellProps) {
 
   const navItems = [
     { to: '/', label: 'Mi día', icon: Sun, show: Boolean(company) },
-    { to: '/leads', label: 'Leads', icon: UserPlus, show: Boolean(company) },
+    { to: '/leads', label: 'Leads', icon: UserPlus, show: Boolean(company) && profile?.role !== 'support' },
+    {
+      to: '/oportunidades',
+      label: 'Oportunidades',
+      icon: KanbanSquare,
+      // Soporte no administra oportunidades (matriz de permisos del spec)
+      show: Boolean(company) && profile?.role !== 'support',
+    },
     {
       to: '/configuracion',
       label: 'Configuración',

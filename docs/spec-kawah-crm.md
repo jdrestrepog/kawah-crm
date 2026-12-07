@@ -532,4 +532,5 @@ Las preguntas de las dos primeras versiones quedaron resueltas el 7 de diciembre
 - [ ] Horario hábil de Kawah para medir el primer contacto en menos de 1 hora.
 - [ ] Exportación del gerente: ¿activada o desactivada por defecto?
 - [ ] Envío automático del correo de invitación al crear una empresa o invitar un usuario (requiere una función de servidor con la llave de servicio). Mientras tanto se invita desde Supabase → Authentication → Invite user \[S\].
+- [ ] Tablero de oportunidades: muestra ganadas y perdidas de los últimos 30 días, marca como estancada una oportunidad con 14 días o más en la misma etapa y calcula el valor ponderado con la probabilidad de cada etapa (10 %, 25 %, 40 %, 60 %, 80 %). Valores supuestos para validar con el equipo de ventas \[S\].
 - [ ] Orígenes de lead: la lista sugerida (registro manual, WhatsApp, formulario web, referido, evento, redes sociales, importación, otro) es un supuesto; ¿se configura por empresa? \[S\]
