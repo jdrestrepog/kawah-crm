@@ -43,6 +43,7 @@ La integración con KawahPOS espera decisiones abiertas (ver "Decisiones y pregu
 - Antes de un cambio grande: plan corto y esperar aprobación.
 - No inventar requisitos. Si el spec no lo dice, preguntar o marcarlo como supuesto.
 - Cada PR: migración + RLS + pruebas de aislamiento + tipos generados, cuando aplique.
+- **Git:** el propietario sube siempre los cambios. El agente puede hacer commits locales, pero nunca hace `push`, no abre PR ni hace merge. Al terminar cada ajuste, deja el trabajo listo y avisa qué commits quedan pendientes de subir.
 
 ## 7. Lineamientos de frontend
 
