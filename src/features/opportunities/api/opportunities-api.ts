@@ -113,3 +113,26 @@ export async function createOpportunity(
     .insert({ company_id: companyId, pipeline_id: pipelineId, ...values });
   if (error) throw error;
 }
+
+/** Días sin actividad para considerar que una oportunidad necesita atención en Mi día [S]. */
+export const NO_ACTIVITY_DAYS = 7;
+
+export function myQuietOpportunitiesQuery(companyId: string, userId: string) {
+  return queryOptions({
+    queryKey: [...opportunityKeys.company(companyId), 'quiet', userId] as const,
+    queryFn: async () => {
+      const limit = new Date(Date.now() - NO_ACTIVITY_DAYS * 86_400_000).toISOString();
+      const { data, error } = await supabase
+        .from('opportunities')
+        .select('id, name, amount, account_id, last_activity_at, created_at, accounts(name), pipeline_stages(name)')
+        .eq('owner_id', userId)
+        .eq('status', 'open')
+        .is('archived_at', null)
+        .or(`last_activity_at.lt.${limit},and(last_activity_at.is.null,created_at.lt.${limit})`)
+        .order('last_activity_at', { nullsFirst: true })
+        .limit(20);
+      if (error) throw error;
+      return data;
+    },
+  });
+}

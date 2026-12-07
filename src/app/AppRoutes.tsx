@@ -17,25 +17,13 @@ const AccountsPage = lazy(() =>
 const AccountDetailPage = lazy(() =>
   import('@/features/accounts').then((m) => ({ default: m.AccountDetailPage })),
 );
+const MyDayPage = lazy(() => import('@/features/my-day').then((m) => ({ default: m.MyDayPage })));
 const PlatformPage = lazy(() =>
   import('@/features/platform').then((m) => ({ default: m.PlatformPage })),
 );
 const SettingsPage = lazy(() =>
   import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 );
-
-function MyDayPlaceholder() {
-  const { company, profile } = useAuth();
-  return (
-    <div>
-      <PageHeader title="Mi día" description={`${profile?.full_name ?? ''} · ${company?.name ?? ''}`} />
-      <Card className="p-8 text-center text-muted-foreground">
-        Tus tareas, casos y oportunidades sin actividad llegarán aquí en la próxima entrega. Mientras tanto,
-        empieza por <Link to="/leads" className="text-brand underline">tus leads</Link>.
-      </Card>
-    </div>
-  );
-}
 
 function NotFound() {
   return (
@@ -89,7 +77,7 @@ export function AppRoutes() {
     <AppShell>
       <Suspense fallback={<LoadingState />}>
         <Routes>
-          <Route path="/" element={company ? <MyDayPlaceholder /> : <Navigate to="/plataforma" replace />} />
+          <Route path="/" element={company ? <MyDayPage /> : <Navigate to="/plataforma" replace />} />
           {company && <Route path="/leads" element={<LeadsPage />} />}
           {company && <Route path="/oportunidades" element={<OpportunitiesPage />} />}
           {company && <Route path="/cuentas" element={<AccountsPage />} />}

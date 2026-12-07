@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
+import { ActivityPanel } from '@/features/activities';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { TaskPanel } from '@/features/tasks';
 import { membersQuery } from '@/features/users';
 import { formatBogotaDate, formatCOP } from '@/lib/format';
 import { accountDetailQuery, accountKeys, archiveAccount, type AccountDetail } from '../api/accounts-api';
@@ -115,6 +117,10 @@ export function AccountDetailPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
+          <Section title="Actividad">
+            <ActivityPanel parent={{ kind: 'account', id: a.id }} invalidateKeys={[accountKeys.detail(companyId, a.id)]} />
+          </Section>
+
           <Section
             title="Contactos"
             action={
@@ -198,6 +204,10 @@ export function AccountDetailPage() {
           </Section>
         </div>
 
+        <div className="space-y-4">
+        <Section title="Tareas">
+          <TaskPanel parent={{ kind: 'account', id: a.id }} suggestedTitle={`Seguimiento a ${a.name}`} />
+        </Section>
         <Section title="Datos">
           <dl className="grid gap-4">
             <DataRow label={a.document_type ?? 'Documento'}>
@@ -213,6 +223,7 @@ export function AccountDetailPage() {
             {a.notes && <DataRow label="Notas"><span className="whitespace-pre-line">{a.notes}</span></DataRow>}
           </dl>
         </Section>
+        </div>
       </div>
 
       <AccountFormDialog open={editing} onClose={() => setEditing(false)} account={a} />

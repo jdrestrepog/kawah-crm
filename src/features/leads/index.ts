@@ -1,2 +1,2 @@
 export { LeadsPage } from './routes/LeadsPage';
-export { leadKeys } from './api/leads-api';
+export { leadKeys, myLeadsToContactQuery } from './api/leads-api';

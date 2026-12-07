@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Mail, Pencil, Phone, Plus, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Mail, MessageSquarePlus, Pencil, Phone, Plus, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
@@ -14,6 +14,7 @@ import { formatBogotaDate } from '@/lib/format';
 import { LEADS_PAGE_SIZE, leadsListQuery, type LeadRow } from '../api/leads-api';
 import { ConvertLeadDialog } from '../components/ConvertLeadDialog';
 import { DiscardLeadDialog } from '../components/DiscardLeadDialog';
+import { LeadActivityDialog } from '../components/LeadActivityDialog';
 import { LeadFormDialog } from '../components/LeadFormDialog';
 import { useLeadMutations } from '../hooks/useLeadMutations';
 import {
@@ -47,6 +48,7 @@ export function LeadsPage() {
   const [editing, setEditing] = useState<LeadRow | null | undefined>(undefined);
   const [discarding, setDiscarding] = useState<LeadRow | null>(null);
   const [converting, setConverting] = useState<LeadRow | null>(null);
+  const [following, setFollowing] = useState<LeadRow | null>(null);
 
   const leads = useQuery({ ...leadsListQuery(companyId, filters), enabled: Boolean(companyId) });
   const members = useQuery({ ...membersQuery(companyId), enabled: Boolean(companyId) });
@@ -196,6 +198,10 @@ export function LeadsPage() {
                       <option value="discard">Descartar…</option>
                     </Select>
                   )}
+                  <Button variant="secondary" size="sm" onClick={() => setFollowing(lead)}>
+                    <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
+                    Seguimiento
+                  </Button>
                   {!isLeadClosed(lead.status) && (
                     <Button variant="ghost" size="sm" aria-label={`Editar ${displayName(lead)}`} onClick={() => setEditing(lead)}>
                       <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -226,6 +232,7 @@ export function LeadsPage() {
       <LeadFormDialog open={editing !== undefined} lead={editing} onClose={() => setEditing(undefined)} />
       <DiscardLeadDialog lead={discarding} onClose={() => setDiscarding(null)} />
       <ConvertLeadDialog lead={converting} onClose={() => setConverting(null)} />
+      <LeadActivityDialog lead={following} onClose={() => setFollowing(null)} />
     </div>
   );
 }

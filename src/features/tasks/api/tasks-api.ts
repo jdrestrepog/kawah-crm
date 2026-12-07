@@ -1,0 +1,80 @@
+import { queryOptions } from '@tanstack/react-query';
+import { addDaysToDate } from '@/lib/dates';
+import { supabase } from '@/lib/supabase';
+import type { TaskFormValues } from '../schemas/task-schema';
+
+export type TaskParent = { kind: 'lead'; id: string } | { kind: 'account'; id: string };
+
+export const taskKeys = {
+  all: ['tasks'] as const,
+  company: (companyId: string) => [...taskKeys.all, companyId] as const,
+  myDay: (companyId: string, userId: string, today: string) =>
+    [...taskKeys.company(companyId), 'my-day', userId, today] as const,
+  byParent: (companyId: string, parent: TaskParent) =>
+    [...taskKeys.company(companyId), parent.kind, parent.id] as const,
+};
+
+const TASK_COLUMNS =
+  'id, title, notes, due_date, due_time, status, assigned_to, lead_id, account_id, opportunity_id, accounts(name), leads(first_name, last_name, business_name)' as const;
+
+/** Mis tareas abiertas: vencidas, de hoy y de los próximos 7 días. */
+export function myTasksQuery(companyId: string, userId: string, today: string) {
+  return queryOptions({
+    queryKey: taskKeys.myDay(companyId, userId, today),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('tasks')
+        .select(TASK_COLUMNS)
+        .eq('assigned_to', userId)
+        .eq('status', 'open')
+        .lte('due_date', addDaysToDate(today, 7))
+        .order('due_date')
+        .order('due_time', { nullsFirst: false })
+        .limit(200);
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export type TaskRow = Awaited<ReturnType<NonNullable<ReturnType<typeof myTasksQuery>['queryFn']>>>[number];
+
+export function parentTasksQuery(companyId: string, parent: TaskParent) {
+  return queryOptions({
+    queryKey: taskKeys.byParent(companyId, parent),
+    queryFn: async (): Promise<TaskRow[]> => {
+      const { data, error } = await supabase
+        .from('tasks')
+        .select(TASK_COLUMNS)
+        .eq(parent.kind === 'lead' ? 'lead_id' : 'account_id', parent.id)
+        .eq('status', 'open')
+        .order('due_date')
+        .limit(50);
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export async function createTask(companyId: string, values: TaskFormValues, parent?: TaskParent) {
+  const { error } = await supabase.from('tasks').insert({
+    company_id: companyId,
+    ...values,
+    lead_id: parent?.kind === 'lead' ? parent.id : null,
+    account_id: parent?.kind === 'account' ? parent.id : null,
+  });
+  if (error) throw error;
+}
+
+export async function setTaskDone(id: string, done: boolean) {
+  const { error } = await supabase
+    .from('tasks')
+    .update({ status: done ? 'done' : 'open' })
+    .eq('id', id);
+  if (error) throw error;
+}
+
+export async function rescheduleTask(id: string, dueDate: string) {
+  const { error } = await supabase.from('tasks').update({ due_date: dueDate }).eq('id', id);
+  if (error) throw error;
+}

@@ -19,3 +19,5 @@ export type SourceSystem = Enums<'source_system'>;
 export type LeadStatus = Enums<'lead_status'>;
 export type OpportunityStatus = Enums<'opportunity_status'>;
 export type StageKind = Enums<'stage_kind'>;
+export type ActivityType = Enums<'activity_type'>;
+export type TaskStatus = Enums<'task_status'>;

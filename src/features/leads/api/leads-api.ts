@@ -131,3 +131,23 @@ export async function convertLead(id: string, values: ConvertLeadValues) {
   if (error) throw error;
   return data;
 }
+
+/** Mis leads en Nuevo: los entrantes cuentan para la meta de primer contacto en 1 hora hábil. */
+export function myLeadsToContactQuery(companyId: string, userId: string) {
+  return queryOptions({
+    queryKey: [...leadKeys.all, companyId, 'to-contact', userId] as const,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('leads')
+        .select('id, first_name, last_name, business_name, phone, is_inbound, created_at')
+        .eq('owner_id', userId)
+        .eq('status', 'new')
+        .is('archived_at', null)
+        .order('is_inbound', { ascending: false })
+        .order('created_at')
+        .limit(20);
+      if (error) throw error;
+      return data;
+    },
+  });
+}

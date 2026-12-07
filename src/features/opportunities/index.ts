@@ -1,2 +1,6 @@
 export { OpportunitiesPage } from './routes/OpportunitiesPage';
-export { opportunityKeys } from './api/opportunities-api';
+export {
+  opportunityKeys,
+  myQuietOpportunitiesQuery,
+  NO_ACTIVITY_DAYS,
+} from './api/opportunities-api';

@@ -14,6 +14,61 @@ export type Database = {
   }
   public: {
     Tables: {
+      activities: {
+        Row: {
+          account_id: string | null
+          body: string
+          company_id: string
+          contact_id: string | null
+          created_at: string
+          id: string
+          lead_id: string | null
+          occurred_at: string
+          opportunity_id: string | null
+          owner_id: string
+          source_id: string | null
+          source_system: Database["public"]["Enums"]["source_system"] | null
+          team_id: string | null
+          type: Database["public"]["Enums"]["activity_type"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          body: string
+          company_id: string
+          contact_id?: string | null
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          occurred_at?: string
+          opportunity_id?: string | null
+          owner_id?: string
+          source_id?: string | null
+          source_system?: Database["public"]["Enums"]["source_system"] | null
+          team_id?: string | null
+          type: Database["public"]["Enums"]["activity_type"]
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string | null
+          body?: string
+          company_id?: string
+          contact_id?: string | null
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          occurred_at?: string
+          opportunity_id?: string | null
+          owner_id?: string
+          source_id?: string | null
+          source_system?: Database["public"]["Enums"]["source_system"] | null
+          team_id?: string | null
+          type?: Database["public"]["Enums"]["activity_type"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       accounts: {
         Row: {
           address: string | null
@@ -28,6 +83,7 @@ export type Database = {
           email: string | null
           email_normalized: string | null
           id: string
+          last_activity_at: string | null
           industry: string | null
           kind: Database["public"]["Enums"]["account_kind"]
           name: string
@@ -55,6 +111,7 @@ export type Database = {
           email?: string | null
           email_normalized?: never
           id?: string
+          last_activity_at?: string | null
           industry?: string | null
           kind?: Database["public"]["Enums"]["account_kind"]
           name: string
@@ -81,6 +138,7 @@ export type Database = {
           email?: string | null
           email_normalized?: never
           id?: string
+          last_activity_at?: string | null
           industry?: string | null
           kind?: Database["public"]["Enums"]["account_kind"]
           name?: string
@@ -356,6 +414,7 @@ export type Database = {
           first_name: string
           follow_up_on: string | null
           id: string
+          last_activity_at: string | null
           interest: string | null
           is_inbound: boolean
           last_name: string | null
@@ -391,6 +450,7 @@ export type Database = {
           first_name: string
           follow_up_on?: string | null
           id?: string
+          last_activity_at?: string | null
           interest?: string | null
           is_inbound?: boolean
           last_name?: string | null
@@ -425,6 +485,7 @@ export type Database = {
           first_name?: string
           follow_up_on?: string | null
           id?: string
+          last_activity_at?: string | null
           interest?: string | null
           is_inbound?: boolean
           last_name?: string | null
@@ -546,6 +607,7 @@ export type Database = {
           created_by: string | null
           expected_close_date: string | null
           id: string
+          last_activity_at: string | null
           lead_id: string | null
           loss_notes: string | null
           loss_reason_id: string | null
@@ -571,6 +633,7 @@ export type Database = {
           created_by?: string | null
           expected_close_date?: string | null
           id?: string
+          last_activity_at?: string | null
           lead_id?: string | null
           loss_notes?: string | null
           loss_reason_id?: string | null
@@ -595,6 +658,7 @@ export type Database = {
           created_by?: string | null
           expected_close_date?: string | null
           id?: string
+          last_activity_at?: string | null
           lead_id?: string | null
           loss_notes?: string | null
           loss_reason_id?: string | null
@@ -880,6 +944,89 @@ export type Database = {
           },
         ]
       }
+      tasks: {
+        Row: {
+          account_id: string | null
+          assigned_to: string
+          company_id: string
+          completed_at: string | null
+          contact_id: string | null
+          created_at: string
+          created_by: string | null
+          due_date: string
+          due_time: string | null
+          id: string
+          lead_id: string | null
+          notes: string | null
+          opportunity_id: string | null
+          status: Database["public"]["Enums"]["task_status"]
+          team_id: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          assigned_to: string
+          company_id: string
+          completed_at?: string | null
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_date: string
+          due_time?: string | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          opportunity_id?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          team_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string | null
+          assigned_to?: string
+          company_id?: string
+          completed_at?: string | null
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_date?: string
+          due_time?: string | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          opportunity_id?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          team_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_company_id_account_id_fkey"
+            columns: ["company_id", "account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "tasks_company_id_lead_id_fkey"
+            columns: ["company_id", "lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "tasks_company_id_opportunity_id_fkey"
+            columns: ["company_id", "opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
       team_members: {
         Row: {
           company_id: string
@@ -1048,6 +1195,7 @@ export type Database = {
     }
     Enums: {
       account_kind: "business" | "person"
+      activity_type: "call" | "whatsapp" | "visit" | "email" | "meeting" | "note"
       account_status: "prospect" | "customer" | "former_customer"
       company_status: "active" | "suspended"
       lead_status:
@@ -1060,6 +1208,7 @@ export type Database = {
       opportunity_status: "open" | "won" | "lost"
       source_system: "kawahpos" | "kawahtech"
       stage_kind: "open" | "won" | "lost"
+      task_status: "open" | "done"
       user_role: "admin" | "manager" | "sales" | "support"
     }
     CompositeTypes: {
@@ -1189,6 +1338,7 @@ export const Constants = {
   public: {
     Enums: {
       account_kind: ["business", "person"],
+      activity_type: ["call", "whatsapp", "visit", "email", "meeting", "note"],
       account_status: ["prospect", "customer", "former_customer"],
       company_status: ["active", "suspended"],
       lead_status: [
@@ -1202,6 +1352,7 @@ export const Constants = {
       opportunity_status: ["open", "won", "lost"],
       source_system: ["kawahpos", "kawahtech"],
       stage_kind: ["open", "won", "lost"],
+      task_status: ["open", "done"],
       user_role: ["admin", "manager", "sales", "support"],
     },
   },

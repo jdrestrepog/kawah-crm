@@ -2,6 +2,9 @@ import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
+/** Diálogos abiertos, del más antiguo al más reciente: Esc cierra solo el de arriba. */
+const openStack: string[] = [];
+
 interface DialogProps {
   open: boolean;
   onClose: () => void;
@@ -24,11 +27,18 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  // onClose suele ser una función nueva en cada render: se lee desde una ref para no
+  // re-ejecutar el efecto (eso movería el foco al primer campo mientras se escribe).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    openStack.push(titleId);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && openStack[openStack.length - 1] === titleId) onCloseRef.current();
+    };
     document.addEventListener('keydown', onKey);
     const first = panelRef.current?.querySelector<HTMLElement>(
       'input, select, textarea, button:not([data-close])',
@@ -36,9 +46,10 @@ export function Dialog({
     first?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
+      openStack.splice(openStack.indexOf(titleId), 1);
       previous?.focus();
     };
-  }, [open, onClose]);
+  }, [open, titleId]);
 
   if (!open) return null;
 
