@@ -50,11 +50,17 @@ function RequireCompanyAdmin({ children }: { children: ReactNode }) {
 }
 
 function NoCompany() {
-  const { signOut } = useAuth();
+  const { signOut, loadError, session, profile } = useAuth();
+  const reason = loadError
+    ? `No pudimos cargar tu sesión: ${loadError}`
+    : profile
+      ? 'Tu empresa está suspendida.'
+      : 'Tu usuario todavía no pertenece a ninguna empresa.';
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="max-w-sm p-8 text-center">
-        <p className="text-foreground">Tu usuario todavía no pertenece a ninguna empresa, o la empresa está suspendida.</p>
+      <Card className="max-w-md p-8 text-center">
+        <p className="text-foreground">{reason}</p>
+        <p className="mt-2 font-mono text-xs break-all text-muted-foreground">{session?.user.id}</p>
         <button type="button" onClick={signOut} className="mt-4 text-sm text-brand underline">
           Cerrar sesión
         </button>
