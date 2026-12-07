@@ -51,8 +51,8 @@ export function SettingsPage() {
 
   if (profile?.role !== 'admin') {
     return (
-      <div className="rounded-[16px] border border-border p-8 text-center">
-        <p className="text-ink-secondary">
+      <div className="rounded-card border border-border bg-card p-8 text-center">
+        <p className="text-muted-foreground">
           Solo el administrador puede configurar usuarios y equipos.
         </p>
       </div>
@@ -62,24 +62,24 @@ export function SettingsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-[28px] font-bold text-ink">Configuración</h1>
-        <p className="mt-1 text-sm text-ink-secondary">
+        <h1 className="text-[28px] font-bold text-foreground">Configuración</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           Empresa, usuarios, roles y equipos de trabajo.
         </p>
       </div>
 
       {/* Empresa */}
-      <section className="rounded-[16px] border border-border p-6">
-        <h2 className="text-[20px] font-semibold text-ink">Empresa</h2>
+      <section className="rounded-card border border-border bg-card p-6">
+        <h2 className="text-[20px] font-semibold text-foreground">Empresa</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-secondary">
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
               Nombre
             </p>
             <p className="mt-1 text-[15px] font-medium">{company?.name}</p>
           </div>
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-secondary">
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
               NIT
             </p>
             <p className="mt-1 font-mono text-sm">
@@ -90,10 +90,10 @@ export function SettingsPage() {
       </section>
 
       {/* Usuarios */}
-      <section className="rounded-[16px] border border-border p-6">
-        <h2 className="text-[20px] font-semibold text-ink">Usuarios</h2>
+      <section className="rounded-card border border-border bg-card p-6">
+        <h2 className="text-[20px] font-semibold text-foreground">Usuarios</h2>
         {users.length === 0 ? (
-          <p className="mt-4 text-sm text-ink-secondary">
+          <p className="mt-4 text-sm text-muted-foreground">
             No hay usuarios registrados en esta empresa.
           </p>
         ) : (
@@ -104,10 +104,10 @@ export function SettingsPage() {
                 className="flex flex-wrap items-center justify-between gap-2 py-3"
               >
                 <div>
-                  <p className="font-medium text-ink">{u.full_name}</p>
-                  <p className="text-xs text-ink-secondary">{u.email}</p>
+                  <p className="font-medium text-foreground">{u.full_name}</p>
+                  <p className="text-xs text-muted-foreground">{u.email}</p>
                 </div>
-                <span className="rounded-full bg-panel px-3 py-1 text-xs font-medium text-ink">
+                <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground">
                   {ROLE_LABELS[u.role]}
                 </span>
               </div>
@@ -117,8 +117,8 @@ export function SettingsPage() {
       </section>
 
       {/* Equipos */}
-      <section className="rounded-[16px] border border-border p-6">
-        <h2 className="text-[20px] font-semibold text-ink">Equipos</h2>
+      <section className="rounded-card border border-border bg-card p-6">
+        <h2 className="text-[20px] font-semibold text-foreground">Equipos</h2>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -131,25 +131,25 @@ export function SettingsPage() {
             value={teamName}
             onChange={(e) => setTeamName(e.target.value)}
             placeholder="Nombre del equipo (ej. Ventas Bogotá)"
-            className="h-10 flex-1 rounded-lg bg-panel px-3 text-[15px] text-ink outline-none focus:ring-2 focus:ring-brand"
+            className="h-10 flex-1 rounded-control bg-muted px-3 text-[15px] text-foreground outline-none focus:ring-2 focus:ring-brand"
           />
           <button
             type="submit"
             disabled={createTeamMutation.isPending || !teamName.trim()}
-            className="h-10 rounded-lg bg-ink px-5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="h-10 rounded-control bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer"
           >
             Crear equipo
           </button>
         </form>
 
         {teams.length === 0 ? (
-          <p className="mt-4 text-sm text-ink-secondary">
+          <p className="mt-4 text-sm text-muted-foreground">
             Aún no hay equipos creados.
           </p>
         ) : (
           <ul className="mt-4 divide-y divide-border">
             {teams.map((t) => (
-              <li key={t.id} className="py-3 text-sm font-medium text-ink">
+              <li key={t.id} className="py-3 text-sm font-medium text-foreground">
                 {t.name}
               </li>
             ))}

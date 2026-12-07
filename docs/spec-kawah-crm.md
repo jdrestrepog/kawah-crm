@@ -273,7 +273,9 @@ El superadministrador de Kawah no tiene acceso rutinario ni abierto por defecto 
 
 ## Identidad visual
 
-Kawah CRM pertenece a la suite de gestión de Kawah (Finanzas, ERP, CRM), que comparte el color Petróleo \[C\]. El estilo es sobrio y minimalista: mucho aire, sin degradados, sombras decorativas ni íconos ilustrados \[C\].
+> La referencia vigente de diseño es [spec-diseno.md](spec-diseno.md), alineada con la familia Kawah. Ahí se resolvieron el fondo, las sombras, el foco, los colores de estado y los radios (decisiones del 7 de diciembre de 2026). Esta sección se conserva como resumen.
+
+Kawah CRM pertenece a la suite de gestión de Kawah (Finanzas, ERP, CRM), que comparte el color Petróleo \[C\]. El estilo es sobrio y minimalista: mucho aire, sin degradados, sombras decorativas ni íconos ilustrados \[C\]; solo los elementos flotantes llevan sombra sutil.
 
 ### Logo
 

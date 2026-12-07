@@ -1,4 +1,4 @@
-# Kawah CRM — Spec de diseño (v0.1)
+# Kawah CRM — Spec de diseño (v0.2)
 
 Dec 7, 2026 · @Juan David Rpo
 
@@ -11,7 +11,9 @@ Fuentes:
 - Familia Kawah: `fe-app/docs/specs/kawah-brand-k/spec.md`, tokens de `fe-app/src/index.css` y componente `fe-app/src/components/brand/KawahLogo.tsx` (repo de KawahPOS) \[C\].
 - CRM: sección "Identidad visual" de [spec-kawah-crm.md](spec-kawah-crm.md) \[C\].
 
-Etiquetas: **\[C\]** confirmado, **\[S\]** supuesto, **\[?\]** contradicción pendiente de decidir (ver al final).
+Etiquetas: **\[C\]** confirmado, **\[S\]** supuesto, **\[D1\]…\[D5\]** decisión de diseño aprobada (ver al final).
+
+Este documento es la referencia de diseño del CRM y reemplaza la sección "Identidad visual" de [spec-kawah-crm.md](spec-kawah-crm.md).
 
 ### Regla de oro
 
@@ -25,7 +27,7 @@ Etiquetas: **\[C\]** confirmado, **\[S\]** supuesto, **\[?\]** contradicción pe
 | Kawah Tech | Azul `#0066CC` | — |
 | Kawah Coffee | Cafetal `#2E6B3F` | — |
 | Kawah Labs | Violeta `#6D28D9` | — |
-| **Kawah CRM** | **Petróleo `#0F766E`** | **`#5EEAD4`** \[?1\] |
+| **Kawah CRM** | **Petróleo `#0F766E`** | **`#5EEAD4`** \[D1\] |
 
 ## 1. Logo (K abierta)
 
@@ -60,7 +62,7 @@ Los tokens siguen los nombres semánticos de la familia (`background`, `primary`
 
 | Token | HSL | Hex | Uso |
 | --- | --- | --- | --- |
-| `--background` | `240 11% 96%` | `#F5F5F7` Niebla | Fondo de página \[?2\] |
+| `--background` | `240 11% 96%` | `#F5F5F7` Niebla | Fondo de página \[D2\] |
 | `--foreground` | `240 3% 12%` | `#1D1D1F` Grafito | Texto |
 | `--card` / `--popover` | `0 0% 100%` | `#FFFFFF` | Tarjetas, menús, diálogos |
 | `--primary` | `240 3% 12%` | `#1D1D1F` | Botón primario |
@@ -69,13 +71,13 @@ Los tokens siguen los nombres semánticos de la familia (`background`, `primary`
 | `--muted` | `240 5% 94%` | | Fondos discretos, inputs |
 | `--muted-foreground` | `240 2% 44%` | `#6E6E73` | Texto secundario |
 | `--border` / `--input` | `240 10% 90%` | `#E3E3E8` | Bordes |
-| `--ring` | `240 3% 12%` | | Foco \[?3\] |
+| `--ring` | | `#0F766E` Petróleo | Foco \[D3\] |
 | `--brand` | | `#0F766E` Petróleo | Ver regla de oro |
 | `--destructive` | `0 72% 51%` | `#DC2626` | Errores, perdido |
-| `--success` | `142 71% 45%` | | Éxito \[?4\] |
-| `--warning` | `38 92% 50%` | | Advertencia \[?4\] |
-| `--pending` | `45 93% 47%` | | Pendiente \[?4\] |
-| `--radius` | | `0.625rem` (10 px) | Radio base \[?5\] |
+| `--success` | `142 71% 45%` | | Éxito \[D4\] |
+| `--warning` | `38 92% 50%` | | Advertencia \[D4\] |
+| `--pending` | `45 93% 47%` | | Pendiente \[D4\] |
+| `--radius` | | `0.625rem` (10 px) | Radio base \[D5\] |
 
 ### Modo oscuro (`.dark`)
 
@@ -90,8 +92,10 @@ Los tokens siguen los nombres semánticos de la familia (`background`, `primary`
 | `--muted` | `228 5% 16%` | |
 | `--muted-foreground` | `240 3% 64%` | `#A1A1A6` |
 | `--border` / `--input` | `228 4% 21%` | `#333438` |
-| `--brand` | | `#5EEAD4` \[?1\] |
+| `--brand` | | `#5EEAD4` \[D1\] |
 | `--destructive` | `0 91% 71%` | |
+| `--ring` | | `#5EEAD4` |
+| Estados (ganado / en riesgo) | | `#4ADE80` / `#FBBF24` \[S\] |
 
 ### Sidebar
 
@@ -136,15 +140,16 @@ Nunca hay botones en Petróleo ni en verde \[C\].
 
 ### Componentes base
 
-- Tarjetas con `--card`, borde de 1 px `--border` y radio \[?5\].
+- Tarjetas con `--card`, borde de 1 px `--border` y radio \[D5\].
 - Inputs de 40 px de alto con fondo `--muted`.
 - Chips con radio 999 px.
 - Estados vacíos con una frase y un botón.
-- Sin degradados, manchas decorativas ni íconos ilustrados \[C\]. Sombras \[?2\].
+- Sin degradados, manchas decorativas ni íconos ilustrados \[C\].
+- Tarjetas sin sombra; sombra `shadow-floating` solo en menús, popovers y diálogos \[D2\].
 
 ### Estados de negocio
 
-Ganado, en riesgo y perdido usan siempre color **y** texto o ícono; nunca solo color \[C\]. Colores en \[?4\].
+Ganado (`state-won` `#15803D`), en riesgo (`state-risk` `#B45309`) y perdido (`state-lost` `#DC2626`) usan siempre color **y** texto o ícono; nunca solo color \[C\]. Los tokens `success`, `warning` y `pending` de la familia se usan solo para fondos suaves \[D4\].
 
 ### Pantallas de acceso (login y registro)
 
@@ -158,16 +163,25 @@ Ganado, en riesgo y perdido usan siempre color **y** texto o ícono; nunca solo 
 - Mobile-first, con modo oscuro completo por tokens.
 - Contraste AA y foco siempre visible.
 
-## Contradicciones pendientes
+## Decisiones de diseño (7 de diciembre de 2026)
 
-El sistema de la familia y el spec actual del CRM no coinciden en estos puntos. Mientras no se decida, el código sigue la columna **Propuesta**.
+El sistema de la familia y el spec v0.4 del CRM no coincidían en estos puntos. Las cinco propuestas fueron aprobadas \[C\].
 
-| # | Tema | Spec CRM v0.4 | Familia Kawah | Propuesta \[S\] |
-| --- | --- | --- | --- | --- |
-| ?1 | Petróleo en oscuro | `#5EEAD4` | Ejemplo `#2DD4BF` | `#5EEAD4` (ya en el ícono y el spec) |
-| ?2 | Fondo y sombras | Fondo `#FFFFFF`, paneles `#F5F5F7`, sin sombras | Fondo Niebla `#F5F5F7`, tarjetas blancas, sombras sutiles Grafito 5–8 % | Familia: fondo Niebla y tarjetas blancas; sombra solo en menús y diálogos flotantes |
-| ?3 | Color del foco | Petróleo | `--ring` Grafito | Petróleo (más visible y distingue el producto) |
-| ?4 | Colores de estado | Verde `#15803D`, ámbar `#B45309`, rojo `#DC2626` | `--success` `142 71% 45%`, `--warning` `38 92% 50%`, rojo `#DC2626` | CRM para texto e íconos de estado (contraste AA sobre blanco); familia para fondos suaves |
-| ?5 | Radio | Tarjetas 16 px | `--radius` 10 px | `--radius` 10 px en controles; tarjetas 16 px |
+| # | Tema | Decisión |
+| --- | --- | --- |
+| D1 | Petróleo en oscuro | `#5EEAD4` (igual que el ícono de app) |
+| D2 | Fondo y sombras | Como la familia: fondo Niebla `#F5F5F7` y tarjetas blancas. Sombra solo en menús, popovers y diálogos flotantes |
+| D3 | Color del foco | Petróleo (`--ring`) |
+| D4 | Colores de estado | Los del CRM (`#15803D`, `#B45309`, `#DC2626`) para texto e íconos por contraste AA; `success`, `warning` y `pending` de la familia para fondos suaves |
+| D5 | Radio | `--radius` 10 px (`rounded-control`) en botones e inputs; 16 px (`rounded-card`) en tarjetas; 999 px (`rounded-chip`) en chips |
 
-Al cerrar cada punto se actualiza la sección "Identidad visual" de [spec-kawah-crm.md](spec-kawah-crm.md), y este documento pasa a ser la referencia de diseño.
+## Implementación
+
+| Pieza | Archivo |
+| --- | --- |
+| Tokens claro y oscuro, fuentes, foco | [src/styles/globals.css](../src/styles/globals.css) |
+| Logo y firma | [src/components/brand/KawahLogo.tsx](../src/components/brand/KawahLogo.tsx) |
+| Sidebar | [src/components/layout/AppShell.tsx](../src/components/layout/AppShell.tsx) |
+| Pantalla de acceso | [src/features/auth/LoginPage.tsx](../src/features/auth/LoginPage.tsx) |
+
+Las clases de Tailwind usan los nombres semánticos: `bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `bg-primary text-primary-foreground`, `border-border`, `text-brand`, `bg-sidebar`, `text-state-won`, etc. El modo oscuro se activa con la clase `.dark` en `<html>`.
