@@ -43,3 +43,7 @@ La integración con KawahPOS espera decisiones abiertas (ver "Decisiones y pregu
 - Antes de un cambio grande: plan corto y esperar aprobación.
 - No inventar requisitos. Si el spec no lo dice, preguntar o marcarlo como supuesto.
 - Cada PR: migración + RLS + pruebas de aislamiento + tipos generados, cuando aplique.
+
+## 7. Lineamientos de frontend
+
+Los lineamientos de ingeniería de frontend son obligatorios para todo el código del cliente y están definidos en [docs/lineamientos-frontend.md](docs/lineamientos-frontend.md).
