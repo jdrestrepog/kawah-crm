@@ -65,7 +65,7 @@ export function OpportunityFormDialog({ open, onClose, pipelineId, stages }: Pro
   useEffect(() => {
     if (open) {
       reset(empty);
-      setAccountSearch('');
+      queueMicrotask(() => setAccountSearch(''));
     }
     // Solo al abrir: `empty` cambia de identidad en cada render.
   }, [open]);

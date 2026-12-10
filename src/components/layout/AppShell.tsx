@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   BarChart3,
   Building,
   Building2,
@@ -14,6 +15,8 @@ import {
 import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthProvider';
+import { NotificationsBell } from '../../features/notifications';
+import { GlobalSearchBar } from '../../features/search';
 import { canConfigureCompany, ROLE_LABELS } from '../../lib/permissions';
 import { KawahLogo } from '../brand/KawahLogo';
 
@@ -43,6 +46,12 @@ export function AppShell({ children }: AppShellProps) {
     { to: '/cuentas', label: 'Cuentas', icon: Building, show: Boolean(company) },
     { to: '/casos', label: 'Casos', icon: LifeBuoy, show: Boolean(company) },
     { to: '/reportes', label: 'Reportes', icon: BarChart3, show: Boolean(company) },
+    {
+      to: '/datos',
+      label: 'Importar / Exportar',
+      icon: ArrowLeftRight,
+      show: Boolean(company) && profile?.role !== 'support',
+    },
     {
       to: '/configuracion',
       label: 'Configuración',
@@ -145,8 +154,13 @@ export function AppShell({ children }: AppShellProps) {
             <Menu className="h-5 w-5" />
           </button>
           <KawahLogo tone="auto" />
-          <div className="w-5" />
+          <NotificationsBell />
         </header>
+
+        <div className="hidden md:flex items-center justify-between gap-4 border-b border-border px-8 py-2.5 bg-background">
+          <GlobalSearchBar />
+          <NotificationsBell />
+        </div>
 
         <main className="flex-1 p-6 md:p-8 max-w-6xl w-full mx-auto">{children}</main>
       </div>

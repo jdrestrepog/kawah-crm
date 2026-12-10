@@ -70,14 +70,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // 2. Perfil, empresa y rol de plataforma: se cargan cuando cambia el usuario.
   useEffect(() => {
+    let active = true;
     if (!userId) {
+      queueMicrotask(() => {
+        if (!active) return;
+        setContext(null);
+        setLoadError(null);
+      });
+      return () => {
+        active = false;
+      };
+    }
+    queueMicrotask(() => {
+      if (!active) return;
       setContext(null);
       setLoadError(null);
-      return;
-    }
-    let active = true;
-    setContext(null);
-    setLoadError(null);
+    });
     loadUserContext(userId)
       .then((ctx) => active && setContext(ctx))
       .catch((error: unknown) => {
