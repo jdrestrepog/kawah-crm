@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { membersQuery } from '@/features/users';
 import { formatDueDate, todayInBogota } from '@/lib/dates';
 import { formatCOP } from '@/lib/format';
+import { TopBuyersReportCard } from '../components/TopBuyersReportCard';
 import {
   casesReport,
   firstContactReport,
@@ -358,13 +359,7 @@ export function ReportsPage() {
         <p className="mt-3 text-xs text-muted-foreground">Tiempos promedio en horas calendario.</p>
       </ReportSection>
 
-      {!isSupport && (
-        <ReportSection title="Clientes con más compras">
-          <p className="text-sm text-muted-foreground">
-            Disponible cuando se conecte la sincronización con KawahPOS.
-          </p>
-        </ReportSection>
-      )}
+      {!isSupport && <TopBuyersReportCard companyId={companyId} />}
     </div>
   );
 }

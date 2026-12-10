@@ -23,6 +23,7 @@ import {
   updatePipelineStage,
   updateUserPermissions,
 } from '../api/settings-api';
+import { PosConnectionsTab } from '@/features/pos-integration';
 import { SupportAccessTab } from '../components/SupportAccessTab';
 import {
   createStageSchema,
@@ -43,7 +44,10 @@ export function SettingsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
   const activeTab =
-    tabParam === 'equipos' || tabParam === 'pipeline' || tabParam === 'soporte'
+    tabParam === 'equipos' ||
+    tabParam === 'pipeline' ||
+    tabParam === 'soporte' ||
+    tabParam === 'pos'
       ? tabParam
       : 'usuarios';
 
@@ -194,6 +198,7 @@ export function SettingsPage() {
           { key: 'usuarios', label: 'Usuarios y permisos' },
           { key: 'equipos', label: 'Equipos' },
           { key: 'pipeline', label: 'Etapas del pipeline' },
+          { key: 'pos', label: 'Conexiones POS' },
           { key: 'soporte', label: 'Acceso soporte' },
         ].map((tab) => (
           <button
@@ -543,7 +548,10 @@ export function SettingsPage() {
           )}
         </Card>
       )}
-      {/* TAB 4: Acceso soporte (RF-21, RF-22) */}
+      {/* TAB 4: Conexiones POS */}
+      {activeTab === 'pos' && <PosConnectionsTab companyId={companyId} />}
+
+      {/* TAB 5: Acceso soporte (RF-21, RF-22) */}
       {activeTab === 'soporte' && <SupportAccessTab companyId={companyId} />}
     </div>
   );

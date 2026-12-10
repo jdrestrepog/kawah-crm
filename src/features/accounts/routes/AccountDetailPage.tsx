@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Mail, Pencil, Phone, Plus, ShoppingBag, Star } from 'lucide-react';
+import { ArrowLeft, Mail, Pencil, Phone, Plus, Star } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
@@ -15,6 +15,7 @@ import {
   CASE_STATUS_TONES,
   CaseFormDialog,
 } from '@/features/cases';
+import { AccountPosPurchasesPanel } from '@/features/pos-integration';
 import { TaskPanel } from '@/features/tasks';
 import { membersQuery } from '@/features/users';
 import { formatBogotaDate, formatCOP } from '@/lib/format';
@@ -235,12 +236,7 @@ export function AccountDetailPage() {
             )}
           </Section>
 
-          <Section title="Compras">
-            <div className="flex items-center gap-3 text-sm text-muted-foreground">
-              <ShoppingBag className="h-5 w-5 shrink-0" aria-hidden="true" />
-              Las compras de KawahPOS aparecerán aquí cuando se conecte la integración.
-            </div>
-          </Section>
+          <AccountPosPurchasesPanel companyId={companyId} accountId={a.id} />
         </div>
 
         <div className="space-y-4">

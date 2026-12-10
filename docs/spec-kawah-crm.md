@@ -1,4 +1,4 @@
-# Kawah CRM — Spec inicial (v0.5)
+# Kawah CRM — Spec inicial (v0.6)
 
 Dec 7, 2026 · @Juan David Rpo
 
@@ -353,15 +353,43 @@ El CRM sincroniza clientes y compras de KawahPOS y Kawah Tech hacia su base de d
 | Dirección | Solo lectura | Solo lectura | \[C\] |
 | Inventario de tablas | Recibido el 7 de diciembre de 2026 | Recibido el 7 de diciembre de 2026 | \[C\] |
 
-### Sincronización (valores iniciales para validar en el piloto)
+### Arquitectura de conexión (decisión del 10 de diciembre de 2026)
 
-| Proceso | Frecuencia | Origen |
-| --- | --- | --- |
-| Clientes y cambios de clientes | Cada 5 minutos | \[C\] |
-| Compras | Cada 15 minutos | \[C\] |
-| Conciliación completa para detectar registros faltantes o actualizados | Diaria | \[C\] |
+Los POS **envían** los cambios al CRM; el CRM no lee las bases de los POS \[C\]. La conexión la inicia el administrador de la empresa desde el CRM y la autoriza en el POS.
 
-El proceso es incremental, por lotes y basado en un cursor de cambios \[C\]. El CRM guarda una copia de lectura para consultas rápidas y no almacena datos de tarjeta ni de pago sensibles \[C\].
+```mermaid
+sequenceDiagram
+  participant A as Admin de la empresa
+  participant CRM as Kawah CRM
+  participant POS as KawahPOS / Kawah Tech
+  A->>CRM: Configuración → Integraciones → Conectar
+  CRM->>POS: Redirige a la pantalla de autorización
+  A->>POS: Inicia sesión en el POS y autoriza lectura
+  POS->>CRM: Entrega llave de conexión (solo lectura, un tenant, revocable)
+  POS-->>CRM: Carga inicial del historial
+  loop Cada cambio
+    POS-->>CRM: Evento firmado (cliente o venta)
+  end
+  CRM->>POS: Conciliación diaria por API de solo lectura
+```
+
+1. **Autorización tipo OAuth, por empresa** \[C\]. El usuario se autentica en el POS, nunca en el CRM; el CRM no guarda contraseñas del POS. La llave de conexión es de solo lectura, limitada a un tenant del POS, revocable desde ambos lados y auditada (quién conectó, cuándo, qué alcance). Se guarda cifrada y solo la usan funciones de servidor.
+2. **Envío por eventos (push)** \[C\]. Cada alta o cambio de cliente o venta escribe un evento en una tabla de salida (outbox) del POS dentro de la misma transacción. Un proceso del POS lo envía firmado (HMAC) a una función del CRM, con reintentos. El CRM procesa cada evento una sola vez (idempotencia por ID de evento) y en orden por registro (versión o `updated_at` del POS). Los borrados y anulaciones viajan como eventos.
+3. **Conciliación diaria (pull)** \[C\]. El CRM pide al POS, por una API de solo lectura, los totales y los IDs por empresa y rango de fechas; corrige faltantes y diferencias. Los totales de ambos sistemas deben cuadrar.
+4. **Contrato común** \[C\]. KawahPOS y Kawah Tech emiten el mismo formato de cliente y de venta (con `source_system` e ID original). Cada POS traduce su modelo y **filtra los datos sensibles antes de enviarlos**: lo que no está en el contrato nunca sale del POS. Un tercer POS solo necesita su propio traductor.
+5. **Desconectar** \[S\]. Revoca la llave y detiene los eventos; los datos ya copiados quedan como historial de solo lectura, marcados como desconectados.
+6. **Estado visible** \[S\]. La pantalla de integraciones muestra estado, última sincronización, eventos pendientes y errores. Se promete "datos al último sincronizado", no tiempo real.
+7. **CRM sin POS** \[C\]. La conexión es opcional: el CRM se vende solo, y para clientes de KawahPOS o Kawah Tech es un plus que se activa con un clic.
+
+Frecuencias objetivo \[S\]: eventos en menos de 1 minuto; conciliación diaria en horario de baja carga. Reemplazan la lectura periódica de clientes cada 5 minutos y compras cada 15.
+
+Cambios que requiere cada POS (necesitan aprobación del propietario): tabla outbox con triggers en clientes y ventas, proceso de envío, pantalla de autorización con emisión y revocación de llaves, y API de solo lectura para la conciliación. Con el outbox ya no son imprescindibles las columnas `updated_at` que faltan, aunque siguen siendo recomendables.
+
+### Vista 360 con datos del POS \[S\]
+
+- Encabezado con indicadores: total comprado, número de compras, última compra, ticket promedio y estado de recencia (activo, en riesgo, inactivo; umbrales por vertical, por definir).
+- Una sola línea de tiempo con compras, casos, actividades y, en Kawah Tech, garantías y servicio técnico; cada elemento con la marca de su sistema de origen.
+- Alertas que crean tareas en Mi día, por ejemplo "45 días sin comprar" o "garantía vence en 10 días".
 
 ### Reglas de integración
 
@@ -492,7 +520,8 @@ Las preguntas de las dos primeras versiones quedaron resueltas el 7 de diciembre
 | Tema | Decisión |
 | --- | --- |
 | Conexión con los POS | El CRM tiene base de datos propia; Kawah compartirá los inventarios de tablas más adelante |
-| Sincronización | En segundo plano, incremental, por lotes, con cursor de cambios: clientes cada 5 min, compras cada 15 min, conciliación diaria (valores iniciales) |
+| Sincronización | En segundo plano, incremental, por lotes, con cursor de cambios: clientes cada 5 min, compras cada 15 min, conciliación diaria (valores iniciales). Reemplazada el 10 de diciembre por eventos enviados por el POS + conciliación diaria |
+| Conexión con los POS (10 dic.) | El POS envía eventos al CRM (outbox); la empresa conecta desde el CRM autorizando en el POS (tipo OAuth), sin guardar contraseñas; contrato común para ambos POS; el CRM también se vende sin POS |
 | Identificador de cliente | ID original del cliente en el POS + etiqueta de origen |
 | Cuenta con ambos POS | La cuenta es el registro principal y puede vincularse con un cliente de cada POS; sin unión automática si hay duda |
 | Vista 360 | Resumen de compras, 20 compras recientes, historial paginado; sin datos de pago sensibles |
@@ -517,7 +546,8 @@ Las preguntas de las dos primeras versiones quedaron resueltas el 7 de diciembre
 
 - [ ] Aprobar migraciones en KawahPOS: `updated_at` con trigger y `company_id` en `clients` (y `updated_at` en `products` e `invoices`); índices `sales (company_id, updated_at)` y `clients (user_id, created_at)`.
 - [ ] Aprobar migraciones en Kawah Tech: `updated_at` con trigger en `sales`, `created_at` y `updated_at` en `sale_items`, trigger de `updated_at` en `client_tenant_profiles`, índices `(tenant_id, updated_at)` en `clients`, `products` y `service_orders`.
-- [ ] Crear en ambos POS un rol de solo lectura con vistas o permisos por columna para el CRM, o una réplica de lectura.
+- [ ] Aprobar en ambos POS: outbox con triggers, proceso de envío firmado, pantalla de autorización con llaves revocables y API de solo lectura para la conciliación.
+- [ ] Definir el contrato común de eventos (campos de cliente y venta, versión del contrato).
 - [ ] Cuenta con varios clientes de KawahPOS: el mismo NIT puede repetirse en una empresa. ¿Se permiten varios vínculos del mismo POS por cuenta? Hoy el spec dice uno.
 - [ ] Qué estados de venta cuentan como compra en cada POS y si se restan notas crédito y reembolsos.
 - [ ] Si `total` incluye `service_amount` en KawahPOS.
