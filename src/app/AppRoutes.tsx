@@ -21,12 +21,18 @@ const CasesPage = lazy(() => import('@/features/cases').then((m) => ({ default: 
 const CaseDetailPage = lazy(() =>
   import('@/features/cases').then((m) => ({ default: m.CaseDetailPage })),
 );
+const ReportsPage = lazy(() =>
+  import('@/features/reports').then((m) => ({ default: m.ReportsPage })),
+);
+const DataTransferPage = lazy(() =>
+  import('@/features/data-transfer').then((m) => ({ default: m.DataTransferPage })),
+);
 const MyDayPage = lazy(() => import('@/features/my-day').then((m) => ({ default: m.MyDayPage })));
 const PlatformPage = lazy(() =>
   import('@/features/platform').then((m) => ({ default: m.PlatformPage })),
 );
 const SettingsPage = lazy(() =>
-  import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+  import('@/features/settings').then((m) => ({ default: m.SettingsPage })),
 );
 
 function NotFound() {
@@ -81,13 +87,18 @@ export function AppRoutes() {
     <AppShell>
       <Suspense fallback={<LoadingState />}>
         <Routes>
-          <Route path="/" element={company ? <MyDayPage /> : <Navigate to="/plataforma" replace />} />
+          <Route
+            path="/"
+            element={company ? <MyDayPage /> : <Navigate to="/plataforma" replace />}
+          />
           {company && <Route path="/leads" element={<LeadsPage />} />}
           {company && <Route path="/oportunidades" element={<OpportunitiesPage />} />}
           {company && <Route path="/cuentas" element={<AccountsPage />} />}
           {company && <Route path="/cuentas/:id" element={<AccountDetailPage />} />}
           {company && <Route path="/casos" element={<CasesPage />} />}
           {company && <Route path="/casos/:id" element={<CaseDetailPage />} />}
+          {company && <Route path="/reportes" element={<ReportsPage />} />}
+          {company && <Route path="/datos" element={<DataTransferPage />} />}
           <Route
             path="/configuracion"
             element={

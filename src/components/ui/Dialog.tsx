@@ -30,7 +30,9 @@ export function Dialog({
   // onClose suele ser una función nueva en cada render: se lee desde una ref para no
   // re-ejecutar el efecto (eso movería el foco al primer campo mientras se escribe).
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;

@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/u
 import { formatBogotaDate } from '@/lib/format';
 import { companiesDirectoryQuery, platformKeys, setCompanyStatus } from '../api/platform-api';
 import { CreateCompanyDialog } from '../components/CreateCompanyDialog';
+import { SupportAccessPanel } from '../components/SupportAccessPanel';
 
 type CompanyRow = { id: string; name: string; status: 'active' | 'suspended' };
 
@@ -89,6 +90,10 @@ export function PlatformPage() {
             ))}
           </ul>
         </Card>
+      )}
+
+      {(companies.data?.length ?? 0) > 0 && (
+        <SupportAccessPanel companies={companies.data ?? []} />
       )}
 
       <CreateCompanyDialog

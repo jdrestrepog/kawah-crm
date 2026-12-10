@@ -885,6 +885,7 @@ export type Database = {
       pipeline_stages: {
         Row: {
           company_id: string
+          counts_as_demo: boolean
           created_at: string
           id: string
           is_active: boolean
@@ -898,6 +899,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           company_id: string
+          counts_as_demo?: boolean
           created_at?: string
           id?: string
           is_active?: boolean
@@ -910,6 +912,7 @@ export type Database = {
         }
         Update: {
           company_id?: string
+          counts_as_demo?: boolean
           created_at?: string
           id?: string
           is_active?: boolean
@@ -1299,6 +1302,59 @@ export type Database = {
           p_status: Database["public"]["Enums"]["company_status"]
         }
         Returns: undefined
+      }
+      report_cases: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          avg_first_response_hours: number | null
+          avg_resolution_hours: number | null
+          case_type: string
+          created_in_period: number
+          open_now: number
+          open_urgent_high: number
+          resolved_in_period: number
+        }[]
+      }
+      report_first_contact: {
+        Args: { p_from: string; p_owner?: string; p_to: string }
+        Returns: {
+          avg_business_minutes: number | null
+          contacted: number
+          inbound_leads: number
+          owner_id: string
+          owner_name: string | null
+          within_one_hour: number
+        }[]
+      }
+      report_funnel: {
+        Args: { p_owner?: string }
+        Returns: {
+          amount: number
+          opportunities: number
+          probability: number
+          stage_id: string
+          stage_name: string
+          stage_position: number
+        }[]
+      }
+      report_weekly_by_seller: {
+        Args: { p_from: string; p_owner?: string; p_to: string }
+        Returns: {
+          demos: number
+          new_leads: number
+          owner_id: string
+          owner_name: string | null
+          week_start: string
+        }[]
+      }
+      report_won_lost: {
+        Args: { p_from: string; p_owner?: string; p_to: string }
+        Returns: {
+          amount: number
+          opportunities: number
+          reason: string | null
+          status: string
+        }[]
       }
     }
     Enums: {
