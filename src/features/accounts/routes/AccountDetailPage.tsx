@@ -15,6 +15,7 @@ import {
   CASE_STATUS_TONES,
   CaseFormDialog,
 } from '@/features/cases';
+import { DoNotContactButton, WhatsAppAssistButton } from '@/features/messaging';
 import { AccountPosPurchasesPanel } from '@/features/pos-integration';
 import { TaskPanel } from '@/features/tasks';
 import { membersQuery } from '@/features/users';
@@ -172,9 +173,20 @@ export function AccountDetailPage() {
                         )}
                       </div>
                     </div>
-                    <Button variant="ghost" size="sm" aria-label={`Editar ${c.first_name}`} onClick={() => setContact(c)}>
-                      <Pencil className="h-4 w-4" aria-hidden="true" />
-                    </Button>
+                    <div className="flex items-center gap-1.5">
+                      <WhatsAppAssistButton
+                        target={{
+                          firstName: c.first_name,
+                          lastName: c.last_name,
+                          phone: c.phone,
+                          parent: { kind: 'account', id: a.id },
+                        }}
+                      />
+                      <DoNotContactButton subjectType="contact" subjectId={c.id} />
+                      <Button variant="ghost" size="sm" aria-label={`Editar ${c.first_name}`} onClick={() => setContact(c)}>
+                        <Pencil className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
