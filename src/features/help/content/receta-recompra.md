@@ -37,6 +37,10 @@ flowchart TD
   A -->|No| P["🙋 Pídele la autorización"]
 ```
 
+```kawah-video
+ganar-y-recompra
+```
+
 > 💡 **Consejo de experto:** pide la autorización en el momento de la venta: "¿Te aviso cuando te toque la recarga?". Casi todos dicen que sí.
 
 > ⚠️ Recompras y recomendaciones son publicidad: necesitan autorización. 👉 [Cómo pedirla](/ayuda/autorizaciones)

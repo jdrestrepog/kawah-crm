@@ -57,6 +57,10 @@ flowchart LR
 
 [Ir a Leads](/leads) · [Ir a Cuentas](/cuentas)
 
+```kawah-video
+registrar-autorizacion
+```
+
 > 💡 **Consejo de experto:** pide la autorización en el momento de la venta, cuando el cliente está contento. "¿Te aviso cuando te toque la recarga?" funciona mejor que "¿Aceptas publicidad?".
 
 > ⚠️ Si alguien te responde "NO" o "no me escriban más", pulsa **No contactar** en su ficha. Desde ese momento el CRM no deja enviarle publicidad.

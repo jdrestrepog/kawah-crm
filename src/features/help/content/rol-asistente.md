@@ -48,7 +48,9 @@ journey
 | Crear, reprogramar y reasignar tareas | Crear campañas o cambiar la configuración |
 | Trabajar la cola de campañas          |                                           |
 
-> 🎬 **GIF:** confirmar una cita de mañana desde Hoy → Equipo (15 s).
+```kawah-video
+hoy-equipo-confirmar
+```
 
 > 💡 **Consejo de experto:** a las 4 p. m. revisa Hoy → Equipo y reprograma lo que no se hizo. Un equipo sin tareas vencidas vende más, porque nadie pierde el hilo.
 

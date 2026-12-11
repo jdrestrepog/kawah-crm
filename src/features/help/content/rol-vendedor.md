@@ -43,7 +43,9 @@ stateDiagram-v2
   Recompra --> Ganada: vuelve a comprar
 ```
 
-> 🎬 **GIF:** de Hoy a WhatsApp y de vuelta a "Sí, se envió" (15 s).
+```kawah-video
+hoy-whatsapp
+```
 
 > 💡 **Consejo de experto:** responde a un lead nuevo en menos de 1 hora hábil. Después de eso, la probabilidad de venderle cae mucho.
 

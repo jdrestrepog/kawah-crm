@@ -45,6 +45,10 @@ journey
     Resultado de campañas: 5: Gerente
 ```
 
+```kawah-video
+reportes-lunes
+```
+
 > 💡 **Consejo de experto:** si "No respondió" es un motivo grande, el problema no es el precio: es el seguimiento. Activa el recordatorio de **Propuestas sin respuesta**.
 
 **Siguiente paso:** 👉 [No pierdas ningún lead](/ayuda/receta-no-pierdas-leads)

@@ -26,6 +26,7 @@ flowchart LR
 Se marca solo a medida que completas cada paso.
 
 ```kawah-checklist
+
 ```
 
 ```mermaid
@@ -38,7 +39,13 @@ stateDiagram-v2
   Vendiendo --> [*]
 ```
 
-> 🎬 **GIF:** completar la marca y crear el formulario web (30 s).
+```kawah-video
+marca-completar
+```
+
+```kawah-video
+formulario-web
+```
 
 > 💡 **Consejo de experto:** empieza con pocos clientes, pero bien cargados (nombre, celular y autorización). Es mejor 50 clientes con WhatsApp que 500 sin datos.
 

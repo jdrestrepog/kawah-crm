@@ -150,7 +150,7 @@ async function main() {
     await db
       .from('leads')
       .insert([
-        { first_name: 'Valentina', last_name: 'Mejía', business_name: 'Panadería La Espiga', phone: '3001110001', city: 'Medellín', source: 'web', is_inbound: true, interest: 'Café para panadería', created_at: ago(0, 3), tags: ['panadería'] },
+        { first_name: 'Valentina', last_name: 'Mejía', business_name: 'Panadería La Espiga', phone: '3001110001', city: 'Medellín', source: 'web', is_inbound: true, interest: 'Café para panadería', created_at: ago(1), tags: ['panadería'] },
         { first_name: 'Santiago', last_name: 'Restrepo', phone: '3001110002', city: 'Envigado', source: 'whatsapp', is_inbound: true, birth_day: dd, birth_month: mm, tags: ['vip'] },
         { first_name: 'Mariana', last_name: 'López', business_name: 'Oficinas Nova', phone: '3001110003', city: 'Medellín', source: 'referral', status: 'contacted', tags: ['oficinas'] },
         { first_name: 'Julián', last_name: 'Cardona', phone: '3001110004', city: 'Bello', source: 'event', status: 'attempting_contact', tags: ['feria 2026'] },

@@ -42,6 +42,10 @@ journey
     Cerrar o reprogramar tareas: 4: Vendedor
 ```
 
+```kawah-video
+hoy-whatsapp
+```
+
 > 💡 **Consejo de experto:** haz la rutina antes de las 10 a. m. Los mensajes de la mañana se responden más que los de la tarde.
 
 > 💡 Lo que ya enviaste hoy aparece como **Enviado hoy**: no le escribirás dos veces a la misma persona.

@@ -34,4 +34,8 @@ flowchart LR
 | Gerente              | Si el administrador se lo permite |
 | Vendedor y asistente | ❌                                |
 
+```kawah-video
+importar-csv
+```
+
 > 💡 Qué columnas llevar 👉 [Llena tu CRM](/ayuda/receta-llena-tu-crm)

@@ -53,7 +53,9 @@ sequenceDiagram
   C-->>G: Reporte: enviados, respuestas, ventas
 ```
 
-> 🎬 **GIF:** crear un segmento, ver la vista previa y activar la campaña (30 s).
+```kawah-video
+segmento-vista-previa
+```
 
 > 💡 **Consejo de experto:** una campaña con 30 personas bien elegidas vende más que una con 300 al azar. Usa **etiquetas** y **días sin actividad** para elegir bien.
 

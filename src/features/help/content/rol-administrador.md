@@ -53,7 +53,9 @@ journey
 | Exporta datos       |      ✅       | Si se lo permites |            ❌            |    ❌     |
 | Configuración       |      ✅       |        ❌         |            ❌            |    ❌     |
 
-> 🎬 **GIF:** Configuración → Recordatorios: encender uno y cambiar su plantilla (20 s).
+```kawah-video
+recordatorios-configurar
+```
 
 > 💡 **Consejo de experto:** no le des a todos el rol de gerente. Si tu secretaria organiza el día del equipo, dale el rol **asistente**: ve todo, pero no mueve ventas ni ve reportes.
 

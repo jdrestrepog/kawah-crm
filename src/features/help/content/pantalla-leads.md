@@ -32,4 +32,8 @@ stateDiagram-v2
 
 [Ir a Leads](/leads)
 
+```kawah-video
+convertir-lead
+```
+
 > 💡 Al convertir, nada se reescribe: los datos y el historial del lead pasan a la cuenta.
