@@ -37,4 +37,7 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_DEV }}
-        run: supabase db push --remote --yes
+        # CLI v2.22.6: no existen --remote ni --yes. --linked usa el proyecto vinculado
+        # y `yes` responde la confirmación si la CLI la pide. La contraseña sale de
+        # SUPABASE_DB_PASSWORD.
+        run: yes | supabase db push --linked
