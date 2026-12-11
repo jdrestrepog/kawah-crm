@@ -23,7 +23,7 @@ export const helpFrontmatterSchema = z.object({
   section: z.enum(HELP_SECTIONS.map((s) => s.key) as [HelpSection, ...HelpSection[]]),
   roles: z.array(roleSchema).min(1),
   order: z.number().int(),
-  keywords: z.array(z.string()).default([]),
+  keywords: z.array(z.coerce.string()).default([]),
   screens: z.array(z.string()).default([]),
 });
 

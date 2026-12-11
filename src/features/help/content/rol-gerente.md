@@ -6,7 +6,7 @@ section: roles
 roles: [manager]
 order: 11
 keywords: [gerente, campañas, segmentos, reportes]
-screens: [/campanas, /reportes]
+screens: []
 ---
 
 **Para qué sirve tu rol:** que el equipo venda más. Ves toda la empresa, creas campañas y mides resultados.

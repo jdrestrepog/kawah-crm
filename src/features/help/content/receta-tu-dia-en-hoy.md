@@ -1,7 +1,7 @@
 ---
 slug: receta-tu-dia-en-hoy
-title: "Tu día en Hoy: la rutina de 10 minutos"
-description: "Empieza el día por Hoy y haz lo que dice, de arriba hacia abajo."
+title: 'Tu día en Hoy: la rutina de 10 minutos'
+description: 'Empieza el día por Hoy y haz lo que dice, de arriba hacia abajo.'
 section: recetas
 roles: [admin, manager, sales, assistant]
 order: 22

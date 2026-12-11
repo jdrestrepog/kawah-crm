@@ -1,7 +1,7 @@
 ---
 slug: receta-no-pierdas-leads
-title: "No pierdas ningún lead"
-description: "Responde en menos de 1 hora hábil y que ninguno se quede esperando."
+title: 'No pierdas ningún lead'
+description: 'Responde en menos de 1 hora hábil y que ninguno se quede esperando.'
 section: recetas
 roles: [admin, manager, sales, assistant]
 order: 21

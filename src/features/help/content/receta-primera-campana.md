@@ -1,7 +1,7 @@
 ---
 slug: receta-primera-campana
-title: "Tu primera campaña de WhatsApp"
-description: "Escríbele a un grupo de clientes, uno a uno, y mide cuánto vendió."
+title: 'Tu primera campaña de WhatsApp'
+description: 'Escríbele a un grupo de clientes, uno a uno, y mide cuánto vendió.'
 section: recetas
 roles: [admin, manager, sales, assistant]
 order: 25

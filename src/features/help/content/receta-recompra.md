@@ -1,7 +1,7 @@
 ---
 slug: receta-recompra
-title: "Que tus clientes vuelvan a comprar"
-description: "Programa la recompra al ganar y deja que Hoy te avise."
+title: 'Que tus clientes vuelvan a comprar'
+description: 'Programa la recompra al ganar y deja que Hoy te avise.'
 section: recetas
 roles: [admin, manager, sales, assistant]
 order: 24

@@ -1,4 +1,4 @@
-# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.4)
+# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.5)
 
 Dec 12, 2026 · @Juan David Rpo
 
@@ -94,11 +94,11 @@ La checklist del administrador marca sola los pasos que ya están hechos \[S\]:
 | Inicio | 1 | Escrita (semana 1, `docs/ayuda/00-inicio.md`) |
 | Empieza en 30 minutos | 1 | Escrita |
 | Si eres… (administrador, gerente, vendedor, asistente) | 4 | Escritas |
-| Si eres soporte | 1 | Por escribir |
+| Si eres soporte | 1 | Escrita (A4) |
 | Recetas para vender más | 8 | Escritas (entrega A3) |
-| Cada pantalla en 1 minuto | 8 a 10 | Semana 3 |
-| Datos y permisos (Ley 1581, autorizaciones, quién ve qué) | 2 | "Autorizaciones" escrita (A2); "Quién ve qué" en la A4 |
-| Preguntas rápidas | 1, con unas 20 preguntas | Semana 3 |
+| Cada pantalla en 1 minuto | 9 | Escritas (A4): Hoy, Leads, Oportunidades, Cuentas, Casos, Campañas, Reportes, Importar / Exportar y Configuración |
+| Datos y permisos (Ley 1581, autorizaciones, quién ve qué) | 2 | "Autorizaciones" (A2) y "Quién ve qué" (A4) escritas |
+| Preguntas rápidas | 1, con 12 preguntas | Escrita (A4) |
 
 Las 8 recetas:
 1. No pierdas ningún lead.
@@ -194,6 +194,12 @@ screens: [/cuentas, /oportunidades]         # pantallas cuyo ícono ? lleva aqu�
 - [S] El ícono **?** está en la barra superior del CRM (no en cada pantalla): lleva a `/ayuda/para?ruta=…` y la ayuda, que se carga aparte, elige la guía según la pantalla, su pestaña y el rol. Sin guía propia, abre el inicio de la ayuda. Así el contenido de la ayuda no entra al paquete principal.
 - [S] Los mensajes de bloqueo de envío (botón de WhatsApp, cola de campañas, recordatorios de "Hoy" y activación de campañas) enlazan a la guía **Autorizaciones: por qué no me deja enviar**.
 - [C] Vacío corregido de la entrega 1B: no había forma de registrar en el CRM una autorización de WhatsApp publicitario dada de palabra, por WhatsApp o por escrito. Se agrega **Registrar autorización** en los contactos de la cuenta y en la lista de leads, con confirmación y registro de autor y fecha en el historial. La lista de leads gana también el botón de WhatsApp.
+
+### Notas de implementación: entrega A4
+
+- [S] El ícono **?** abre ahora la guía de la pantalla ("Cada pantalla en 1 minuto"); las guías por rol ya no están ligadas a pantallas, salvo Hoy → Equipo, que sigue llevando a "Si eres asistente". Una prueba exige que cada pantalla principal tenga su guía.
+- [S] La checklist de "Empieza en 30 minutos" se marca sola (H-07). En el contenido se inserta con un bloque ` ```kawah-checklist `. Revisa: marca mínima completa, más de un usuario activo, alguna plantilla editada más de 1 minuto después de crearse, al menos 10 leads o cuentas, un formulario activo y al menos un WhatsApp registrado.
+- Total al cierre de la A4: 27 guías y 44 gráficos, todos validados en `npm test`.
 
 ## 11. Métricas de éxito \[S\]
 

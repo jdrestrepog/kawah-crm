@@ -1,7 +1,7 @@
 ---
 slug: receta-cierra-propuestas
-title: "Cierra más propuestas"
-description: "Haz seguimiento a tiempo y no dejes oportunidades estancadas."
+title: 'Cierra más propuestas'
+description: 'Haz seguimiento a tiempo y no dejes oportunidades estancadas.'
 section: recetas
 roles: [admin, manager, sales]
 order: 23

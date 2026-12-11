@@ -6,13 +6,7 @@ section: arranque
 roles: [admin]
 order: 1
 keywords: [configurar, empezar, marca, usuarios, importar, formulario]
-screens:
-  [
-    '/configuracion?tab=marca',
-    '/configuracion?tab=plantillas',
-    '/configuracion?tab=formularios',
-    /datos,
-  ]
+screens: []
 ---
 
 **Para qué sirve:** dejar tu empresa lista para vender desde hoy. Lo hace el **administrador** (el dueño) una sola vez.
@@ -27,26 +21,12 @@ flowchart LR
   F --> G(("✅ Listo"))
 ```
 
-## Lista de tareas
+## Tu avance
 
-- [ ] **1. Tu marca** · Configuración → **Marca**
-      Nombre comercial, WhatsApp de la empresa y enlace a tu **política de tratamiento de datos**. Sin estos tres datos el CRM no deja enviar publicidad.
-      [Ir a Configuración → Marca](/configuracion?tab=marca)
-- [ ] **2. Tu equipo** · Configuración → **Usuarios y permisos**
-      Por ahora los usuarios nuevos los crea Kawah: envíanos nombre, correo y rol de cada persona. Luego, aquí ajustas su rol y si puede exportar.
-      [Ir a Usuarios y permisos](/configuracion?tab=usuarios)
-- [ ] **3. Tus plantillas** · Configuración → **Plantillas**
-      Ya vienen plantillas de ejemplo (cumpleaños, recompra, confirmar cita…). Léelas y cámbiales el tono a tu estilo.
-      [Ir a Plantillas](/configuracion?tab=plantillas)
-- [ ] **4. Tus clientes** · **Importar / Exportar**
-      Sube tu lista en CSV. Incluye la columna de autorización de WhatsApp solo si tus clientes la dieron.
-      [Ir a Importar / Exportar](/datos)
-- [ ] **5. Tu formulario web** · Configuración → **Formularios**
-      Crea uno, copia el enlace y ponlo en tu Instagram. Los leads llegan solos.
-      [Ir a Formularios](/configuracion?tab=formularios)
-- [ ] **6. Tu primer WhatsApp** · **Leads**
-      Abre un lead, pulsa **WhatsApp**, elige una plantilla y envía.
-      [Ir a Leads](/leads)
+Se marca solo a medida que completas cada paso.
+
+```kawah-checklist
+```
 
 ```mermaid
 stateDiagram-v2

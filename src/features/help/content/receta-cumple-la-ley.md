@@ -1,11 +1,12 @@
 ---
 slug: receta-cumple-la-ley
-title: "Cumple la ley sin complicarte"
-description: "Tres reglas que el CRM cuida por ti para escribirle a tus clientes."
+title: 'Cumple la ley sin complicarte'
+description: 'Tres reglas que el CRM cuida por ti para escribirle a tus clientes.'
 section: recetas
 roles: [admin, manager, sales, assistant]
 order: 27
-keywords: [ley 1581, habeas data, autorización, privacidad, datos personales, no contactar, política]
+keywords:
+  [ley 1581, habeas data, autorización, privacidad, datos personales, no contactar, política]
 screens: []
 ---
 
@@ -26,12 +27,12 @@ flowchart TD
 
 [Ir a Configuración → Marca](/configuracion?tab=marca)
 
-| El CRM hace por ti | Tú haces |
-| --- | --- |
-| Bloquea publicidad sin autorización | Pedir la autorización |
-| Guarda quién y cuándo autorizó | Registrarla con la verdad |
-| Máximo 1 mensaje publicitario por semana | Escribir mensajes útiles |
-| Excluye a quien pidió no contactar | Pulsar No contactar cuando lo pidan |
+| El CRM hace por ti                       | Tú haces                            |
+| ---------------------------------------- | ----------------------------------- |
+| Bloquea publicidad sin autorización      | Pedir la autorización               |
+| Guarda quién y cuándo autorizó           | Registrarla con la verdad           |
+| Máximo 1 mensaje publicitario por semana | Escribir mensajes útiles            |
+| Excluye a quien pidió no contactar       | Pulsar No contactar cuando lo pidan |
 
 > 🛡️ Los mensajes de servicio (confirmar una cita, responder a un lead, dar la bienvenida) no necesitan autorización publicitaria.
 

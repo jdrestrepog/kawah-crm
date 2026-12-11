@@ -1,7 +1,7 @@
 ---
 slug: receta-mide-que-funciona
-title: "Mide qué funciona"
-description: "Los reportes de los lunes: qué vendió, quién vendió y por qué se perdió."
+title: 'Mide qué funciona'
+description: 'Los reportes de los lunes: qué vendió, quién vendió y por qué se perdió.'
 section: recetas
 roles: [admin, manager, sales]
 order: 28

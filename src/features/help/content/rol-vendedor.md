@@ -6,7 +6,7 @@ section: roles
 roles: [sales]
 order: 12
 keywords: [vendedor, hoy, whatsapp, oportunidades, leads]
-screens: [/, /leads, /oportunidades]
+screens: []
 ---
 
 **Para qué sirve tu rol:** vender. **Hoy** te dice a quién escribir y tú lo haces en un clic por WhatsApp.

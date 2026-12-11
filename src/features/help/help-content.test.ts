@@ -137,12 +137,12 @@ describe('ayuda en contexto (ícono ?)', () => {
   it('elige la guía según pantalla, pestaña y rol', async () => {
     const { helpSlugForRoute } = await import('./help-content');
     expect(helpSlugForRoute(HELP_PAGES, '/?tab=equipo', 'assistant')).toBe('rol-asistente');
-    expect(helpSlugForRoute(HELP_PAGES, '/', 'sales')).toBe('rol-vendedor');
-    expect(helpSlugForRoute(HELP_PAGES, '/configuracion?tab=marca&x=1', 'admin')).toBe('empieza');
-    expect(helpSlugForRoute(HELP_PAGES, '/configuracion?tab=equipos', 'admin')).toBe(
-      'rol-administrador',
+    expect(helpSlugForRoute(HELP_PAGES, '/', 'sales')).toBe('pantalla-hoy');
+    expect(helpSlugForRoute(HELP_PAGES, '/configuracion?tab=marca&x=1', 'admin')).toBe(
+      'pantalla-configuracion',
     );
-    expect(helpSlugForRoute(HELP_PAGES, '/campanas/123/cola', 'sales')).toBe('rol-gerente');
+    expect(helpSlugForRoute(HELP_PAGES, '/campanas/123/cola', 'sales')).toBe('pantalla-campanas');
+    expect(helpSlugForRoute(HELP_PAGES, '/cuentas/abc', 'support')).toBe('pantalla-cuentas');
     expect(helpSlugForRoute(HELP_PAGES, '/ruta-sin-guia', 'sales')).toBeNull();
   });
 
@@ -150,6 +150,50 @@ describe('ayuda en contexto (ícono ?)', () => {
     const { contextHelpHref } = await import('@/lib/help-links');
     expect(contextHelpHref('/configuracion', '?tab=marca')).toBe(
       '/ayuda/para?ruta=%2Fconfiguracion%3Ftab%3Dmarca',
+    );
+  });
+});
+
+describe('A4: pantallas y checklist', () => {
+  it('cada pantalla principal del CRM tiene su guía', async () => {
+    const { helpSlugForRoute } = await import('./help-content');
+    const routes = [
+      '/',
+      '/leads',
+      '/oportunidades',
+      '/cuentas',
+      '/casos',
+      '/campanas',
+      '/reportes',
+      '/datos',
+      '/configuracion',
+    ];
+    const missing = routes.filter((r) => !helpSlugForRoute(HELP_PAGES, r, 'admin'));
+    expect(missing).toEqual([]);
+  });
+
+  it('todos los roles tienen su página "Si eres…"', () => {
+    for (const role of ['admin', 'manager', 'sales', 'assistant', 'support'] as const) {
+      expect(rolePage(HELP_PAGES, role)).toBeDefined();
+    }
+  });
+
+  it('los pasos de la checklist llevan a pantallas conocidas', async () => {
+    const { START_STEPS } = await import('./start-steps');
+    expect(START_STEPS).toHaveLength(6);
+    expect(START_STEPS.filter((s) => !isKnownRoute(s.href))).toEqual([]);
+    expect(findHelpPage('empieza')?.body).toContain('```kawah-checklist');
+  });
+
+  it('una plantilla cuenta como revisada solo si se editó después de crearse', async () => {
+    const { anyTemplateEdited } = await import('./api/start-progress-api');
+    const created = '2026-12-12T10:00:00Z';
+    expect(anyTemplateEdited([{ created_at: created, updated_at: created }])).toBe(false);
+    expect(anyTemplateEdited([{ created_at: created, updated_at: '2026-12-12T10:00:30Z' }])).toBe(
+      false,
+    );
+    expect(anyTemplateEdited([{ created_at: created, updated_at: '2026-12-13T09:00:00Z' }])).toBe(
+      true,
     );
   });
 });

@@ -1,7 +1,7 @@
 ---
 slug: receta-llena-tu-crm
-title: "Llena tu CRM"
-description: "Trae tus clientes de una vez y deja que los nuevos lleguen solos."
+title: 'Llena tu CRM'
+description: 'Trae tus clientes de una vez y deja que los nuevos lleguen solos.'
 section: recetas
 roles: [admin, manager, sales]
 order: 26
@@ -29,13 +29,13 @@ flowchart LR
 
 [Ir a Importar / Exportar](/datos) · [Ir a Formularios](/configuracion?tab=formularios)
 
-| Columna del CSV | ¿Obligatoria? |
-| --- | --- |
-| Nombre | ✅ |
-| Celular o correo | ✅ uno de los dos |
-| Ciudad, documento, notas | Opcional |
-| Autorización de WhatsApp | Solo si el cliente la dio |
-| Cumpleaños (día y mes) | Opcional, activa el saludo de cumpleaños |
+| Columna del CSV          | ¿Obligatoria?                            |
+| ------------------------ | ---------------------------------------- |
+| Nombre                   | ✅                                       |
+| Celular o correo         | ✅ uno de los dos                        |
+| Ciudad, documento, notas | Opcional                                 |
+| Autorización de WhatsApp | Solo si el cliente la dio                |
+| Cumpleaños (día y mes)   | Opcional, activa el saludo de cumpleaños |
 
 > 💡 **Consejo de experto:** carga el cumpleaños de tus mejores clientes. Un "feliz cumpleaños" a tiempo trae más visitas que una promoción.
 

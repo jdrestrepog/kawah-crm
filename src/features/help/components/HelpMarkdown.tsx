@@ -1,74 +1,11 @@
-import { ArrowRight, Lock } from 'lucide-react';
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
 import Markdown, { type Components } from 'react-markdown';
-import { Link } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
-import { useAuth } from '@/features/auth/AuthProvider';
 import { cn } from '@/lib/cn';
-import { classifyHelpLink } from '../route-access';
+import { diagramTitle, textOf } from '../markdown-utils';
+import { HelpLink } from './HelpLink';
 import { MermaidDiagram } from './MermaidDiagram';
-
-const ACTION =
-  'my-1 mr-2 inline-flex items-center gap-1.5 rounded-control bg-brand/10 px-3 py-1.5 text-sm font-semibold text-brand no-underline hover:bg-brand/15 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
-
-function textOf(node: ReactNode): string {
-  if (typeof node === 'string' || typeof node === 'number') return String(node);
-  if (Array.isArray(node)) return node.map(textOf).join('');
-  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
-  return '';
-}
-
-/** Primer título del gráfico (línea "title ...") para lectores de pantalla. */
-function diagramTitle(code: string): string | undefined {
-  return /^\s*title\s+(.+)$/m.exec(code)?.[1];
-}
-
-function HelpLink({ href = '', children }: { href?: string; children?: ReactNode }) {
-  const { profile } = useAuth();
-  const target = classifyHelpLink(href, profile?.role ?? 'sales');
-  const isAction = textOf(children).trim().startsWith('Ir a');
-
-  if (target.kind === 'external') {
-    return (
-      <a
-        href={target.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-brand underline"
-      >
-        {children}
-      </a>
-    );
-  }
-  if (target.kind === 'help') {
-    return (
-      <Link to={target.to} className="font-medium text-brand underline">
-        {children}
-      </Link>
-    );
-  }
-  if (target.kind === 'screen' && target.allowed) {
-    return (
-      <Link to={target.to} className={isAction ? ACTION : 'text-brand underline'}>
-        {children}
-        {isAction && <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
-      </Link>
-    );
-  }
-  if (target.kind === 'screen') {
-    return (
-      <span
-        className="my-1 mr-2 inline-flex items-center gap-1.5 rounded-control bg-muted px-3 py-1.5 text-sm text-muted-foreground"
-        title="Tu rol no tiene acceso a esta pantalla"
-      >
-        <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-        {children}
-        <span className="text-xs">· Esto lo hace el administrador</span>
-      </span>
-    );
-  }
-  return <span>{children}</span>;
-}
+import { StartChecklist } from './StartChecklist';
 
 const components: Components = {
   h2: ({ children }) => (
@@ -127,6 +64,10 @@ const components: Components = {
       className?: string;
       children?: ReactNode;
     }>;
+    // ```kawah-checklist: avance real de "Empieza en 30 minutos" (H-07)
+    if (isValidElement(child) && child.props.className?.includes('language-kawah-checklist')) {
+      return <StartChecklist />;
+    }
     if (isValidElement(child) && child.props.className?.includes('language-mermaid')) {
       const code = textOf(child.props.children);
       return <MermaidDiagram code={code} title={diagramTitle(code)} />;
