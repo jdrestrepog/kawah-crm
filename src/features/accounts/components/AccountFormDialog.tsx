@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { TagInput } from '@/features/tags';
 import { membersQuery } from '@/features/users';
 import { accountKeys, createAccount, updateAccount, type AccountDetail } from '../api/accounts-api';
 import { ACCOUNT_KIND_LABELS, ACCOUNT_STATUS_LABELS, DOCUMENT_TYPES } from '../account-labels';
@@ -33,6 +34,7 @@ function toForm(a: AccountDetail | null | undefined, ownerId: string): AccountFo
     industry: a?.industry ?? '',
     owner_id: a?.owner_id ?? ownerId,
     notes: a?.notes ?? '',
+    tags: a?.tags ?? [],
   };
 }
 
@@ -51,6 +53,7 @@ export function AccountFormDialog({ open, onClose, account }: Props) {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     watch,
@@ -171,6 +174,11 @@ export function AccountFormDialog({ open, onClose, account }: Props) {
             </Select>
           )}
         </Field>
+        <Controller
+          control={control}
+          name="tags"
+          render={({ field }) => <TagInput value={field.value ?? []} onChange={field.onChange} />}
+        />
         <Field label="Notas" error={errors.notes?.message}>
           {(p) => <Textarea {...p} {...register('notes')} />}
         </Field>

@@ -1,4 +1,4 @@
-# Kawah CRM — Spec fase 1: Vender más (v0.6)
+# Kawah CRM — Spec fase 1: Vender más (v0.7)
 
 Dec 10, 2026 · @Juan David Rpo
 
@@ -285,10 +285,21 @@ Orden: **1A → 1B → 1C → 1D → 1E**. Ninguna entrega del PMV depende de se
 - [S] Los cumpleaños del 29 de febrero aparecen el 28 en años no bisiestos.
 - [S] Un recordatorio se marca "Enviado hoy" si ese día ya hay un WhatsApp registrado para esa persona. En Mío salen los registros propios (dueño del lead o de la cuenta, tarea asignada); en Equipo, los de toda la empresa.
 
+### Notas de implementación: seguimiento y etiquetas (entrega 1E)
+
+- [S] Los tres seguimientos de RF-41 aparecen en "Hoy" con su plantilla transaccional y se configuran en Configuración → Recordatorios:
+  - **Leads esperando primer contacto:** leads entrantes en Nuevo sin primer contacto tras 30 minutos hábiles (configurable). Fila con Llamar y WhatsApp.
+  - **Propuestas sin respuesta:** oportunidades abiertas en la etapa elegida (por defecto "Propuesta") sin actividad en 3 días (configurable).
+  - **Bienvenida:** oportunidades ganadas en los últimos 7 días a las que no se ha escrito por WhatsApp desde que se ganaron. La llamada de seguimiento a los 7 días queda fuera.
+- [S] Etiquetas libres en leads, cuentas y contactos: minúsculas, sin repetir, máximo 10 de hasta 40 caracteres. Al escribir se sugieren las de la empresa. Los segmentos filtran por "alguna de estas etiquetas"; en contactos cuenta también la etiqueta de la cuenta. Al convertir un lead, sus etiquetas no pasan a la cuenta.
+- [C] RF-46 (atribución de 30 días) quedó en el reporte de campañas de la entrega 1C.
+- Pendiente: RF-48 (formulario web) espera las decisiones de la sección "Pendientes".
+
 ### Pendientes
 
 - [ ] (Con el correo) Dominio remitente (ej. `notificaciones@` en un dominio de Kawah) y su verificación en Resend (SPF, DKIM, DMARC).
 - [ ] (Con el correo) Precio de los paquetes adicionales de correo.
 - [ ] ¿Los POS guardan fecha de nacimiento y autorización de datos del cliente? Revisar en los inventarios; si sí, agregarlos al contrato de eventos.
+- [ ] Formulario web (RF-48): ¿dónde vive (página pública del CRM o código para pegar en el sitio del cliente)?, ¿protección contra spam (campo oculto y límite por IP, o un captcha externo como Cloudflare Turnstile)? y ¿a quién se asigna el lead que llega?
 - [ ] Días de inactividad por vertical para recompra (sugeridos: 45 restaurantes, 90 tecnología).
 - [ ] Texto legal de autorización de tratamiento de datos que cada empresa muestra a sus clientes; ¿lo provee Kawah como plantilla?

@@ -1,7 +1,6 @@
 import { formatBogotaDate } from '@/lib/format';
 
 export interface ReminderLike {
-  kind: 'birthday' | 'appointment_reminder';
   sent_today: boolean;
   appointment_time: string | null;
 }
@@ -38,3 +37,12 @@ export const BLOCK_REASON_LABELS: Record<string, string> = {
   weekly_cap: 'Ya recibió publicidad esta semana',
   no_subject: 'Sin persona de contacto',
 };
+
+/** Minutos hábiles a texto corto: "45 min", "2 h 10 min". */
+export function formatWaiting(minutes: number | null): string | null {
+  if (minutes === null) return null;
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}

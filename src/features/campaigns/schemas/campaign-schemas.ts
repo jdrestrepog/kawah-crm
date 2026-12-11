@@ -10,6 +10,7 @@ export const segmentFiltersSchema = z.object({
   account_statuses: z.array(z.string()).optional(),
   owner_ids: z.array(z.string().uuid()).optional(),
   cities: z.array(z.string()).optional(),
+  tags: z.array(z.string()).optional(),
   inactive_days: z.number().int().positive().optional(),
   birthday_month: z.number().int().min(1).max(12).optional(),
 });
@@ -32,6 +33,7 @@ export const segmentFormSchema = z.object({
   account_statuses: z.array(z.string()),
   owner_id: z.string(),
   cities: z.string().trim().max(300, 'Máximo 300 caracteres'),
+  tags: z.array(z.string()),
   inactive_days: optionalWholeNumber(3650, 'Escribe un número de días entre 1 y 3650'),
   birthday_month: z.string(),
 });
@@ -45,6 +47,7 @@ export const EMPTY_SEGMENT_FORM: SegmentFormValues = {
   account_statuses: [],
   owner_id: '',
   cities: '',
+  tags: [],
   inactive_days: '',
   birthday_month: '',
 };
@@ -64,6 +67,7 @@ export function toSegmentFilters(values: SegmentFormValues): SegmentFilters {
     .map((c) => c.trim().toLowerCase())
     .filter(Boolean);
   if (cities.length) filters.cities = cities;
+  if (values.tags.length) filters.tags = values.tags;
   if (values.inactive_days.trim()) filters.inactive_days = Number(values.inactive_days);
   if (values.birthday_month) filters.birthday_month = Number(values.birthday_month);
   return filters;

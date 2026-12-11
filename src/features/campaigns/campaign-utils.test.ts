@@ -33,10 +33,12 @@ describe('toSegmentFilters', () => {
       cities: ' Medellín , ,BOGOTÁ ',
       inactive_days: '30',
       birthday_month: '12',
+      tags: ['vip'],
     });
     expect(filters).toEqual({
       lead_statuses: ['new'],
       cities: ['medellín', 'bogotá'],
+      tags: ['vip'],
       inactive_days: 30,
       birthday_month: 12,
     });

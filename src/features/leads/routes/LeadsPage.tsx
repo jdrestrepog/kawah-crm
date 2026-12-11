@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Input, Select } from '@/components/ui/Field';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/ui/States';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { TagList } from '@/features/tags';
 import { membersQuery } from '@/features/users';
 import type { LeadStatus } from '@/lib/db';
 import { formatBogotaDate } from '@/lib/format';
@@ -158,6 +159,7 @@ export function LeadsPage() {
                       <span className="truncate text-sm text-muted-foreground">· {lead.business_name}</span>
                     )}
                     {lead.is_inbound && <Badge tone="brand">Entrante</Badge>}
+                    <TagList tags={lead.tags} />
                   </div>
                   <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                     {lead.phone && (

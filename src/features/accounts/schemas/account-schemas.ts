@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { tagsSchema } from '@/features/tags';
 
 const optionalText = (max = 200) =>
   z
@@ -28,6 +29,7 @@ export const accountFormSchema = z.object({
   industry: optionalText(80),
   owner_id: z.string().uuid('Elige un responsable'),
   notes: optionalText(2000),
+  tags: tagsSchema.default([]),
 });
 export type AccountFormInput = z.input<typeof accountFormSchema>;
 export type AccountFormValues = z.output<typeof accountFormSchema>;
@@ -40,6 +42,7 @@ export const contactFormSchema = z.object({
   email: optionalEmail,
   is_primary: z.boolean(),
   notes: optionalText(1000),
+  tags: tagsSchema.default([]),
 });
 export type ContactFormInput = z.input<typeof contactFormSchema>;
 export type ContactFormValues = z.output<typeof contactFormSchema>;

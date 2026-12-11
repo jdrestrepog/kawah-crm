@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatAppointmentDate, formatAppointmentTime, sortReminders } from './reminder-utils';
+import {
+  formatAppointmentDate,
+  formatAppointmentTime,
+  formatWaiting,
+  sortReminders,
+} from './reminder-utils';
 
 describe('recordatorios de Hoy', () => {
   it('ordena pendientes primero y las citas por hora', () => {
@@ -16,7 +21,7 @@ describe('recordatorios de Hoy', () => {
         sent_today: true,
         appointment_time: '08:00:00',
       },
-      { id: 3, kind: 'appointment_reminder' as const, sent_today: false, appointment_time: null },
+      { id: 3, sent_today: false, appointment_time: null },
       {
         id: 4,
         kind: 'appointment_reminder' as const,
@@ -36,5 +41,12 @@ describe('recordatorios de Hoy', () => {
 
   it('formatea la fecha con día de la semana', () => {
     expect(formatAppointmentDate('2026-12-11')).toBe('viernes 11 de diciembre');
+  });
+
+  it('formatea la espera en minutos y horas', () => {
+    expect(formatWaiting(45)).toBe('45 min');
+    expect(formatWaiting(120)).toBe('2 h');
+    expect(formatWaiting(130)).toBe('2 h 10 min');
+    expect(formatWaiting(null)).toBeNull();
   });
 });

@@ -23,6 +23,7 @@ export type Database = {
           template_id: string | null
           updated_at: string
           updated_by: string | null
+          params: Json
         }
         ComputedFields: never
         Insert: {
@@ -33,6 +34,7 @@ export type Database = {
           template_id?: string | null
           updated_at?: string
           updated_by?: string | null
+          params?: Json
         }
         Update: {
           company_id?: string
@@ -42,6 +44,7 @@ export type Database = {
           template_id?: string | null
           updated_at?: string
           updated_by?: string | null
+          params?: Json
         }
         Relationships: []
       }
@@ -295,6 +298,7 @@ export type Database = {
           status: Database["public"]["Enums"]["account_status"]
           team_id: string | null
           updated_at: string
+          tags: string[]
         }
         ComputedFields: never
         Insert: {
@@ -323,6 +327,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["account_status"]
           team_id?: string | null
           updated_at?: string
+          tags?: string[]
         }
         Update: {
           address?: string | null
@@ -350,6 +355,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["account_status"]
           team_id?: string | null
           updated_at?: string
+          tags?: string[]
         }
         Relationships: [
           {
@@ -947,6 +953,7 @@ export type Database = {
           source_id: string | null
           source_system: Database["public"]["Enums"]["source_system"] | null
           updated_at: string
+          tags: string[]
         }
         ComputedFields: never
         Insert: {
@@ -974,6 +981,7 @@ export type Database = {
           source_id?: string | null
           source_system?: Database["public"]["Enums"]["source_system"] | null
           updated_at?: string
+          tags?: string[]
         }
         Update: {
           account_id?: string
@@ -1000,6 +1008,7 @@ export type Database = {
           source_id?: string | null
           source_system?: Database["public"]["Enums"]["source_system"] | null
           updated_at?: string
+          tags?: string[]
         }
         Relationships: [
           {
@@ -1056,6 +1065,7 @@ export type Database = {
           status: Database["public"]["Enums"]["lead_status"]
           team_id: string | null
           updated_at: string
+          tags: string[]
         }
         ComputedFields: never
         Insert: {
@@ -1095,6 +1105,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["lead_status"]
           team_id?: string | null
           updated_at?: string
+          tags?: string[]
         }
         Update: {
           archived_at?: string | null
@@ -1133,6 +1144,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["lead_status"]
           team_id?: string | null
           updated_at?: string
+          tags?: string[]
         }
         Relationships: [
           {
@@ -2202,19 +2214,25 @@ export type Database = {
           account_id: string | null
           appointment_date: string | null
           appointment_time: string | null
-          appointment_title: string | null
           block_reason: string | null
           contact_id: string | null
+          detail: string | null
           first_name: string
           kind: Database["public"]["Enums"]["automation_kind"]
           last_name: string | null
           lead_id: string | null
+          opportunity_id: string | null
           owner_id: string
           phone: string | null
           sent_today: boolean
           task_id: string | null
           template_id: string | null
+          waiting_minutes: number | null
         }[]
+      }
+      company_tags: {
+        Args: never
+        Returns: { tag: string; uses: number }[]
       }
       activate_campaign: { Args: { p_campaign_id: string }; Returns: Json }
       campaign_report: {
@@ -2492,7 +2510,12 @@ export type Database = {
         | "email"
         | "meeting"
         | "note"
-      automation_kind: "birthday" | "appointment_reminder"
+      automation_kind:
+        | "birthday"
+        | "appointment_reminder"
+        | "lead_no_contact"
+        | "quote_no_reply"
+        | "welcome"
       campaign_recipient_status:
         | "pending"
         | "sent"
@@ -2657,7 +2680,13 @@ export const Constants = {
       account_kind: ["business", "person"],
       account_status: ["prospect", "customer", "former_customer"],
       activity_type: ["call", "whatsapp", "visit", "email", "meeting", "note"],
-      automation_kind: ["birthday", "appointment_reminder"],
+      automation_kind: [
+        "birthday",
+        "appointment_reminder",
+        "lead_no_contact",
+        "quote_no_reply",
+        "welcome",
+      ],
       campaign_recipient_status: [
         "pending",
         "sent",

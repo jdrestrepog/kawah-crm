@@ -9,6 +9,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { ActivityPanel } from '@/features/activities';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { TagList } from '@/features/tags';
 import {
   accountCasesQuery,
   CASE_STATUS_LABELS,
@@ -158,6 +159,7 @@ export function AccountDetailPage() {
                         )}
                       </p>
                       {c.job_title && <p className="text-sm text-muted-foreground">{c.job_title}</p>}
+                      <TagList tags={c.tags} />
                       <div className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
                         {c.phone && (
                           <a href={`tel:${c.phone}`} className="inline-flex items-center gap-1 hover:text-brand">
@@ -266,6 +268,7 @@ export function AccountDetailPage() {
             <DataRow label="Ciudad">{a.city}</DataRow>
             <DataRow label="Dirección">{a.address}</DataRow>
             <DataRow label="Sector">{a.industry}</DataRow>
+            <DataRow label="Etiquetas">{a.tags.length > 0 && <TagList tags={a.tags} />}</DataRow>
             <DataRow label="Responsable">{owner}</DataRow>
             <DataRow label="Creada">{formatBogotaDate(a.created_at)}</DataRow>
             {a.notes && <DataRow label="Notas"><span className="whitespace-pre-line">{a.notes}</span></DataRow>}

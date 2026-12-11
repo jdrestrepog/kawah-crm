@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, Input, Textarea } from '@/components/ui/Field';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { TagInput } from '@/features/tags';
 import { accountKeys, createContact, updateContact, type AccountDetail } from '../api/accounts-api';
 import { contactFormSchema, type ContactFormInput, type ContactFormValues } from '../schemas/account-schemas';
 
@@ -28,6 +29,7 @@ function toForm(c: Contact | null | undefined, isFirst: boolean): ContactFormInp
     email: c?.email ?? '',
     is_primary: c?.is_primary ?? isFirst,
     notes: c?.notes ?? '',
+    tags: c?.tags ?? [],
   };
 }
 
@@ -45,6 +47,7 @@ export function ContactFormDialog({ accountId, contact, isFirst, onClose }: Prop
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     setError,
@@ -108,6 +111,11 @@ export function ContactFormDialog({ accountId, contact, isFirst, onClose }: Prop
           <input type="checkbox" className="h-4 w-4 accent-brand" {...register('is_primary')} />
           Contacto principal de la cuenta
         </label>
+        <Controller
+          control={control}
+          name="tags"
+          render={({ field }) => <TagInput value={field.value ?? []} onChange={field.onChange} />}
+        />
         <Field label="Notas" error={errors.notes?.message}>
           {(p) => <Textarea {...p} {...register('notes')} />}
         </Field>
