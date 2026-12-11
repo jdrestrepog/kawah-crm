@@ -1,7 +1,7 @@
 ---
 slug: invitar-equipo
-title: "Invitar a tu equipo"
-description: "Agrega a cada persona con su rol en un minuto, con un enlace por WhatsApp."
+title: 'Invitar a tu equipo'
+description: 'Agrega a cada persona con su rol en un minuto, con un enlace por WhatsApp.'
 section: arranque
 roles: [admin]
 order: 2
@@ -31,11 +31,11 @@ sequenceDiagram
 
 [Ir a Usuarios y permisos](/configuracion?tab=usuarios)
 
-| Si… | Haz esto |
-| --- | --- |
-| Se perdió el enlace o venció | **Nuevo enlace** en la lista de invitaciones |
-| Te equivocaste de persona | **Revocar**: el enlace deja de servir |
-| La persona ya tenía cuenta | En el enlace elige **Ya tengo cuenta en Kawah CRM** |
+| Si…                          | Haz esto                                            |
+| ---------------------------- | --------------------------------------------------- |
+| Se perdió el enlace o venció | **Nuevo enlace** en la lista de invitaciones        |
+| Te equivocaste de persona    | **Revocar**: el enlace deja de servir               |
+| La persona ya tenía cuenta   | En el enlace elige **Ya tengo cuenta en Kawah CRM** |
 
 > 🛡️ El enlace solo sirve para el correo que escribiste y una sola vez. Por seguridad, el CRM lo muestra solo al crearlo.
 

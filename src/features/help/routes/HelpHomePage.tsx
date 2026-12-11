@@ -9,6 +9,7 @@ import {
   pagesForSection,
   rolePage,
   searchHelp,
+  visibleHelpPages,
   type HelpPage,
 } from '../help-content';
 import { HELP_PAGES } from '../help-pages';
@@ -38,12 +39,13 @@ function PageLink({ page, highlight = false }: { page: HelpPage; highlight?: boo
 
 /** Inicio de "¿Cómo lo hago?": buscador, tu rol primero y secciones (H-04). */
 export function HelpHomePage() {
-  const { profile } = useAuth();
+  const { profile, isPlatformAdmin } = useAuth();
+  const visible = visibleHelpPages(HELP_PAGES, isPlatformAdmin);
   const role = profile?.role ?? 'sales';
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
-  const mine = rolePage(HELP_PAGES, role);
-  const results = query ? searchHelp(HELP_PAGES, query) : [];
+  const mine = rolePage(visible, role);
+  const results = query ? searchHelp(visible, query) : [];
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -93,7 +95,7 @@ export function HelpHomePage() {
             </section>
           )}
           {HELP_SECTIONS.map(({ key, label }) => {
-            const pages = pagesForSection(HELP_PAGES, key, role).filter(
+            const pages = pagesForSection(visible, key, role).filter(
               (p) => p.slug !== mine?.slug && (key !== 'arranque' || p.roles.includes(role)),
             );
             if (pages.length === 0) return null;

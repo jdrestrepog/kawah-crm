@@ -3,13 +3,17 @@ import { Link, useParams } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/States';
 import { HelpMarkdown } from '../components/HelpMarkdown';
-import { HELP_SECTIONS } from '../help-content';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { HELP_SECTIONS, visibleHelpPages } from '../help-content';
 import { findHelpPage, HELP_PAGES } from '../help-pages';
 
 /** Una página de ayuda: título, contenido con gráficos y la siguiente de la sección. */
 export function HelpArticlePage() {
   const { slug = '' } = useParams();
-  const page = findHelpPage(slug);
+  const { isPlatformAdmin } = useAuth();
+  const found = findHelpPage(slug);
+  // Las guías de plataforma no existen para quien no es superadministrador
+  const page = found && (!found.platformOnly || isPlatformAdmin) ? found : undefined;
 
   if (!page) {
     return (
@@ -27,7 +31,9 @@ export function HelpArticlePage() {
   }
 
   const section = HELP_SECTIONS.find((s) => s.key === page.section)?.label;
-  const sameSection = HELP_PAGES.filter((p) => p.section === page.section);
+  const sameSection = visibleHelpPages(HELP_PAGES, isPlatformAdmin).filter(
+    (p) => p.section === page.section,
+  );
   const next = sameSection[sameSection.indexOf(page) + 1];
 
   return (

@@ -11,6 +11,7 @@ export const HELP_SECTIONS = [
   { key: 'pantallas', label: 'Cada pantalla en 1 minuto' },
   { key: 'permisos', label: 'Datos y permisos' },
   { key: 'preguntas', label: 'Preguntas rápidas' },
+  { key: 'plataforma', label: 'Para Kawah (superadministrador)' },
 ] as const;
 export type HelpSection = (typeof HELP_SECTIONS)[number]['key'];
 
@@ -25,6 +26,8 @@ export const helpFrontmatterSchema = z.object({
   order: z.number().int(),
   keywords: z.array(z.coerce.string()).default([]),
   screens: z.array(z.string()).default([]),
+  /** Solo la ve el superadministrador de plataforma (equipo Kawah). */
+  platformOnly: z.boolean().default(false),
 });
 
 export type HelpPage = z.infer<typeof helpFrontmatterSchema> & { body: string };
@@ -95,4 +98,9 @@ export function helpSlugForRoute(pages: HelpPage[], route: string, role: UserRol
     }
   }
   return null;
+}
+
+/** Guías que puede ver quien lee: las de plataforma, solo el superadministrador. */
+export function visibleHelpPages(pages: HelpPage[], isPlatformAdmin: boolean): HelpPage[] {
+  return isPlatformAdmin ? pages : pages.filter((p) => !p.platformOnly);
 }

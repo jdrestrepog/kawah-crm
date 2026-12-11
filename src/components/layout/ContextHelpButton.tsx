@@ -5,7 +5,7 @@ import { contextHelpHref } from '@/lib/help-links';
 /** Ícono ? del encabezado: abre la guía de la pantalla actual (H-05). */
 export function ContextHelpButton() {
   const { pathname, search } = useLocation();
-  if (pathname.startsWith('/ayuda') || pathname.startsWith('/plataforma')) return null;
+  if (pathname.startsWith('/ayuda')) return null;
   return (
     <Link
       to={contextHelpHref(pathname, search)}

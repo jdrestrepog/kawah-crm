@@ -63,6 +63,7 @@ describe('lectura y búsqueda', () => {
     order: 0,
     keywords: [],
     screens: [],
+    platformOnly: false,
     body: '',
     ...over,
   });
@@ -213,5 +214,26 @@ describe('videos de la ayuda (H-08)', () => {
     expect(videoClipUrl('https://abc.supabase.co/', 'hoy-whatsapp', 'webm')).toBe(
       'https://abc.supabase.co/storage/v1/object/public/ayuda-videos/hoy-whatsapp.webm',
     );
+  });
+});
+
+describe('guías solo para el superadministrador', () => {
+  it('la guía de plataforma no aparece para nadie más', async () => {
+    const { visibleHelpPages, searchHelp, helpSlugForRoute } = await import('./help-content');
+    const forClient = visibleHelpPages(HELP_PAGES, false);
+    expect(forClient.some((p) => p.platformOnly)).toBe(false);
+    expect(searchHelp(forClient, 'tenant')).toEqual([]);
+    expect(helpSlugForRoute(forClient, '/plataforma', 'admin')).toBeNull();
+
+    const forKawah = visibleHelpPages(HELP_PAGES, true);
+    expect(helpSlugForRoute(forKawah, '/plataforma', 'admin')).toBe('plataforma-superadmin');
+    expect(searchHelp(forKawah, 'crear empresa').map((p) => p.slug)).toContain(
+      'plataforma-superadmin',
+    );
+  });
+
+  it('"Ir a Plataforma" solo se habilita para el superadministrador', () => {
+    expect(classifyHelpLink('/plataforma', 'admin', false)).toMatchObject({ allowed: false });
+    expect(classifyHelpLink('/plataforma', 'admin', true)).toMatchObject({ allowed: true });
   });
 });
