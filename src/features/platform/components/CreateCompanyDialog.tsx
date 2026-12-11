@@ -24,6 +24,7 @@ export function CreateCompanyDialog({
   onCreated: (result: {
     name: string;
     email: string;
+    adminName: string;
     linked: boolean;
     token?: string | null;
   }) => void;
@@ -55,6 +56,7 @@ export function CreateCompanyDialog({
       onCreated({
         name: values.name,
         email: values.admin_email,
+        adminName: values.admin_full_name,
         linked: result.admin_linked,
         token: result.token,
       });

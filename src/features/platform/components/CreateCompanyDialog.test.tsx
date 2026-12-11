@@ -44,11 +44,14 @@ describe('CreateCompanyDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Crear empresa' }));
 
     await waitFor(() =>
-      expect(onCreated).toHaveBeenCalledWith({
-        name: 'Café Central',
-        email: 'ana@cafe.co',
-        linked: false,
-      }),
+      expect(onCreated).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Café Central',
+          email: 'ana@cafe.co',
+          adminName: 'Ana Pérez',
+          linked: false,
+        }),
+      ),
     );
     expect(createCompany.mock.calls[0][0]).toMatchObject({ name: 'Café Central', nit: null });
     expect(onClose).toHaveBeenCalled();

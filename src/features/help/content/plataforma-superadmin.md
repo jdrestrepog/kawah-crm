@@ -37,6 +37,8 @@ flowchart LR
 2. Escribe el **nombre de la empresa**, el **NIT** (opcional) y el **nombre completo** y **correo** de su administrador.
 3. Copia el enlace que aparece y envíaselo. Al abrirlo, crea su contraseña y queda como **administrador** de su empresa.
 
+Si el enlace se pierde o vence, en la lista de empresas pulsa **Enlace del administrador**: genera uno nuevo y el anterior deja de servir. El botón aparece mientras el administrador no haya entrado.
+
 [Ir a Plataforma](/plataforma)
 
 | La empresa nace con                     | Lo hace después el cliente             |

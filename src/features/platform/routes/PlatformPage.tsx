@@ -8,7 +8,14 @@ import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/ui/States';
 import { formatBogotaDate } from '@/lib/format';
-import { companiesDirectoryQuery, platformKeys, setCompanyStatus } from '../api/platform-api';
+import {
+  companiesDirectoryQuery,
+  pendingAdminInvitationsQuery,
+  platformKeys,
+  renewAdminInvitation,
+  setCompanyStatus,
+} from '../api/platform-api';
+import { AdminLinkDialog, type AdminLink } from '../components/AdminLinkDialog';
 import { CreateCompanyDialog } from '../components/CreateCompanyDialog';
 import { SupportAccessPanel } from '../components/SupportAccessPanel';
 
@@ -17,6 +24,25 @@ type CompanyRow = { id: string; name: string; status: 'active' | 'suspended' };
 export function PlatformPage() {
   const queryClient = useQueryClient();
   const companies = useQuery(companiesDirectoryQuery());
+  const pendingAdmins = useQuery(pendingAdminInvitationsQuery());
+  const [link, setLink] = useState<AdminLink | null>(null);
+  const linkMutation = useMutation({
+    mutationFn: async (input: {
+      invitationId: string;
+      companyName: string;
+      adminName: string;
+      email: string;
+    }) => ({
+      companyName: input.companyName,
+      adminName: input.adminName,
+      email: input.email,
+      url: invitationUrl(window.location.origin, await renewAdminInvitation(input.invitationId)),
+    }),
+    onSuccess: (result) => {
+      setLink(result);
+      void queryClient.invalidateQueries({ queryKey: platformKeys.all });
+    },
+  });
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [toggling, setToggling] = useState<CompanyRow | null>(null);
@@ -88,15 +114,39 @@ export function PlatformPage() {
                     {formatBogotaDate(c.created_at)}
                   </p>
                 </div>
-                {!c.is_internal && (
-                  <Button
-                    size="sm"
-                    variant={c.status === 'active' ? 'destructive' : 'secondary'}
-                    onClick={() => setToggling(c)}
-                  >
-                    {c.status === 'active' ? 'Suspender' : 'Reactivar'}
-                  </Button>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {(() => {
+                    const pending = pendingAdmins.data?.find((p) => p.company_id === c.id);
+                    if (!pending) return null;
+                    return (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={linkMutation.isPending}
+                        title={`El administrador (${pending.email}) todavía no ha entrado`}
+                        onClick={() =>
+                          linkMutation.mutate({
+                            invitationId: pending.id,
+                            companyName: c.name,
+                            adminName: pending.full_name,
+                            email: pending.email,
+                          })
+                        }
+                      >
+                        Enlace del administrador
+                      </Button>
+                    );
+                  })()}
+                  {!c.is_internal && (
+                    <Button
+                      size="sm"
+                      variant={c.status === 'active' ? 'destructive' : 'secondary'}
+                      onClick={() => setToggling(c)}
+                    >
+                      {c.status === 'active' ? 'Suspender' : 'Reactivar'}
+                    </Button>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -105,18 +155,34 @@ export function PlatformPage() {
 
       {(companies.data?.length ?? 0) > 0 && <SupportAccessPanel companies={companies.data ?? []} />}
 
+      <AdminLinkDialog link={link} onClose={() => setLink(null)} />
+      {linkMutation.isError && (
+        <p role="alert" className="mt-2 text-sm text-state-lost">
+          {linkMutation.error.message}
+        </p>
+      )}
+
       <CreateCompanyDialog
         open={creating}
         onClose={() => setCreating(false)}
-        onCreated={({ name, email, linked, token }) =>
+        onCreated={({ name, email, adminName, linked, token }) => {
+          if (token) {
+            setNotice(null);
+            setLink({
+              companyName: name,
+              adminName,
+              email,
+              url: invitationUrl(window.location.origin, token),
+            });
+            void queryClient.invalidateQueries({ queryKey: platformKeys.all });
+            return;
+          }
           setNotice(
             linked
               ? `${name} quedó creada y ${email} ya es su administrador.`
-              : token
-                ? `${name} quedó creada. Envíale a ${email} este enlace para que cree su contraseña (vence en 14 días): ${invitationUrl(window.location.origin, token)}`
-                : `${name} quedó creada. Crea un enlace nuevo para ${email} desde sus invitaciones.`,
-          )
-        }
+              : `${name} quedó creada. Usa "Enlace del administrador" para darle acceso.`,
+          );
+        }}
       />
 
       <Dialog
