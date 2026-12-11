@@ -42,3 +42,14 @@ describe('invitaciones', () => {
     expect(decodeURIComponent(wa)).toContain(url);
   });
 });
+
+describe('restablecer contraseña', () => {
+  it('arma el enlace y el mensaje de WhatsApp', async () => {
+    const { passwordResetUrl, passwordResetWhatsAppUrl } = await import('./invitation-schemas');
+    const url = passwordResetUrl('https://crm.kawah.co', 'abc');
+    expect(url).toBe('https://crm.kawah.co/restablecer/abc');
+    expect(decodeURIComponent(passwordResetWhatsAppUrl('Ana Gómez', url))).toContain(
+      'Hola Ana, aquí puedes crear una nueva contraseña',
+    );
+  });
+});

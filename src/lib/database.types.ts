@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      password_reset_links: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          token_hash: string | null
+          used_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          token_hash?: string | null
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          token_hash?: string | null
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       lead_form_submissions: {
         Row: {
           company_id: string
@@ -2309,6 +2343,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_password_reset_link: { Args: { p_user_id: string }; Returns: Json }
+      password_reset_preview: {
+        Args: { p_token: string }
+        Returns: { company_name: string; email: string; full_name: string; status: string }[]
+      }
       accept_company_invitation: { Args: { p_token: string }; Returns: string }
       create_company_invitation: {
         Args: {

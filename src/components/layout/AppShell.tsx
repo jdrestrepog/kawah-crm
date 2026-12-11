@@ -6,6 +6,7 @@ import {
   CircleHelp,
   KanbanSquare,
   LifeBuoy,
+  KeyRound,
   LogOut,
   Megaphone,
   Menu,
@@ -19,6 +20,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthProvider';
 import { NotificationsBell } from '../../features/notifications';
 import { GlobalSearchBar } from '../../features/search';
+import { ChangePasswordDialog } from '../../features/users';
 import {
   canConfigureCompany,
   canViewReports,
@@ -35,6 +37,7 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const { profile, company, isPlatformAdmin, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
 
   const navItems = [
     { to: '/', label: 'Hoy', icon: Sun, show: Boolean(company) },
@@ -134,6 +137,14 @@ export function AppShell({ children }: AppShellProps) {
         )}
         <button
           type="button"
+          onClick={() => setChangingPassword(true)}
+          className="flex w-full items-center gap-2 rounded-control px-2 py-2 text-sm text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground cursor-pointer"
+        >
+          <KeyRound className="h-4 w-4" />
+          <span>Cambiar contraseña</span>
+        </button>
+        <button
+          type="button"
           onClick={signOut}
           className="flex w-full items-center gap-2 rounded-control px-2 py-2 text-sm text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground cursor-pointer"
         >
@@ -190,6 +201,7 @@ export function AppShell({ children }: AppShellProps) {
 
         <main className="flex-1 p-6 md:p-8 max-w-6xl w-full mx-auto">{children}</main>
       </div>
+      <ChangePasswordDialog open={changingPassword} onClose={() => setChangingPassword(false)} />
     </div>
   );
 }
