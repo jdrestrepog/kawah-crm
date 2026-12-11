@@ -142,6 +142,7 @@ describe.skipIf(!hasEnv)('Entrega 1D — Recordatorios en Hoy (RLS)', () => {
     const { data } = await users.adminA.client
       .from('automations')
       .select('kind, enabled, template_id')
+      .in('kind', ['birthday', 'appointment_reminder'])
       .order('kind');
     expect(data).toHaveLength(2);
     expect(data?.every((a) => a.enabled && a.template_id)).toBe(true);

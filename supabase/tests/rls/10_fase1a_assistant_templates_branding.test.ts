@@ -136,8 +136,12 @@ describe.skipIf(!hasEnv)('Entrega 1A — Rol asistente, plantillas y marca bási
     // Vendedor y asistente de A leen la plantilla; Admin B no
     const { data: salesTpls } = await salesAClient.from('message_templates').select('id');
     expect(salesTpls?.length).toBeGreaterThanOrEqual(1);
-    const { data: bTpls } = await adminBClient.from('message_templates').select('id');
-    expect(bTpls).toHaveLength(0);
+    // Cada empresa nace con sus plantillas de ejemplo (1D a 1F): B solo ve las suyas
+    const { data: bTpls } = await adminBClient
+      .from('message_templates')
+      .select('company_id, name');
+    expect(bTpls?.every((t) => t.company_id === companyBId)).toBe(true);
+    expect(bTpls?.some((t) => t.name === 'Saludo inicial')).toBe(false);
 
     // Solo admin edita marca
     const mgrBrand = await managerAClient.from('company_branding').insert({

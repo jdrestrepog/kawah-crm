@@ -1,4 +1,4 @@
-# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.5)
+# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.6)
 
 Dec 12, 2026 · @Juan David Rpo
 
@@ -74,6 +74,44 @@ flowchart LR
 1. El encabezado de cada pantalla principal tiene un ícono **?** que abre su página: Hoy, Leads, Oportunidades, Cuentas, Casos, Campañas, Reportes, Importar / Exportar y cada pestaña de Configuración \[S\].
 2. Los mensajes que bloquean un envío enlazan a su explicación. Por ejemplo, "Esta persona no ha autorizado mensajes publicitarios" lleva a **"Cómo pedir la autorización"** \[S\].
 
+### H5. Videos cortos de la interfaz (H-08) \[C\]
+
+Decisiones del 13 de diciembre de 2026: los videos se guardan en **Supabase**, y Claude los graba automáticamente con una **empresa de demostración** en DEV.
+
+```mermaid
+flowchart LR
+  S["🌱 seed-demo.mjs<br/>Café Demo en DEV<br/>datos inventados"] --> R["🎬 record-videos.mjs<br/>Playwright recorre el CRM<br/>con el usuario demo"]
+  R --> F["🎞️ ffmpeg<br/>recorta y comprime<br/>WebM + MP4"]
+  F --> U["☁️ Supabase Storage<br/>ayuda-videos (público)"]
+  U --> H["❓ ¿Cómo lo hago?<br/>se reproduce en bucle<br/>al llegar a esa parte"]
+```
+
+| Tema | Decisión |
+| --- | --- |
+| Almacenamiento | Bucket público `ayuda-videos` en Supabase Storage (migración 19). Lectura pública; nadie sube desde el CRM, solo con la llave de servicio. Máximo 5 MB por archivo \[C\] |
+| Formato | Video corto en bucle sin sonido, en vez de GIF: WebM y MP4 (H.264), 8 a 20 segundos, 1280 × 800, meta menos de 1,5 MB por clip, con una imagen de portada \[S\] |
+| Datos | Empresa **Café Demo (Kawah)** con datos inventados y correos `@example.com`. Usuarios demo: administrador, vendedor y asistente \[C\] |
+| Cómo se crea la demo | Script `scripts/demo/seed-demo.mjs`, no una migración: así la demo nunca llega a PROD y la contraseña no queda en el repositorio (va en `.env.demo.local`, ignorado por git). Se niega a correr fuera de DEV o local. Idempotente: borra y vuelve a crear la empresa con fechas relativas a hoy \[C, con ajuste de Claude\] |
+| Grabación | Script `scripts/demo/record-videos.mjs` con Playwright: inicia sesión con el usuario demo, hace cada recorrido y graba. Al cambiar una pantalla se regraban todos con un comando \[S\] |
+| En las guías | Bloque ` ```kawah-video ` con el nombre del clip donde hoy dice 🎬. Se descarga solo al llegar a esa parte de la página; si la persona pidió reducir el movimiento en su sistema, no se reproduce solo y muestra un botón de reproducir \[S\] |
+
+**Clips (12):**
+
+| Clip | Guía |
+| --- | --- |
+| `hoy-whatsapp`: de Hoy a WhatsApp y "Sí, se envió" | Si eres vendedor, Tu día en Hoy |
+| `hoy-equipo-confirmar`: confirmar una cita de mañana | Si eres asistente |
+| `registrar-autorizacion` | Autorizaciones |
+| `convertir-lead` | Leads |
+| `ganar-y-recompra`: mover a Ganada y programar la recompra | Que vuelvan a comprar, Oportunidades |
+| `segmento-vista-previa` | Si eres gerente, Tu primera campaña |
+| `campana-activar-y-cola` | Tu primera campaña, Campañas |
+| `formulario-web` | Llena tu CRM, Empieza en 30 minutos |
+| `marca-completar` | Empieza en 30 minutos |
+| `recordatorios-configurar` | Si eres administrador |
+| `importar-csv` | Importar / Exportar |
+| `reportes-lunes` | Mide qué funciona |
+
 ### H4. Empieza en 30 minutos con avance real (P1)
 
 La checklist del administrador marca sola los pasos que ya están hechos \[S\]:
@@ -141,7 +179,7 @@ screens: [/cuentas, /oportunidades]         # pantallas cuyo ícono ? lleva aqu�
 | H-05 | Ícono ? en el encabezado de las pantallas principales que abre su página | P1 | \[S\] |
 | H-06 | Mensajes de bloqueo de envío con enlace a su explicación | P1 | \[S\] |
 | H-07 | Checklist "Empieza en 30 minutos" que se marca sola con los datos de la empresa | P1 | \[S\] |
-| H-08 | Videos o GIF cortos por página, cargados solo cuando se ven | P2 | \[S\] |
+| H-08 | Videos cortos en bucle por página, guardados en Supabase Storage y cargados solo cuando se ven (sección 4, H5) | P1 | \[C\] |
 | H-09 | Página "Novedades" con los cambios del mes | P2 | \[S\] |
 
 ## 7. Requisitos no funcionales \[S\]
@@ -187,7 +225,9 @@ screens: [/cuentas, /oportunidades]         # pantallas cuyo ícono ? lleva aqu�
 | **A2. Ayuda en contexto** | Ícono ? en las pantallas y enlaces desde los mensajes de bloqueo | H-05, H-06 | 1 día |
 | **A3. Recetas** | Las 8 recetas con sus gráficos | — | 2 días |
 | **A4. Completar** | Pantallas, Datos y permisos, Preguntas rápidas, página de soporte y checklist con avance real | H-07 | 2 a 3 días |
-| **Después** | Videos y Novedades | H-08, H-09 | Por definir |
+| **V1. Base de videos** | Bucket, empresa demo, componente de video en las guías | H-08 | 1 día |
+| **V2. Grabación** | Script de Playwright, los 12 clips, subida y enlaces en las guías | H-08 | 2 días |
+| **Después** | Novedades | H-09 | Por definir |
 
 ### Notas de implementación: entrega A2
 
@@ -211,5 +251,4 @@ screens: [/cuentas, /oportunidades]         # pantallas cuyo ícono ? lleva aqu�
 
 ## 12. Preguntas abiertas
 
-- [ ] ¿Los videos se guardan en el repositorio, en Supabase Storage o en Loom?
 - [ ] Bloqueo relacionado con la ayuda: hoy una empresa no puede invitar a sus usuarios desde el CRM (los crea Kawah desde Supabase). La página "Empieza en 30 minutos" lo explica así mientras se construye la invitación por correo (pendiente del spec principal).
