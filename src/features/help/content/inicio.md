@@ -47,18 +47,26 @@ mindmap
   root((Kawah CRM))
     Hoy
       Tareas del día
-      Leads por contactar
-      Citas por confirmar
-      Cumpleaños
-      Recompras
+      Leads esperando
+      Citas de mañana
+      Propuestas sin respuesta
+      Recompras y cumpleaños
     Ventas
       Leads
       Oportunidades
       Cuentas y contactos
+      Etiquetas
     WhatsApp
-      Plantillas
+      Plantillas con tu marca
       Campañas uno a uno
-      No contactar
+      Autorizaciones y No contactar
+    Atraer
+      Formulario web
+      Importar CSV
+    Equipo
+      Invitar por enlace
+      Roles y permisos
+      Agenda del equipo
     Medir
       Reportes
       Resultado de campañas

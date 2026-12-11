@@ -104,3 +104,12 @@ export function helpSlugForRoute(pages: HelpPage[], route: string, role: UserRol
 export function visibleHelpPages(pages: HelpPage[], isPlatformAdmin: boolean): HelpPage[] {
   return isPlatformAdmin ? pages : pages.filter((p) => !p.platformOnly);
 }
+
+/** Mapa "todo lo que hace, en un vistazo": el primer mindmap de la guía de inicio. */
+export function overviewDiagram(pages: HelpPage[]): string | null {
+  const body = pages.find((p) => p.slug === 'inicio')?.body ?? '';
+  for (const [, code] of body.matchAll(/```mermaid\n([\s\S]*?)```/g)) {
+    if (/^\s*mindmap\b/.test(code)) return code;
+  }
+  return null;
+}

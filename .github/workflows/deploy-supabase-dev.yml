@@ -49,4 +49,6 @@ jobs:
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID_DEV }}
         # invitation-accept: invitaciones por enlace (migración 22). La llave de
         # servicio la inyecta Supabase en la función; no va en el repositorio.
-        run: supabase functions deploy invitation-accept --project-ref "$SUPABASE_PROJECT_ID"
+        run: |
+          supabase functions deploy invitation-accept --project-ref "$SUPABASE_PROJECT_ID"
+          supabase functions deploy password-reset --project-ref "$SUPABASE_PROJECT_ID"

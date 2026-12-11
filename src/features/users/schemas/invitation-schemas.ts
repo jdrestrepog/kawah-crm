@@ -33,3 +33,14 @@ export function invitationWhatsAppUrl(fullName: string, companyName: string, url
   const text = `Hola ${firstName}, te invito a usar Kawah CRM en ${companyName}. Crea tu contraseña aquí (vence en 14 días): ${url}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
+
+/** Enlace para restablecer la contraseña. */
+export function passwordResetUrl(origin: string, token: string): string {
+  return `${origin.replace(/\/$/, '')}/restablecer/${token}`;
+}
+
+export function passwordResetWhatsAppUrl(fullName: string, url: string): string {
+  const firstName = fullName.trim().split(/\s+/)[0] ?? '';
+  const text = `Hola ${firstName}, aquí puedes crear una nueva contraseña para Kawah CRM (vence en 24 horas): ${url}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}

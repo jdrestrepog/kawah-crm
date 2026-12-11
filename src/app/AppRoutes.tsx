@@ -42,6 +42,9 @@ const CampaignDetailPage = lazy(() =>
 const CampaignQueuePage = lazy(() =>
   import('@/features/campaigns').then((m) => ({ default: m.CampaignQueuePage })),
 );
+const ResetPasswordPage = lazy(() =>
+  import('@/features/users').then((m) => ({ default: m.ResetPasswordPage })),
+);
 const AcceptInvitationPage = lazy(() =>
   import('@/features/users').then((m) => ({ default: m.AcceptInvitationPage })),
 );
@@ -118,6 +121,17 @@ export function AppRoutes() {
 
   // Formulario web de leads (RF-48): público, sin sesión ni menú.
   // Aceptar una invitación (RF-20a): público, con o sin sesión.
+  // Restablecer contraseña con el enlace del administrador: público.
+  if (location.pathname.startsWith('/restablecer/')) {
+    return (
+      <Suspense fallback={<LoadingState />}>
+        <Routes>
+          <Route path="/restablecer/:token" element={<ResetPasswordPage />} />
+        </Routes>
+      </Suspense>
+    );
+  }
+
   if (location.pathname.startsWith('/invitacion/')) {
     return (
       <Suspense fallback={<LoadingState />}>

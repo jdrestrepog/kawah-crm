@@ -25,7 +25,7 @@ import {
 } from '../api/settings-api';
 import { BrandingTab, RemindersTab, TemplatesTab } from '@/features/messaging';
 import { LeadFormsTab } from '@/features/lead-forms';
-import { InvitationsPanel } from '@/features/users';
+import { InvitationsPanel, PasswordResetButton } from '@/features/users';
 import { PosConnectionsTab } from '@/features/pos-integration';
 import { SupportAccessTab } from '../components/SupportAccessTab';
 import {
@@ -305,6 +305,7 @@ export function SettingsPage() {
                           </label>
                         )}
 
+                        {!isSelf && <PasswordResetButton userId={u.id} fullName={u.full_name} />}
                         {!isSelf && (
                           <button
                             type="button"

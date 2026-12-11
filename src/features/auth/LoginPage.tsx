@@ -125,6 +125,16 @@ export function LoginPage() {
               {isSubmitting ? 'Ingresando...' : 'Ingresar'}
             </button>
           </form>
+          <details className="mt-4 text-sm">
+            <summary className="cursor-pointer text-brand underline">
+              ¿Olvidaste tu contraseña?
+            </summary>
+            <p className="mt-2 text-muted-foreground">
+              Pídele a tu administrador un enlace para crear una nueva: lo genera en Configuración →
+              Usuarios y permisos → Restablecer contraseña. Si eres el administrador, escríbele al
+              equipo de Kawah.
+            </p>
+          </details>
         </div>
       </div>
     </div>

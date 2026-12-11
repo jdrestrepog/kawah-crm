@@ -9,9 +9,11 @@ import {
   pagesForSection,
   rolePage,
   searchHelp,
+  overviewDiagram,
   visibleHelpPages,
   type HelpPage,
 } from '../help-content';
+import { MermaidDiagram } from '../components/MermaidDiagram';
 import { HELP_PAGES } from '../help-pages';
 
 function PageLink({ page, highlight = false }: { page: HelpPage; highlight?: boolean }) {
@@ -46,6 +48,7 @@ export function HelpHomePage() {
   const query = params.get('q') ?? '';
   const mine = rolePage(visible, role);
   const results = query ? searchHelp(visible, query) : [];
+  const overview = overviewDiagram(HELP_PAGES);
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -83,6 +86,17 @@ export function HelpHomePage() {
         )
       ) : (
         <div className="space-y-8">
+          {overview && (
+            <section aria-labelledby="ayuda-vistazo">
+              <h2
+                id="ayuda-vistazo"
+                className="mb-3 text-[12px] font-semibold tracking-wide text-muted-foreground uppercase"
+              >
+                Todo lo que hace, en un vistazo
+              </h2>
+              <MermaidDiagram code={overview} title="Mapa de todo lo que hace Kawah CRM" />
+            </section>
+          )}
           {mine && (
             <section aria-labelledby="ayuda-tu-rol">
               <h2

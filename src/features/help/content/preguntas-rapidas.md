@@ -44,6 +44,8 @@ flowchart LR
 
 **No veo los clientes de un compañero.** Los vendedores ven lo suyo y lo de su equipo. Pídele al administrador que los ponga en el mismo equipo.
 
+**Olvidé mi contraseña.** Pídele a tu administrador un enlace: lo genera en Configuración → Usuarios y permisos → **Restablecer contraseña** y te lo envía por WhatsApp. Con la sesión abierta puedes cambiarla en **Cambiar contraseña**, abajo en el menú.
+
 **¿Kawah puede ver mis datos?** Solo si el administrador lo autoriza en Configuración → Acceso soporte, por un tiempo y con registro.
 
 **¿Funciona en el celular?** Sí, desde el navegador. En el tablero de oportunidades usa el selector de etapa en lugar de arrastrar.

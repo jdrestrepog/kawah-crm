@@ -15,9 +15,27 @@ function token(name: string): string {
 }
 
 /** Colores de Kawah (docs/spec-diseno.md): Petróleo para bordes, sin degradados. */
+/** Tonos de Petróleo para las ramas de los mapas (claro y oscuro), sin degradados. */
+function mindmapScale(dark: boolean) {
+  const fill = dark ? '#16302d' : '#e7f3f1';
+  const label = dark ? '#5eead4' : '#0f766e';
+  const scale: Record<string, string> = {};
+  for (let i = 0; i < 12; i++) {
+    scale[`cScale${i}`] = fill;
+    scale[`cScaleLabel${i}`] = label;
+    scale[`cScaleInv${i}`] = label;
+  }
+  // Nodo central del mapa: Petróleo sólido con texto claro
+  scale.git0 = dark ? '#5eead4' : '#0f766e';
+  scale.gitBranchLabel0 = dark ? '#0b1f1d' : '#ffffff';
+  return scale;
+}
+
 function kawahTheme() {
+  const dark = document.documentElement.classList.contains('dark');
   return {
-    darkMode: document.documentElement.classList.contains('dark'),
+    ...mindmapScale(dark),
+    darkMode: dark,
     background: token('--card'),
     primaryColor: token('--card'),
     primaryBorderColor: token('--brand'),

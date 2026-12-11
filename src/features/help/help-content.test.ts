@@ -237,3 +237,12 @@ describe('guías solo para el superadministrador', () => {
     expect(classifyHelpLink('/plataforma', 'admin', true)).toMatchObject({ allowed: true });
   });
 });
+
+describe('mapa del inicio de la ayuda', () => {
+  it('la guía de inicio tiene el mapa "todo lo que hace"', async () => {
+    const { overviewDiagram } = await import('./help-content');
+    const code = overviewDiagram(HELP_PAGES);
+    expect(code).toMatch(/^\s*mindmap/);
+    expect(code).toContain('Campañas uno a uno');
+  });
+});
