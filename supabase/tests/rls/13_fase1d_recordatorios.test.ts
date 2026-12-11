@@ -184,7 +184,9 @@ describe.skipIf(!hasEnv)('Entrega 1D — Recordatorios en Hoy (RLS)', () => {
       (r: { kind: string }) => r.kind === 'appointment_reminder',
     );
     expect(appointments).toHaveLength(1);
-    expect(appointments[0]).toMatchObject({ appointment_title: 'Demo con Cumpleañera' });
+    // La columna se llama "detail" desde la migración 15. El lead es de otro
+    // vendedor: por RLS llega sin nombre ni teléfono, pero con la cita.
+    expect(appointments[0]).toMatchObject({ detail: 'Demo con Cumpleañera', first_name: null });
   });
 
   it('Equipo: el asistente ve todo; un vendedor con "team" solo ve lo suyo', async () => {

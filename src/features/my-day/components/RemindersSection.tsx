@@ -143,7 +143,12 @@ function ReminderRow({
   config: KindConfig;
   ownerName: string | null;
 }) {
-  const name = [reminder.first_name, reminder.last_name].filter(Boolean).join(' ');
+  // Sin permiso sobre el lead o la cuenta, la persona llega sin nombre: se
+  // muestra el título de la tarea para no dejar la fila vacía.
+  const name =
+    [reminder.first_name, reminder.last_name].filter(Boolean).join(' ') ||
+    reminder.detail ||
+    'Sin nombre';
   const parent = parentOf(reminder);
   const blocked = reminder.block_reason ? BLOCK_REASON_LABELS[reminder.block_reason] : null;
   const detail = config.detail(reminder);
@@ -185,7 +190,7 @@ function ReminderRow({
             {parent && (
               <WhatsAppAssistButton
                 target={{
-                  firstName: reminder.first_name,
+                  firstName: reminder.first_name ?? name,
                   lastName: reminder.last_name,
                   phone: reminder.phone,
                   parent,
