@@ -40,7 +40,7 @@ flowchart LR
 
 ## Equipo y cuenta
 
-**¿Cómo agrego a alguien de mi equipo?** Por ahora, escríbele a Kawah con su nombre, correo y rol. Luego el administrador ajusta sus permisos.
+**¿Cómo agrego a alguien de mi equipo?** El administrador va a Configuración → Usuarios y permisos → **Invitar usuario**, elige su rol y le envía el enlace por WhatsApp. La persona crea su contraseña y entra directo. 👉 [Invitar a tu equipo](/ayuda/invitar-equipo)
 
 **No veo los clientes de un compañero.** Los vendedores ven lo suyo y lo de su equipo. Pídele al administrador que los ponga en el mismo equipo.
 

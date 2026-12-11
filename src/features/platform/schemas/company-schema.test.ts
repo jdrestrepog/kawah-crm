@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createCompanySchema } from './company-schema';
 
-const valid = { name: 'Restaurante La 70', nit: '900.123.456-7', admin_full_name: 'Ana Pérez', admin_email: 'Ana@La70.co' };
+const valid = {
+  name: 'Restaurante La 70',
+  nit: '900.123.456-7',
+  admin_full_name: 'Ana Pérez',
+  admin_email: 'Ana@La70.co',
+};
 
 describe('createCompanySchema', () => {
   it('acepta una empresa válida y normaliza el correo', () => {

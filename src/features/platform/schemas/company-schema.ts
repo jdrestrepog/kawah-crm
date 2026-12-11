@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
 export const createCompanySchema = z.object({
-  name: z.string().trim().min(2, 'Escribe el nombre de la empresa').max(160, 'Máximo 160 caracteres'),
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Escribe el nombre de la empresa')
+    .max(160, 'Máximo 160 caracteres'),
   nit: z
     .string()
     .trim()

@@ -21,7 +21,12 @@ export function CreateCompanyDialog({
 }: {
   open: boolean;
   onClose: () => void;
-  onCreated: (result: { name: string; email: string; linked: boolean }) => void;
+  onCreated: (result: {
+    name: string;
+    email: string;
+    linked: boolean;
+    token?: string | null;
+  }) => void;
 }) {
   const queryClient = useQueryClient();
   const mutation = useMutation({
@@ -47,9 +52,16 @@ export function CreateCompanyDialog({
     try {
       const result = await mutation.mutateAsync(values);
       onClose();
-      onCreated({ name: values.name, email: values.admin_email, linked: result.admin_linked });
+      onCreated({
+        name: values.name,
+        email: values.admin_email,
+        linked: result.admin_linked,
+        token: result.token,
+      });
     } catch (error) {
-      setError('root', { message: error instanceof Error ? error.message : 'No se pudo crear la empresa.' });
+      setError('root', {
+        message: error instanceof Error ? error.message : 'No se pudo crear la empresa.',
+      });
     }
   }
 
@@ -91,7 +103,11 @@ export function CreateCompanyDialog({
         >
           {(p) => <Input {...p} type="email" {...register('admin_email')} />}
         </Field>
-        {errors.root && <p role="alert" className="text-sm text-state-lost">{errors.root.message}</p>}
+        {errors.root && (
+          <p role="alert" className="text-sm text-state-lost">
+            {errors.root.message}
+          </p>
+        )}
       </form>
     </Dialog>
   );

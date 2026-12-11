@@ -30,7 +30,13 @@ export async function createCompany(values: CreateCompanyValues) {
     p_admin_full_name: values.admin_full_name,
   });
   if (error) throw error;
-  return data as { company_id: string; invitation_id: string; admin_linked: boolean };
+  return data as {
+    company_id: string;
+    invitation_id: string;
+    admin_linked: boolean;
+    /** Enlace de invitación del administrador (migración 22); null si ya quedó vinculado. */
+    token?: string | null;
+  };
 }
 
 export async function setCompanyStatus(companyId: string, status: 'active' | 'suspended') {

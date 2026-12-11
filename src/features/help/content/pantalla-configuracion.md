@@ -43,7 +43,7 @@ mindmap
 
 | Pestaña             | Para qué                                           |
 | ------------------- | -------------------------------------------------- |
-| Usuarios y permisos | Rol de cada persona y si puede exportar            |
+| Usuarios y permisos | Invitar por enlace, rol de cada persona y si puede exportar |
 | Equipos             | Grupos de vendedores que comparten clientes        |
 | Etapas del pipeline | Nombres y orden de las etapas                      |
 | Plantillas          | Mensajes de WhatsApp con variables como {nombre}   |

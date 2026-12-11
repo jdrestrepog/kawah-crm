@@ -1,4 +1,4 @@
-# Kawah CRM — Spec inicial (v0.8)
+# Kawah CRM — Spec inicial (v0.9)
 
 Dec 7, 2026 · @Juan David Rpo
 
@@ -561,7 +561,7 @@ Las preguntas de las dos primeras versiones quedaron resueltas el 7 de diciembre
 - [ ] Pipeline: ¿las etapas Nuevo a Calificado son estados del lead y la oportunidad nace en Calificado, o todo el recorrido es un solo pipeline?
 - [ ] Horario hábil de Kawah para medir el primer contacto en menos de 1 hora.
 - [ ] Exportación del gerente: ¿activada o desactivada por defecto?
-- [ ] Envío automático del correo de invitación al crear una empresa o invitar un usuario (requiere una función de servidor con la llave de servicio). Mientras tanto se invita desde Supabase → Authentication → Invite user \[S\].
+- [x] Invitaciones (decisión del 14 de diciembre de 2026): por **enlace de un solo uso** que el administrador envía por WhatsApp desde Configuración → Usuarios y permisos; la persona elige su contraseña y entra. La cuenta la crea la Edge Function `invitation-accept` (correo ya confirmado), porque el correo de Supabase no llega a clientes sin SMTP propio. Al crear una empresa, Kawah recibe el enlace del administrador inicial. Cuando llegue el correo (Resend), el mismo enlace se enviará también por correo \[C\].
 - [ ] Tablero de oportunidades: muestra ganadas y perdidas de los últimos 30 días, marca como estancada una oportunidad con 14 días o más en la misma etapa y calcula el valor ponderado con la probabilidad de cada etapa (10 %, 25 %, 40 %, 60 %, 80 %). Valores supuestos para validar con el equipo de ventas \[S\].
 - [ ] Actividades y Mi día: registrar una llamada, WhatsApp, visita, correo o reunión sobre un lead en Nuevo lo pasa a Intento de contacto y fija el primer contacto con la hora en que ocurrió; una nota no cuenta como contacto. Una oportunidad abierta sin actividad en 7 días aparece en Mi día. El recordatorio de tareas es la propia vista Mi día (vencidas y de hoy); no hay notificaciones push ni por correo en el MVP. Valores supuestos para validar \[S\].
 - [ ] Casos: estados Abierto, En curso, Esperando al cliente, Resuelto y Cerrado; prioridades Baja, Normal, Alta y Urgente; número consecutivo por empresa; resolver o cerrar exige escribir la resolución; la primera actividad (no nota) o el primer cambio de estado cuenta como primera respuesta. El vendedor ve los casos de sus cuentas sin poder editarlos. Estados fijos por ahora; el spec pide configurables \[S\].

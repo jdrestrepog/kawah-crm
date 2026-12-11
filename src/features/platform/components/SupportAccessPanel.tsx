@@ -50,7 +50,8 @@ export function SupportAccessPanel({ companies }: { companies: CompanyOption[] }
       setIsEmergency(false);
       queryClient.invalidateQueries({ queryKey: supportAccessKeys.platform });
     },
-    onError: (err) => setErrorMsg(err instanceof Error ? err.message : 'No pudimos registrar la solicitud.'),
+    onError: (err) =>
+      setErrorMsg(err instanceof Error ? err.message : 'No pudimos registrar la solicitud.'),
   });
 
   function handleSubmit(e: FormEvent) {
@@ -161,7 +162,10 @@ export function SupportAccessPanel({ companies }: { companies: CompanyOption[] }
       ) : (logsQ.data?.length ?? 0) > 0 ? (
         <div className="divide-y divide-border border-t border-border pt-2">
           {logsQ.data!.slice(0, 10).map((log) => (
-            <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+            <div
+              key={log.id}
+              className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
+            >
               <div>
                 <span className="font-medium text-foreground">
                   {companyNames.get(log.company_id) ?? log.company_id}

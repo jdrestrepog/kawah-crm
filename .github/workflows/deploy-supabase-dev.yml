@@ -1,12 +1,13 @@
 name: Deploy Supabase DEV
 
-# Aplica migraciones pendientes en el proyecto Supabase DEV al hacer merge a dev
+# Aplica migraciones pendientes y publica las Edge Functions en Supabase DEV al hacer merge a dev
 on:
   push:
     branches: [dev]
     paths:
       - 'supabase/migrations/**'
       - 'supabase/config.toml'
+      - 'supabase/functions/**'
       - '.github/workflows/deploy-supabase-dev.yml'
   workflow_dispatch:
 
@@ -41,3 +42,11 @@ jobs:
         # y `yes` responde la confirmación si la CLI la pide. La contraseña sale de
         # SUPABASE_DB_PASSWORD.
         run: yes | supabase db push --linked
+
+      - name: Publicar Edge Functions en DEV
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID_DEV }}
+        # invitation-accept: invitaciones por enlace (migración 22). La llave de
+        # servicio la inyecta Supabase en la función; no va en el repositorio.
+        run: supabase functions deploy invitation-accept --project-ref "$SUPABASE_PROJECT_ID"

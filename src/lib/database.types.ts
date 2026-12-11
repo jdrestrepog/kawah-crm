@@ -970,6 +970,9 @@ export type Database = {
           id: string
           invited_by: string | null
           role: Database["public"]["Enums"]["user_role"]
+          token_hash: string | null
+          revoked_at: string | null
+          last_sent_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -985,6 +988,9 @@ export type Database = {
           id?: string
           invited_by?: string | null
           role: Database["public"]["Enums"]["user_role"]
+          token_hash?: string | null
+          revoked_at?: string | null
+          last_sent_at?: string | null
         }
         Update: {
           accepted_at?: string | null
@@ -999,6 +1005,9 @@ export type Database = {
           id?: string
           invited_by?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          token_hash?: string | null
+          revoked_at?: string | null
+          last_sent_at?: string | null
         }
         Relationships: [
           {
@@ -2300,6 +2309,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_company_invitation: { Args: { p_token: string }; Returns: string }
+      create_company_invitation: {
+        Args: {
+          p_can_export?: boolean
+          p_email: string
+          p_full_name: string
+          p_role: Database["public"]["Enums"]["user_role"]
+        }
+        Returns: Json
+      }
+      invitation_preview: {
+        Args: { p_token: string }
+        Returns: {
+          company_name: string
+          email: string
+          full_name: string
+          role: Database["public"]["Enums"]["user_role"]
+          status: string
+        }[]
+      }
+      renew_company_invitation: { Args: { p_invitation_id: string }; Returns: Json }
+      revoke_company_invitation: { Args: { p_invitation_id: string }; Returns: undefined }
       send_followup: {
         Args: { p_body: string; p_task_id: string }
         Returns: string

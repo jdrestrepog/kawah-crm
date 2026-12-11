@@ -42,6 +42,9 @@ const CampaignDetailPage = lazy(() =>
 const CampaignQueuePage = lazy(() =>
   import('@/features/campaigns').then((m) => ({ default: m.CampaignQueuePage })),
 );
+const AcceptInvitationPage = lazy(() =>
+  import('@/features/users').then((m) => ({ default: m.AcceptInvitationPage })),
+);
 const PublicLeadFormPage = lazy(() =>
   import('@/features/lead-forms').then((m) => ({ default: m.PublicLeadFormPage })),
 );
@@ -114,6 +117,17 @@ export function AppRoutes() {
   const location = useLocation();
 
   // Formulario web de leads (RF-48): público, sin sesión ni menú.
+  // Aceptar una invitación (RF-20a): público, con o sin sesión.
+  if (location.pathname.startsWith('/invitacion/')) {
+    return (
+      <Suspense fallback={<LoadingState />}>
+        <Routes>
+          <Route path="/invitacion/:token" element={<AcceptInvitationPage />} />
+        </Routes>
+      </Suspense>
+    );
+  }
+
   if (location.pathname.startsWith('/f/')) {
     return (
       <Suspense fallback={<LoadingState />}>

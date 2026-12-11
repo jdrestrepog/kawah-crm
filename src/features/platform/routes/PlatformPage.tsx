@@ -1,3 +1,4 @@
+import { invitationUrl } from '@/features/users';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -21,7 +22,8 @@ export function PlatformPage() {
   const [toggling, setToggling] = useState<CompanyRow | null>(null);
 
   const statusMutation = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: 'active' | 'suspended' }) => setCompanyStatus(id, status),
+    mutationFn: ({ id, status }: { id: string; status: 'active' | 'suspended' }) =>
+      setCompanyStatus(id, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: platformKeys.companies() }),
   });
 
@@ -48,7 +50,10 @@ export function PlatformPage() {
       />
 
       {notice && (
-        <div role="status" className="mb-4 rounded-control border border-border bg-card px-4 py-3 text-sm text-foreground">
+        <div
+          role="status"
+          className="mb-4 rounded-control border border-border bg-card px-4 py-3 text-sm break-words text-foreground"
+        >
           {notice}
         </div>
       )}
@@ -58,12 +63,18 @@ export function PlatformPage() {
       ) : companies.isError ? (
         <ErrorState error={companies.error} onRetry={() => companies.refetch()} />
       ) : companies.data.length === 0 ? (
-        <EmptyState message="Aún no hay empresas." action={<Button onClick={() => setCreating(true)}>Crear empresa</Button>} />
+        <EmptyState
+          message="Aún no hay empresas."
+          action={<Button onClick={() => setCreating(true)}>Crear empresa</Button>}
+        />
       ) : (
         <Card className="overflow-hidden">
           <ul className="divide-y divide-border">
             {companies.data.map((c) => (
-              <li key={c.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
+              <li
+                key={c.id}
+                className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6"
+              >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate font-semibold text-foreground">{c.name}</p>
@@ -92,18 +103,18 @@ export function PlatformPage() {
         </Card>
       )}
 
-      {(companies.data?.length ?? 0) > 0 && (
-        <SupportAccessPanel companies={companies.data ?? []} />
-      )}
+      {(companies.data?.length ?? 0) > 0 && <SupportAccessPanel companies={companies.data ?? []} />}
 
       <CreateCompanyDialog
         open={creating}
         onClose={() => setCreating(false)}
-        onCreated={({ name, email, linked }) =>
+        onCreated={({ name, email, linked, token }) =>
           setNotice(
             linked
               ? `${name} quedó creada y ${email} ya es su administrador.`
-              : `${name} quedó creada. Invita a ${email} desde Supabase → Authentication → Invite user; al registrarse quedará como administrador.`,
+              : token
+                ? `${name} quedó creada. Envíale a ${email} este enlace para que cree su contraseña (vence en 14 días): ${invitationUrl(window.location.origin, token)}`
+                : `${name} quedó creada. Crea un enlace nuevo para ${email} desde sus invitaciones.`,
           )
         }
       />
@@ -111,7 +122,11 @@ export function PlatformPage() {
       <Dialog
         open={Boolean(toggling)}
         onClose={() => setToggling(null)}
-        title={toggling?.status === 'active' ? `Suspender ${toggling?.name}` : `Reactivar ${toggling?.name ?? ''}`}
+        title={
+          toggling?.status === 'active'
+            ? `Suspender ${toggling?.name}`
+            : `Reactivar ${toggling?.name ?? ''}`
+        }
         description={
           toggling?.status === 'active'
             ? 'Sus usuarios pierden el acceso hasta que la reactives. No se borra ningún dato.'
@@ -134,7 +149,9 @@ export function PlatformPage() {
       >
         {statusMutation.isError && (
           <p role="alert" className="text-sm text-state-lost">
-            {statusMutation.error instanceof Error ? statusMutation.error.message : 'No se pudo cambiar el estado.'}
+            {statusMutation.error instanceof Error
+              ? statusMutation.error.message
+              : 'No se pudo cambiar el estado.'}
           </p>
         )}
       </Dialog>
