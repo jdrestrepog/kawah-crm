@@ -148,6 +148,19 @@ describe.skipIf(!hasEnv)('Entrega 1D — Recordatorios en Hoy (RLS)', () => {
     expect(data?.every((a) => a.enabled && a.template_id)).toBe(true);
   });
 
+  it('Una empresa nueva nace con los 7 recordatorios, sin importar el orden de los disparadores', async () => {
+    const { data } = await users.adminA.client.from('automations').select('kind');
+    expect((data ?? []).map((a) => a.kind).sort()).toEqual([
+      'appointment_reminder',
+      'birthday',
+      'lead_no_contact',
+      'quote_no_reply',
+      'recommendation',
+      'repurchase',
+      'welcome',
+    ]);
+  });
+
   it('Cumpleaños: solo con autorización y solo del dueño en "mine"', async () => {
     const { data: mine, error } = await users.salesA.client.rpc('today_reminders', {
       p_scope: 'mine',
