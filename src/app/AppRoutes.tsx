@@ -45,6 +45,9 @@ const PublicLeadFormPage = lazy(() =>
   import('@/features/lead-forms').then((m) => ({ default: m.PublicLeadFormPage })),
 );
 const HelpHomePage = lazy(() => import('@/features/help').then((m) => ({ default: m.HelpHomePage })));
+const HelpForScreenPage = lazy(() =>
+  import('@/features/help').then((m) => ({ default: m.HelpForScreenPage })),
+);
 const HelpArticlePage = lazy(() =>
   import('@/features/help').then((m) => ({ default: m.HelpArticlePage })),
 );
@@ -179,6 +182,7 @@ export function AppRoutes() {
           )}
           {company && <Route path="/datos" element={<DataTransferPage />} />}
           <Route path="/ayuda" element={<HelpHomePage />} />
+          <Route path="/ayuda/para" element={<HelpForScreenPage />} />
           <Route path="/ayuda/:slug" element={<HelpArticlePage />} />
           <Route
             path="/configuracion"

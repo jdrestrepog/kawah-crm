@@ -1,4 +1,4 @@
-# Kawah CRM — Spec fase 1: Vender más (v0.9)
+# Kawah CRM — Spec fase 1: Vender más (v0.10)
 
 Dec 10, 2026 · @Juan David Rpo
 
@@ -114,6 +114,7 @@ Cada empresa activa o desactiva cada una y elige su plantilla. **En el PMV no ha
 3. Toda plantilla de WhatsApp publicitaria termina con un texto de baja editable (ej. "Responde NO para no recibir más mensajes"). Si la persona responde NO, el usuario pulsa **No contactar** en su ficha o en "Hoy" y queda registrada la baja con fecha y autor. El enlace público de baja llega con el correo.
 4. Una baja registrada excluye a la persona de toda campaña y automatización publicitaria de esa empresa, de inmediato.
 5. La importación CSV acepta columnas de consentimiento; si no vienen, queda "desconocido" y no se usa para publicidad.
+6. **Registrar autorización** \[C\]: en la ficha del lead o del contacto se registra la autorización dada de palabra, por WhatsApp o por escrito, con una casilla de confirmación; queda en el historial con autor y fecha. Si la persona había pedido "No contactar", el botón dice "Volvió a autorizar". (Faltaba desde la entrega 1B; se agregó el 12 de diciembre de 2026.)
 
 ### F13. Recompra y recomendación programadas a mano \[C\]
 

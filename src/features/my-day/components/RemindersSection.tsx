@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { HELP_LINKS } from '@/lib/help-links';
+import { Link } from 'react-router-dom';
 import {
   CalendarCheck,
   Check,
@@ -162,7 +164,13 @@ function ReminderRow({
             Enviado hoy
           </Badge>
         ) : blocked ? (
-          <Badge tone="risk">{blocked}</Badge>
+          <Link
+            to={HELP_LINKS.authorizations}
+            title="¿Por qué no se puede enviar?"
+            className="rounded-chip focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <Badge tone="risk">{blocked} · ¿Por qué?</Badge>
+          </Link>
         ) : (
           <>
             {reminder.kind === 'lead_no_contact' && reminder.phone && (

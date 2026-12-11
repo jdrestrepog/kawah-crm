@@ -73,3 +73,26 @@ export function pagesForSection(
 export function rolePage(pages: HelpPage[], role: UserRole): HelpPage | undefined {
   return pages.find((p) => p.section === 'roles' && p.roles.includes(role));
 }
+
+function withOnlyTab(path: string, search: string): string {
+  const tab = new URLSearchParams(search).get('tab');
+  return tab ? `${path}?tab=${tab}` : path;
+}
+
+/**
+ * Guía que corresponde a una pantalla del CRM (ícono ?, H-05). Busca primero
+ * la ruta con su pestaña, luego la ruta base; entre varias, la del rol.
+ */
+export function helpSlugForRoute(pages: HelpPage[], route: string, role: UserRole): string | null {
+  const [rawPath, rawSearch = ''] = route.split('?');
+  const path = rawPath || '/';
+  const base = path === '/' ? '/' : `/${path.split('/')[1]}`;
+  const candidates = [withOnlyTab(path, rawSearch), withOnlyTab(base, rawSearch), base];
+  for (const candidate of candidates) {
+    const matches = pages.filter((p) => p.screens.includes(candidate));
+    if (matches.length > 0) {
+      return (matches.find((p) => p.roles.includes(role)) ?? matches[0]).slug;
+    }
+  }
+  return null;
+}

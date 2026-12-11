@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { HELP_LINKS } from '@/lib/help-links';
+import { Link } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -198,7 +200,18 @@ export function WhatsAppAssistButton({
               Si confirmas, registraremos automáticamente una actividad de WhatsApp en este
               registro.
             </p>
-            {saveError && <p className="text-xs text-state-lost">{saveError}</p>}
+            {saveError && (
+              <p className="text-xs text-state-lost">
+                {saveError}
+                {isMarketing && (
+                  <>{' '}
+                    <Link to={HELP_LINKS.authorizations} className="font-semibold underline">
+                      ¿Por qué?
+                    </Link>
+                  </>
+                )}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -270,7 +283,10 @@ export function WhatsAppAssistButton({
 
             {marketingBlockReason && (
               <p className="rounded-control border border-state-lost/30 bg-state-lost/5 px-3 py-2 text-xs text-state-lost">
-                {marketingBlockReason}
+                {marketingBlockReason}{' '}
+                <Link to={HELP_LINKS.authorizations} className="font-semibold underline">
+                  ¿Por qué?
+                </Link>
               </p>
             )}
 

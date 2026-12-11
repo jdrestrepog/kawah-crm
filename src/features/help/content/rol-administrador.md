@@ -6,7 +6,7 @@ section: roles
 roles: [admin]
 order: 10
 keywords: [administrador, dueño, configuración, permisos]
-screens: [/configuracion]
+screens: [/configuracion, '/configuracion?tab=usuarios']
 ---
 
 **Para qué sirve tu rol:** configurar la empresa y ver todo. Eres el único que entra a **Configuración**.

@@ -16,7 +16,7 @@ import {
   CASE_STATUS_TONES,
   CaseFormDialog,
 } from '@/features/cases';
-import { DoNotContactButton, WhatsAppAssistButton } from '@/features/messaging';
+import { ConsentControl, DoNotContactButton, WhatsAppAssistButton } from '@/features/messaging';
 import { AccountPosPurchasesPanel } from '@/features/pos-integration';
 import { ScheduleFollowupDialog, TaskPanel } from '@/features/tasks';
 import { membersQuery } from '@/features/users';
@@ -191,6 +191,10 @@ export function AccountDetailPage() {
                           parent: { kind: 'account', id: a.id },
                           contactId: c.id,
                         }}
+                      />
+                      <ConsentControl
+                        subject={{ type: 'contact', id: c.id }}
+                        name={[c.first_name, c.last_name].filter(Boolean).join(' ')}
                       />
                       <DoNotContactButton subjectType="contact" subjectId={c.id} />
                       <Button variant="ghost" size="sm" aria-label={`Editar ${c.first_name}`} onClick={() => setContact(c)}>

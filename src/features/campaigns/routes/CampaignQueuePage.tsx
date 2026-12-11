@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { HELP_LINKS } from '@/lib/help-links';
 import { ArrowLeft, Ban, MessageCircle, SkipForward } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -175,7 +176,10 @@ function QueueCard({
           role="alert"
           className="mt-3 rounded-control bg-state-lost/5 px-3 py-2 text-sm text-state-lost"
         >
-          {recordOutcome.error.message}
+          {recordOutcome.error.message}{' '}
+          <Link to={HELP_LINKS.authorizations} className="font-semibold underline">
+            ¿Por qué?
+          </Link>
         </p>
       )}
 

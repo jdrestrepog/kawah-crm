@@ -125,3 +125,31 @@ describe('enlaces según permisos', () => {
     expect(classifyHelpLink('/?tab=equipo', 'assistant')).toMatchObject({ allowed: true });
   });
 });
+
+describe('ayuda en contexto (ícono ?)', () => {
+  it('cada enlace de ayuda usado en otras pantallas existe', async () => {
+    const { HELP_LINKS } = await import('@/lib/help-links');
+    for (const href of Object.values(HELP_LINKS)) {
+      expect(findHelpPage(href.replace('/ayuda/', ''))).toBeDefined();
+    }
+  });
+
+  it('elige la guía según pantalla, pestaña y rol', async () => {
+    const { helpSlugForRoute } = await import('./help-content');
+    expect(helpSlugForRoute(HELP_PAGES, '/?tab=equipo', 'assistant')).toBe('rol-asistente');
+    expect(helpSlugForRoute(HELP_PAGES, '/', 'sales')).toBe('rol-vendedor');
+    expect(helpSlugForRoute(HELP_PAGES, '/configuracion?tab=marca&x=1', 'admin')).toBe('empieza');
+    expect(helpSlugForRoute(HELP_PAGES, '/configuracion?tab=equipos', 'admin')).toBe(
+      'rol-administrador',
+    );
+    expect(helpSlugForRoute(HELP_PAGES, '/campanas/123/cola', 'sales')).toBe('rol-gerente');
+    expect(helpSlugForRoute(HELP_PAGES, '/ruta-sin-guia', 'sales')).toBeNull();
+  });
+
+  it('arma el enlace del ícono con la ruta actual', async () => {
+    const { contextHelpHref } = await import('@/lib/help-links');
+    expect(contextHelpHref('/configuracion', '?tab=marca')).toBe(
+      '/ayuda/para?ruta=%2Fconfiguracion%3Ftab%3Dmarca',
+    );
+  });
+});

@@ -26,6 +26,7 @@ import {
   ROLE_LABELS,
 } from '../../lib/permissions';
 import { KawahLogo } from '../brand/KawahLogo';
+import { ContextHelpButton } from './ContextHelpButton';
 
 interface AppShellProps {
   children: ReactNode;
@@ -173,12 +174,18 @@ export function AppShell({ children }: AppShellProps) {
             <Menu className="h-5 w-5" />
           </button>
           <KawahLogo tone="auto" />
-          <NotificationsBell />
+          <div className="flex items-center gap-1">
+            <ContextHelpButton />
+            <NotificationsBell />
+          </div>
         </header>
 
         <div className="hidden md:flex items-center justify-between gap-4 border-b border-border px-8 py-2.5 bg-background">
           <GlobalSearchBar />
-          <NotificationsBell />
+          <div className="flex items-center gap-1">
+            <ContextHelpButton />
+            <NotificationsBell />
+          </div>
         </div>
 
         <main className="flex-1 p-6 md:p-8 max-w-6xl w-full mx-auto">{children}</main>

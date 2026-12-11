@@ -6,7 +6,7 @@ section: roles
 roles: [assistant]
 order: 13
 keywords: [asistente, secretaria, equipo, citas, reprogramar]
-screens: []
+screens: ['/?tab=equipo']
 ---
 
 **Para qué sirve tu rol:** organizar el día de todo el equipo. Ves las tareas y recordatorios de todos, escribes por WhatsApp y reprogramas.

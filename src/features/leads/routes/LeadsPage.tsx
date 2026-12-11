@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Input, Select } from '@/components/ui/Field';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/ui/States';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { ConsentControl, WhatsAppAssistButton } from '@/features/messaging';
 import { TagList } from '@/features/tags';
 import { membersQuery } from '@/features/users';
 import type { LeadStatus } from '@/lib/db';
@@ -199,6 +200,19 @@ export function LeadsPage() {
                       <option value="convert">Convertir en cliente…</option>
                       <option value="discard">Descartar…</option>
                     </Select>
+                  )}
+                  {!isLeadClosed(lead.status) && (
+                    <>
+                      <WhatsAppAssistButton
+                        target={{
+                          firstName: lead.first_name,
+                          lastName: lead.last_name,
+                          phone: lead.phone,
+                          parent: { kind: 'lead', id: lead.id },
+                        }}
+                      />
+                      <ConsentControl subject={{ type: 'lead', id: lead.id }} name={displayName(lead)} />
+                    </>
                   )}
                   <Button variant="secondary" size="sm" onClick={() => setFollowing(lead)}>
                     <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />

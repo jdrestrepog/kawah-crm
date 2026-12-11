@@ -1,4 +1,4 @@
-# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.2)
+# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.3)
 
 Dec 12, 2026 · @Juan David Rpo
 
@@ -188,6 +188,12 @@ screens: [/cuentas, /oportunidades]         # pantallas cuyo ícono ? lleva aqu�
 | **A3. Recetas** | Las 8 recetas con sus gráficos | — | 2 días |
 | **A4. Completar** | Pantallas, Datos y permisos, Preguntas rápidas, página de soporte y checklist con avance real | H-07 | 2 a 3 días |
 | **Después** | Videos y Novedades | H-08, H-09 | Por definir |
+
+### Notas de implementación: entrega A2
+
+- [S] El ícono **?** está en la barra superior del CRM (no en cada pantalla): lleva a `/ayuda/para?ruta=…` y la ayuda, que se carga aparte, elige la guía según la pantalla, su pestaña y el rol. Sin guía propia, abre el inicio de la ayuda. Así el contenido de la ayuda no entra al paquete principal.
+- [S] Los mensajes de bloqueo de envío (botón de WhatsApp, cola de campañas, recordatorios de "Hoy" y activación de campañas) enlazan a la guía **Autorizaciones: por qué no me deja enviar**.
+- [C] Vacío corregido de la entrega 1B: no había forma de registrar en el CRM una autorización de WhatsApp publicitario dada de palabra, por WhatsApp o por escrito. Se agrega **Registrar autorización** en los contactos de la cuenta y en la lista de leads, con confirmación y registro de autor y fecha en el historial. La lista de leads gana también el botón de WhatsApp.
 
 ## 11. Métricas de éxito \[S\]
 

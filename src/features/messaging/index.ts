@@ -8,3 +8,4 @@ export { messageTemplatesQuery, type MessageTemplate } from './api/templates-api
 export { whatsappKeys } from './api/whatsapp-api';
 export { useWhatsAppReturn } from './hooks/useWhatsAppReturn';
 export { RemindersTab } from './components/RemindersTab';
+export { ConsentControl } from './components/ConsentControl';
