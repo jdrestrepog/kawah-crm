@@ -6,7 +6,7 @@ import { Input, Select } from '@/components/ui/Field';
 import { ErrorState, LoadingState, PageHeader } from '@/components/ui/States';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { membersQuery } from '@/features/users';
-import { formatDueDate, todayInBogota } from '@/lib/dates';
+import { formatShortDate, todayInBogota } from '@/lib/dates';
 import { formatCOP } from '@/lib/format';
 import { TopBuyersReportCard } from '../components/TopBuyersReportCard';
 import {
@@ -251,7 +251,7 @@ export function ReportsPage() {
                 <SimpleTable head={['Semana', 'Vendedor', 'Prospectos', 'Demostraciones']}>
                   {rows.map((r) => (
                     <tr key={`${r.week_start}-${r.owner_id}`}>
-                      <Td first>Semana del {formatDueDate(r.week_start, '')}</Td>
+                      <Td first>Semana del {formatShortDate(r.week_start)}</Td>
                       <Td>{r.owner_name ?? '—'}</Td>
                       <Td>
                         <TargetValue

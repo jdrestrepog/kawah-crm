@@ -22,6 +22,11 @@ export function formatDueDate(date: string, today: string = todayInBogota()): st
   return format(parseISO(date), 'EEE d MMM', { locale: es });
 }
 
+/** "7 dic": fecha corta para encabezados (p. ej. "Semana del 7 dic"). */
+export function formatShortDate(date: string): string {
+  return format(parseISO(date), 'd MMM', { locale: es });
+}
+
 /** Valor para <input type="datetime-local"> con la hora actual de Bogotá. */
 export function nowForDateTimeInput(now: Date = new Date()): string {
   return format(new TZDate(now, BOGOTA_TZ), "yyyy-MM-dd'T'HH:mm");

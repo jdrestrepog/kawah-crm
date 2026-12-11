@@ -30,3 +30,10 @@ describe('fechas en Bogotá', () => {
     expect(timeAgo('2026-12-05T15:00:00Z', now)).toBe('hace 2 días');
   });
 });
+
+describe('formatShortDate', () => {
+  it('da el día y el mes cortos en español', async () => {
+    const { formatShortDate } = await import('./dates');
+    expect(formatShortDate('2026-12-07')).toBe('7 dic');
+  });
+});
