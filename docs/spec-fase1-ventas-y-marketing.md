@@ -1,4 +1,4 @@
-# Kawah CRM — Spec fase 1: Vender más (v0.2)
+# Kawah CRM — Spec fase 1: Vender más (v0.3)
 
 Dec 10, 2026 · @Juan David Rpo
 
@@ -25,6 +25,7 @@ Lo que se construye, en orden:
 | C. Segmentos y campañas con cola de envío uno a uno | Crear una campaña, elegir a quién, y trabajarla persona por persona | \[C\] |
 | D. Correo automático: cumpleaños, recordatorios, recompra | Contactar sin que nadie tenga que acordarse | \[C\] |
 | E. Medición: qué campaña produjo ventas | Saber qué funciona para repetirlo | \[S\] |
+| G. Configuración de marca de cada empresa | Los correos, las plantillas y la página de baja salen con el logo, colores y datos de la empresa, no de Kawah | \[C\] |
 | F. WhatsApp automático (API oficial) | Envío sin intervención humana | \[C a futuro\] |
 
 ## 2. Diagnóstico: dónde está el CRM hoy (fin de fase 0)
@@ -114,6 +115,39 @@ Cada empresa activa o desactiva cada una, ajusta su plantilla y la hora de enví
 4. Una baja registrada excluye a la persona de toda campaña y automatización publicitaria de esa empresa, de inmediato.
 5. La importación CSV acepta columnas de consentimiento; si no vienen, queda "desconocido" y no se usa para publicidad.
 
+### F12. Configuración de marca \[C\]
+
+Cada empresa configura su imagen corporativa una vez, y todo lo que sale hacia sus clientes la usa. Un cliente final debe reconocer al restaurante o a la tienda, no a Kawah.
+
+1. El administrador entra a **Configuración → Marca**. Solo el administrador puede editarla; el resto de roles la ve en las vistas previas \[S\].
+2. Carga y completa:
+
+| Grupo | Campos | Obligatorio |
+| --- | --- | --- |
+| Logo | Logo principal (horizontal) y logo cuadrado (ícono) | Principal sí, cuadrado no |
+| Colores | Color principal y color de acento (selector + código hex) | No; si faltan, se usa un gris neutro |
+| Identidad | Nombre comercial, razón social, NIT | Nombre comercial sí |
+| Contacto | Teléfono, WhatsApp, correo de contacto (también `Reply-To` de los correos), dirección, ciudad, sitio web, horario de atención | WhatsApp o teléfono, y correo |
+| Redes | Instagram, Facebook, TikTok (enlaces) | No |
+| Firma y pie | Firma por defecto de los mensajes, texto del pie del correo, enlace a la política de tratamiento de datos | Política sí, antes de enviar publicidad |
+
+3. **Vista previa en vivo:** al lado del formulario se ve un correo de ejemplo (cumpleaños) y un mensaje de WhatsApp con las variables ya reemplazadas, en celular y escritorio.
+4. **Dónde se usa:**
+   - **Correos:** encabezado con el logo, botones y enlaces con el color principal, pie con datos de contacto, redes, política de datos y enlace de baja. Nombre visible del remitente = nombre comercial.
+   - **Plantillas de WhatsApp:** variables de marca `{empresa}`, `{telefono_empresa}`, `{whatsapp_empresa}`, `{direccion}`, `{sitio_web}`, `{horario}`, `{firma}`. WhatsApp asistido no lleva imágenes en el texto; el logo aplica solo al correo.
+   - **Página pública de baja y de preferencias:** logo, nombre y colores de la empresa.
+   - **Formulario web de captura** (RF-48): logo y colores.
+5. **Plantilla base de correo única** para todas las empresas, con zonas de marca. No hay editor de diseño libre: la empresa cambia logo, colores y textos, y el sistema garantiza que el correo se vea bien en Gmail, Outlook y celular \[S\].
+6. **Contraste:** si el color principal no alcanza contraste suficiente con texto blanco (WCAG AA, 4,5:1), el sistema usa texto oscuro en los botones y avisa al administrador.
+7. **Sin marca configurada no se envía publicidad:** las campañas y automatizaciones publicitarias piden al menos logo, nombre comercial, correo de contacto y política de datos. Los mensajes transaccionales usan el nombre de la empresa aunque falte el resto.
+8. La interfaz del CRM sigue con la identidad de Kawah ([spec-diseno.md](spec-diseno.md)); la marca de la empresa aplica solo a lo que sale hacia sus clientes. La marca blanca del CRM queda fuera de alcance \[S\].
+
+**Reglas de archivos \[S\]:**
+
+- Formatos: PNG o JPG (SVG no, porque Gmail y Outlook no lo muestran). Máximo 1 MB. Logo principal recomendado de 600 × 200 px con fondo transparente; cuadrado de 512 × 512 px.
+- Se guardan en Supabase Storage, en un bucket `company-branding` con ruta `{company_id}/...`. Lectura pública (los correos necesitan una URL accesible; un logo no es dato sensible); escritura solo para el administrador de esa empresa, con política de Storage por `company_id` y prueba de aislamiento.
+- Al reemplazar un logo se crea un archivo nuevo con nombre único; los correos ya enviados siguen mostrando el anterior.
+
 ## 6. Requisitos funcionales
 
 Continúan la numeración del spec principal. P0 = imprescindible para salir de la fase 1, P1 = deseable, P2 = posterior.
@@ -143,6 +177,12 @@ Continúan la numeración del spec principal. P0 = imprescindible para salir de 
 | RF-48 | Formulario web de captura de leads (enlace o código para pegar) con consentimiento incluido | P1 | \[S\] |
 | RF-49 | WhatsApp automático con la API oficial de WhatsApp Business (plantillas aprobadas por Meta) | P2 | \[C a futuro\] |
 | RF-50 | Recomendaciones calculadas por historial de compras | P2 | \[S\] |
+| RF-51 | Configuración de marca por empresa: logos, colores, identidad, contacto, redes, firma, pie y política de datos; solo el administrador edita | P0 | \[C\] |
+| RF-52 | Carga de logos a Storage aislado por empresa, con validación de formato, tamaño y dimensiones | P0 | \[C\] |
+| RF-53 | Plantilla base de correo con la marca de la empresa y vista previa en vivo | P0 | \[C\] |
+| RF-54 | Variables de marca disponibles en las plantillas de WhatsApp y correo | P0 | \[C\] |
+| RF-55 | Página pública de baja y formulario web con la marca de la empresa | P0 | \[C\] |
+| RF-56 | Bloqueo de envíos publicitarios mientras falten los datos mínimos de marca y la política de datos | P0 | \[S\] |
 
 ## 7. Modelo de datos (propuesta)
 
@@ -161,6 +201,8 @@ Todas las tablas llevan `company_id` NOT NULL, RLS activa y pruebas de aislamien
 | `automations` | Encendido y configuración por empresa | `kind` (lista cerrada), `enabled`, `action` (email/task), `template_id`, `send_time`, `params jsonb` |
 | `automation_runs` | Evitar duplicados y auditar | `automation_id`, `subject_id`, `run_date`, `result`; único por (automatización, persona, fecha) |
 | `email_messages` | Cola de salida y estado | `to`, `template_id`, `rendered_subject`, `status`, `provider_id`, `campaign_id`, `automation_id`, `error`, `sent_at`, `opened_at` |
+| `company_branding` | Marca de la empresa, 1:1 con `companies` | `logo_path`, `logo_square_path`, `primary_color`, `accent_color`, `trade_name`, `legal_name`, `tax_id`, `phone`, `whatsapp`, `contact_email`, `address`, `city`, `website`, `business_hours`, `social_links jsonb`, `signature`, `email_footer`, `privacy_policy_url`, `updated_by` |
+| Storage `company-branding` | Archivos de logo | Ruta `{company_id}/{uuid}.png`; lectura pública, escritura del administrador de la empresa |
 | `unsubscribe_tokens` | Baja sin sesión | token firmado de un solo propósito, por persona y empresa |
 
 `activities` ya existe: cada envío crea una con `campaign_id` (columna nueva, nullable).
@@ -180,10 +222,10 @@ Cada entrega se puede usar por sí sola. Duraciones estimadas para una persona c
 
 | Entrega | Contenido | RF | Estimado | Valor inmediato |
 | --- | --- | --- | --- | --- |
-| **1A. Hoy y WhatsApp en un clic** | Inicio "Hoy" con pestaña Equipo, tipo y hora en tareas, plantillas de WhatsApp, botón asistido con registro automático, rol asistente si se aprueba | RF-29 a 31, 34, 35 | 1,5 a 2 semanas | La secretaria trabaja la agenda del día; los vendedores escriben más rápido y todo queda registrado |
-| **1B. Datos para comunicar** | Cumpleaños, consentimiento e historial, baja pública, columnas nuevas en importación CSV | RF-32, 33, 43 | 1 semana | Base legal y datos para todo lo que sigue |
+| **1A. Hoy y WhatsApp en un clic** | Inicio "Hoy" con pestaña Equipo, tipo y hora en tareas, plantillas de WhatsApp, botón asistido con registro automático, rol asistente, datos básicos de marca (nombre comercial, contacto, firma) para las variables | RF-29 a 31, 34, 35, 51 (datos) | 1,5 a 2 semanas | La secretaria trabaja la agenda del día; los vendedores escriben más rápido y todo queda registrado |
+| **1B. Datos y marca para comunicar** | Cumpleaños, consentimiento e historial, carga de logos y colores con vista previa, baja pública con marca, columnas nuevas en importación CSV | RF-32, 33, 43, 51 a 52, 55, 56 | 1,5 semanas | Base legal y datos para todo lo que sigue |
 | **1C. Segmentos y campañas uno a uno** | Segmentos, campañas, cola por responsable, reporte de campañas, topes | RF-36 a 38, 45, 47 | 2 semanas | Primera campaña real de Kawah a su base |
-| **1D. Correo automático** | Proveedor, cola de salida, webhooks, cumpleaños y recordatorio de cita; campañas por correo | RF-39, 40 | 1,5 semanas | Cumpleaños y recordatorios sin intervención |
+| **1D. Correo automático** | Resend, cola de salida, webhooks, plantilla base con marca, cumpleaños y recordatorio de cita; campañas por correo | RF-39, 40, 53 | 1,5 semanas | Cumpleaños y recordatorios sin intervención |
 | **1E. Seguimiento automático** | Lead sin contacto, cotización sin respuesta, bienvenida, etiquetas, formulario web, atribución | RF-41, 44, 46, 48 | 1,5 semanas | Menos oportunidades olvidadas |
 | **1F. Con datos del POS** | Inactivo / recompra, recomendaciones por reglas | RF-42 | 1 semana tras la integración | El diferencial frente a un CRM genérico |
 | **Después** | WhatsApp automático con API oficial, recomendaciones calculadas | RF-49, 50 | Por definir | — |
@@ -213,6 +255,7 @@ Recomendación de orden: **1A → 1B → 1C → 1D**. 1A da resultado la primera
 | El usuario no confirma el envío de WhatsApp | Medio: métricas incompletas | Confirmación en un clic al volver; "Hoy" muestra envíos sin confirmar |
 | Cumpleaños y recompra sin datos | Medio: automatizaciones vacías | Campo en formularios e importación; leer fecha de nacimiento del POS si existe (verificar en inventarios) |
 | Recompra y recomendaciones dependen de la integración con el POS, aún pendiente | Medio | Dejarlas para 1F; todo lo demás funciona sin POS |
+| Logos pesados, en SVG o con poco contraste dañan el correo | Medio: correos rotos o ilegibles | Validación de formato y tamaño, revisión de contraste, plantilla base probada en Gmail, Outlook y celular |
 | Crecer hacia una herramienta de marketing compleja | Medio | Lista cerrada de automatizaciones; sin editor de flujos |
 | Costo del proveedor de correo y de la API de WhatsApp | Medio | Incluir un volumen en el plan base; cobrar envíos adicionales (definir en precio) |
 
@@ -230,6 +273,7 @@ Recomendación de orden: **1A → 1B → 1C → 1D**. 1A da resultado la primera
 | Año de nacimiento | Opcional |
 | Cumpleaños | Mensaje publicitario: requiere autorización |
 | Tope publicitario | Un mensaje publicitario por persona por semana |
+| Marca por empresa | Cada empresa carga su logo, colores y datos básicos; se usan en todo lo que sale hacia sus clientes |
 
 ### Pendientes
 
