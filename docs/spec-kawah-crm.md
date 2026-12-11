@@ -1,4 +1,4 @@
-# Kawah CRM — Spec inicial (v0.6)
+# Kawah CRM — Spec inicial (v0.7)
 
 Dec 7, 2026 · @Juan David Rpo
 
@@ -68,7 +68,7 @@ Además, el CRM debe mostrar compras y casos de cada cliente con su sistema de o
 
 ### No-objetivos del MVP \[S\]
 
-- Automatización de marketing (campañas, secuencias de correo masivo).
+- Editores de flujos de marketing o secuencias programables. Las campañas, el WhatsApp asistido y una lista cerrada de correos automáticos sí entran al PMV (decisión del 10 de diciembre de 2026, ver [spec-fase1-ventas-y-marketing.md](spec-fase1-ventas-y-marketing.md)) \[C\].
 - Facturación, inventario o funciones que ya resuelve el POS.
 - Personalización avanzada (campos y objetos personalizados ilimitados, flujos programables).
 - Programas de fidelización o puntos.
@@ -109,7 +109,7 @@ Como referencia aproximada aportada por Kawah, algunos POS colombianos publican 
 
 ### Fuera del MVP \[S\]
 
-- Integración automática de WhatsApp: en el MVP las conversaciones se registran manualmente \[C\]. Correo integrado \[S\].
+- Integración automática de WhatsApp: en el MVP las conversaciones se registran manualmente o con el botón de WhatsApp asistido \[C\]. Bandeja de correo integrada (leer y responder correos desde el CRM) \[S\].
 - Campos personalizados avanzados, automatizaciones y API pública.
 - Reportes personalizados por el usuario.
 - Escritura en el POS y sincronización bidireccional.
@@ -469,7 +469,7 @@ El CRM no copia: `service_orders.passcode` y `service_orders.pattern` (clave y p
 
 ### Otras integraciones
 
-WhatsApp se registra manualmente en el MVP; la integración automática queda para una fase posterior \[C\]. Correo, calendario y facturación del SaaS quedan fuera del MVP \[S\].
+WhatsApp se registra manualmente en el MVP; la integración automática queda para una fase posterior \[C\]. El envío de correo automático a clientes entra al PMV con Resend (ver spec de fase 1) \[C\]. Calendario y facturación del SaaS quedan fuera del MVP \[S\].
 
 ## Métricas de éxito
 

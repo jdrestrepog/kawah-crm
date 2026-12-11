@@ -1,10 +1,10 @@
-# Kawah CRM — Spec fase 1: Vender más (v0.1, borrador)
+# Kawah CRM — Spec fase 1: Vender más (v0.2)
 
 Dec 10, 2026 · @Juan David Rpo
 
-Complementa a [spec-kawah-crm.md](spec-kawah-crm.md) (v0.6). Mientras este borrador no se apruebe, manda el spec principal. Usa las mismas etiquetas: **\[C\]** confirmado por el propietario, **\[S\]** supuesto o propuesta pendiente de validar.
+Complementa a [spec-kawah-crm.md](spec-kawah-crm.md) (v0.7). Aprobado por el propietario el 10 de diciembre de 2026; las decisiones están en la sección 12. Usa las mismas etiquetas: **\[C\]** confirmado por el propietario, **\[S\]** supuesto o propuesta pendiente de validar.
 
-> **Contradicción que se debe resolver:** el spec principal pone "Automatización de marketing (campañas, secuencias de correo masivo)" en los no-objetivos del MVP y deja el correo fuera. Este documento propone traer una versión acotada al PMV. Si se aprueba, el spec principal pasa a v0.7 y se actualizan sus no-objetivos.
+> **Decisión del 10 de diciembre de 2026 \[C\]:** campañas, WhatsApp asistido y correo automático entran al PMV. El spec principal pasó a v0.7 y sus no-objetivos se actualizaron.
 
 ## 1. Resumen
 
@@ -58,7 +58,7 @@ Conclusión: el núcleo de registro está completo. Lo que falta es la parte **p
 | Gerente / administrador | Crear campañas y plantillas, encender automatizaciones, ver resultados | \[S\] |
 | Cliente final (persona que recibe) | Mensajes pertinentes y poder darse de baja | \[S\] |
 
-**Pregunta abierta:** la secretaria hoy no tiene rol propio. Opciones: (a) darle rol gerente, (b) crear un rol nuevo "asistente" que ve la agenda de toda la empresa y puede registrar actividades y reprogramar tareas, pero no ve reportes ni exporta. Recomendación: (b).
+**Rol asistente \[C\]:** se crea el rol "asistente" para la secretaria o asistente comercial. Ve la agenda y los registros de toda la empresa, registra actividades, envía por WhatsApp, crea, reprograma y reasigna tareas; no ve reportes, no exporta, no administra usuarios ni configura campañas o automatizaciones. Se suma a la matriz de permisos del spec principal.
 
 ## 5. Flujos
 
@@ -83,7 +83,7 @@ El CRM no confirma que el mensaje se entregó: depende de que el usuario respond
 ### F9. Campaña con cola uno a uno
 
 1. El gerente crea una campaña: nombre, objetivo (texto), canal (WhatsApp asistido o correo), plantilla, segmento, responsables, fechas de inicio y fin, meta (ej. 10 demostraciones).
-2. Al activarla, el sistema "congela" el segmento en una lista de destinatarios y los reparte entre los responsables (por dueño del registro o en partes iguales).
+2. Al activarla, el sistema "congela" el segmento en una lista de destinatarios. Por defecto toda la lista queda a cargo de un solo responsable (quien crea la campaña o quien elija), porque las empresas pequeñas tienen equipos de 1 a 3 personas \[C\]. Opcional, si es sencillo: repartir por dueño del registro o en partes iguales entre varios responsables \[C, prioridad baja\].
 3. Cada responsable ve su **cola**: una persona a la vez, con su contexto (última actividad, última compra, oportunidades abiertas) y los botones Enviar, Saltar, No contactar.
 4. Por cada destinatario se guarda el estado: pendiente → enviado → respondió → convertido (creó oportunidad o compró) o descartado / baja.
 5. Si el canal es correo, el envío lo hace el sistema en lotes; la cola sirve para dar seguimiento por WhatsApp a quien abrió o respondió.
@@ -128,7 +128,8 @@ Continúan la numeración del spec principal. P0 = imprescindible para salir de 
 | RF-34 | Plantillas de mensaje por empresa: canal, tipo (transaccional / publicitaria), texto con variables, vista previa | P0 | \[C\] |
 | RF-35 | Botón WhatsApp asistido (`wa.me`) con plantilla, edición previa y confirmación que crea la actividad | P0 | \[C\] |
 | RF-36 | Segmentos guardados con filtros: tipo de registro, etapa, origen, dueño, equipo, ciudad, etiquetas, consentimiento, días sin actividad, días sin compra, total comprado, cumpleaños del mes | P0 | \[S\] |
-| RF-37 | Campañas: crear, activar, pausar, terminar; destinatarios congelados al activar; reparto entre responsables | P0 | \[C\] |
+| RF-37 | Campañas: crear, activar, pausar, terminar; destinatarios congelados al activar; un responsable por defecto | P0 | \[C\] |
+| RF-37a | Reparto de destinatarios entre varios responsables (por dueño o partes iguales) | P1 | \[C\] |
 | RF-38 | Cola de envío uno a uno por responsable con contexto del cliente y estados por destinatario | P0 | \[C\] |
 | RF-39 | Envío de correo desde el servidor con proveedor transaccional, en lotes, con registro de entregado, rebotado, abierto y baja | P0 | \[C\] |
 | RF-40 | Automatizaciones de la lista F10: cumpleaños y recordatorio de cita | P0 | \[C\] |
@@ -167,7 +168,7 @@ Todas las tablas llevan `company_id` NOT NULL, RLS activa y pruebas de aislamien
 ## 8. Arquitectura del envío \[S\]
 
 - **Programación:** `pg_cron` en Supabase ejecuta cada 5 minutos una función que evalúa automatizaciones (en hora de `America/Bogota`) y encola correos en `email_messages`.
-- **Envío:** una Edge Function toma lotes de la cola y los envía a un proveedor transaccional (opciones: Resend, Amazon SES, Postmark; proponer y aprobar antes de contratar). Webhooks del proveedor actualizan entregado, rebote, apertura y queja.
+- **Envío:** una Edge Function toma lotes de la cola y los envía con **Resend** \[C\]. Motivos: API simple con SDK oficial para Deno y Supabase, plantillas en React (mismo stack del CRM), webhooks firmados de entregado, rebote, apertura y queja, verificación de dominios por API (sirve para el dominio propio por empresa en la fase comercial) y plan gratuito de 3.000 correos al mes para DEV y el piloto. Si el volumen crece mucho, Amazon SES es más barato por correo; el envío queda detrás de una interfaz para poder cambiar de proveedor. La llave de Resend vive solo en los secretos de las Edge Functions, una por ambiente. Webhooks del proveedor actualizan entregado, rebote, apertura y queja.
 - **Remitente:** en el piloto, un dominio de Kawah (ej. `notificaciones@...`) con el nombre de la empresa cliente como nombre visible y `Reply-To` al correo de la empresa. Dominio propio por empresa (SPF/DKIM) queda para la fase comercial.
 - **WhatsApp asistido:** solo frontend (`wa.me`), sin servidor ni costo.
 - **WhatsApp automático (P2):** API oficial de WhatsApp Business Cloud. Requiere número verificado por empresa, plantillas aprobadas por Meta y tiene costo por conversación. No se usan librerías no oficiales: arriesgan el bloqueo del número del cliente.
@@ -215,15 +216,25 @@ Recomendación de orden: **1A → 1B → 1C → 1D**. 1A da resultado la primera
 | Crecer hacia una herramienta de marketing compleja | Medio | Lista cerrada de automatizaciones; sin editor de flujos |
 | Costo del proveedor de correo y de la API de WhatsApp | Medio | Incluir un volumen en el plan base; cobrar envíos adicionales (definir en precio) |
 
-## 12. Preguntas abiertas
+## 12. Decisiones y preguntas abiertas
 
-- [ ] Aprobar que campañas y correo automático entren al PMV (cambia los no-objetivos del spec principal).
-- [ ] Secretaria: ¿rol nuevo "asistente" o rol gerente?
-- [ ] ¿El año de nacimiento es opcional (recomendado, por privacidad)?
-- [ ] ¿Cumpleaños se trata como mensaje publicitario (requiere autorización)? Recomendación: sí.
-- [ ] Proveedor de correo y dominio remitente del piloto.
-- [ ] ¿Cuántos correos al mes incluye el plan base de $39.900? Propuesta: 1.000, con paquetes adicionales.
+### Decisiones del 10 de diciembre de 2026
+
+| Tema | Decisión |
+| --- | --- |
+| Alcance | Campañas, WhatsApp asistido y correo automático entran al PMV |
+| Secretaria | Nuevo rol "asistente" (ver sección 4) |
+| Reparto de campañas | Un responsable por defecto; reparto entre varios solo si es sencillo (RF-37a, P1) |
+| Proveedor de correo | Resend |
+| Correos incluidos | 1.000 al mes en el plan base de $39.900; paquetes adicionales por definir |
+| Año de nacimiento | Opcional |
+| Cumpleaños | Mensaje publicitario: requiere autorización |
+| Tope publicitario | Un mensaje publicitario por persona por semana |
+
+### Pendientes
+
+- [ ] Dominio remitente del piloto (ej. `notificaciones@` en un dominio de Kawah) y su verificación en Resend (SPF, DKIM, DMARC).
+- [ ] Precio de los paquetes adicionales de correo.
 - [ ] ¿Los POS guardan fecha de nacimiento y autorización de datos del cliente? Revisar en los inventarios; si sí, agregarlos al contrato de eventos.
 - [ ] Días de inactividad por vertical para recompra (sugeridos: 45 restaurantes, 90 tecnología).
 - [ ] Texto legal de autorización de tratamiento de datos que cada empresa muestra a sus clientes; ¿lo provee Kawah como plantilla?
-- [ ] ¿Se mantiene la regla de un solo mensaje publicitario por persona por semana?
