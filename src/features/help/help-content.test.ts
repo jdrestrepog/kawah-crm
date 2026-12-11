@@ -197,3 +197,21 @@ describe('A4: pantallas y checklist', () => {
     );
   });
 });
+
+describe('videos de la ayuda (H-08)', () => {
+  const VIDEO = /```kawah-video\n([\s\S]*?)```/g;
+
+  it('cada video de las guías está en el catálogo y cada clip se usa', async () => {
+    const { VIDEO_CLIPS, isVideoClipName } = await import('./video-clips');
+    const used = HELP_PAGES.flatMap((p) => [...p.body.matchAll(VIDEO)].map(([, n]) => n.trim()));
+    expect(used.filter((n) => !isVideoClipName(n))).toEqual([]);
+    expect(Object.keys(VIDEO_CLIPS).filter((n) => !used.includes(n))).toEqual([]);
+  });
+
+  it('arma la URL pública del bucket', async () => {
+    const { videoClipUrl } = await import('./video-clips');
+    expect(videoClipUrl('https://abc.supabase.co/', 'hoy-whatsapp', 'webm')).toBe(
+      'https://abc.supabase.co/storage/v1/object/public/ayuda-videos/hoy-whatsapp.webm',
+    );
+  });
+});

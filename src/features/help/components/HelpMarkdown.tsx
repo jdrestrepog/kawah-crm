@@ -3,7 +3,9 @@ import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/cn';
 import { diagramTitle, textOf } from '../markdown-utils';
+import { isVideoClipName } from '../video-clips';
 import { HelpLink } from './HelpLink';
+import { HelpVideo } from './HelpVideo';
 import { MermaidDiagram } from './MermaidDiagram';
 import { StartChecklist } from './StartChecklist';
 
@@ -64,6 +66,11 @@ const components: Components = {
       className?: string;
       children?: ReactNode;
     }>;
+    // ```kawah-video: clip corto en bucle (H-08)
+    if (isValidElement(child) && child.props.className?.includes('language-kawah-video')) {
+      const name = textOf(child.props.children).trim();
+      return isVideoClipName(name) ? <HelpVideo name={name} /> : null;
+    }
     // ```kawah-checklist: avance real de "Empieza en 30 minutos" (H-07)
     if (isValidElement(child) && child.props.className?.includes('language-kawah-checklist')) {
       return <StartChecklist />;

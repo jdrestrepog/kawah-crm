@@ -19,3 +19,6 @@ supabase/.temp
 .DS_Store
 .sf/
 *.log
+
+# Grabación de videos de ayuda
+scripts/demo/out/

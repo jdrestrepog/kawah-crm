@@ -119,10 +119,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
       ) : (
         <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-1"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               Nombre comercial (&#123;empresa&#125;)
             </label>
             <input
+              id="brand-field-1"
               type="text"
               value={tradeName}
               onChange={(e) => setTradeName(e.target.value)}
@@ -130,10 +134,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-2"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               Razón social
             </label>
             <input
+              id="brand-field-2"
               type="text"
               value={legalName}
               onChange={(e) => setLegalName(e.target.value)}
@@ -141,10 +149,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-3"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               NIT
             </label>
             <input
+              id="brand-field-3"
               type="text"
               value={taxId}
               onChange={(e) => setTaxId(e.target.value)}
@@ -152,10 +164,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-4"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               Correo de contacto
             </label>
             <input
+              id="brand-field-4"
               type="email"
               value={contactEmail}
               onChange={(e) => setContactEmail(e.target.value)}
@@ -163,10 +179,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-5"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               Teléfono (&#123;telefono_empresa&#125;)
             </label>
             <input
+              id="brand-field-5"
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -174,10 +194,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-6"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               WhatsApp (&#123;whatsapp_empresa&#125;)
             </label>
             <input
+              id="brand-field-6"
               type="text"
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
@@ -185,10 +209,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-7"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               Dirección (&#123;direccion&#125;)
             </label>
             <input
+              id="brand-field-7"
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
@@ -196,10 +224,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-8"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               Ciudad
             </label>
             <input
+              id="brand-field-8"
               type="text"
               value={city}
               onChange={(e) => setCity(e.target.value)}
@@ -207,10 +239,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-9"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               Sitio web (&#123;sitio_web&#125;)
             </label>
             <input
+              id="brand-field-9"
               type="url"
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
@@ -218,10 +254,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-10"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               Horario de atención (&#123;horario&#125;)
             </label>
             <input
+              id="brand-field-10"
               type="text"
               value={businessHours}
               onChange={(e) => setBusinessHours(e.target.value)}
@@ -229,10 +269,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-11"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               Enlace a política de tratamiento de datos (Ley 1581)
             </label>
             <input
+              id="brand-field-11"
               type="url"
               value={privacyPolicyUrl}
               onChange={(e) => setPrivacyPolicyUrl(e.target.value)}
@@ -241,10 +285,14 @@ export function BrandingTab({ companyId }: { companyId: string }) {
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold uppercase text-muted-foreground mb-1">
+            <label
+              htmlFor="brand-field-12"
+              className="block text-xs font-semibold uppercase text-muted-foreground mb-1"
+            >
               Firma por defecto (&#123;firma&#125;)
             </label>
             <textarea
+              id="brand-field-12"
               rows={2}
               value={signature}
               onChange={(e) => setSignature(e.target.value)}

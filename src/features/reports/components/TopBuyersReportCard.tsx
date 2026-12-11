@@ -22,7 +22,7 @@ export function TopBuyersReportCard({ companyId }: { companyId: string }) {
     queryKey: ['reports', 'top_buyers', companyId],
     enabled: Boolean(companyId),
     queryFn: async (): Promise<TopBuyerRow[]> => {
-      const fromFn = supabase.from as unknown as (table: string) => {
+      const fromFn = supabase.from.bind(supabase) as unknown as (table: string) => {
         select: (cols: string) => {
           order: (col: string, opts: { ascending: boolean }) => {
             limit: (n: number) => Promise<{

@@ -28,7 +28,7 @@ async function callRpc(
   fnName: string,
   args?: Record<string, unknown>,
 ): Promise<unknown> {
-  const rpcInvoker = supabase.rpc as unknown as (
+  const rpcInvoker = supabase.rpc.bind(supabase) as unknown as (
     fn: string,
     params?: Record<string, unknown>,
   ) => Promise<{ data: unknown; error: { message: string } | null }>;

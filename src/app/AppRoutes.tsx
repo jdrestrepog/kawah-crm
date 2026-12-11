@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { Card } from '@/components/ui/Card';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { LoadingState, PageHeader } from '@/components/ui/States';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -44,7 +45,9 @@ const CampaignQueuePage = lazy(() =>
 const PublicLeadFormPage = lazy(() =>
   import('@/features/lead-forms').then((m) => ({ default: m.PublicLeadFormPage })),
 );
-const HelpHomePage = lazy(() => import('@/features/help').then((m) => ({ default: m.HelpHomePage })));
+const HelpHomePage = lazy(() =>
+  import('@/features/help').then((m) => ({ default: m.HelpHomePage })),
+);
 const HelpForScreenPage = lazy(() =>
   import('@/features/help').then((m) => ({ default: m.HelpForScreenPage })),
 );
@@ -127,82 +130,84 @@ export function AppRoutes() {
 
   return (
     <AppShell>
-      <Suspense fallback={<LoadingState />}>
-        <Routes>
-          <Route
-            path="/"
-            element={company ? <MyDayPage /> : <Navigate to="/plataforma" replace />}
-          />
-          <Route path="/mi-dia" element={<Navigate to="/" replace />} />
-          {company && <Route path="/leads" element={<LeadsPage />} />}
-          {company && <Route path="/oportunidades" element={<OpportunitiesPage />} />}
-          {company && <Route path="/cuentas" element={<AccountsPage />} />}
-          {company && <Route path="/cuentas/:id" element={<AccountDetailPage />} />}
-          {company && <Route path="/casos" element={<CasesPage />} />}
-          {company && <Route path="/casos/:id" element={<CaseDetailPage />} />}
-          {company && (
+      <ErrorBoundary resetKey={location.pathname}>
+        <Suspense fallback={<LoadingState />}>
+          <Routes>
             <Route
-              path="/reportes"
+              path="/"
+              element={company ? <MyDayPage /> : <Navigate to="/plataforma" replace />}
+            />
+            <Route path="/mi-dia" element={<Navigate to="/" replace />} />
+            {company && <Route path="/leads" element={<LeadsPage />} />}
+            {company && <Route path="/oportunidades" element={<OpportunitiesPage />} />}
+            {company && <Route path="/cuentas" element={<AccountsPage />} />}
+            {company && <Route path="/cuentas/:id" element={<AccountDetailPage />} />}
+            {company && <Route path="/casos" element={<CasesPage />} />}
+            {company && <Route path="/casos/:id" element={<CaseDetailPage />} />}
+            {company && (
+              <Route
+                path="/reportes"
+                element={
+                  <RequireReportsAccess>
+                    <ReportsPage />
+                  </RequireReportsAccess>
+                }
+              />
+            )}
+            {company && (
+              <Route
+                path="/campanas"
+                element={
+                  <RequireCampaignsAccess>
+                    <CampaignsPage />
+                  </RequireCampaignsAccess>
+                }
+              />
+            )}
+            {company && (
+              <Route
+                path="/campanas/:id"
+                element={
+                  <RequireCampaignsAccess>
+                    <CampaignDetailPage />
+                  </RequireCampaignsAccess>
+                }
+              />
+            )}
+            {company && (
+              <Route
+                path="/campanas/:id/cola"
+                element={
+                  <RequireCampaignsAccess>
+                    <CampaignQueuePage />
+                  </RequireCampaignsAccess>
+                }
+              />
+            )}
+            {company && <Route path="/datos" element={<DataTransferPage />} />}
+            <Route path="/ayuda" element={<HelpHomePage />} />
+            <Route path="/ayuda/para" element={<HelpForScreenPage />} />
+            <Route path="/ayuda/:slug" element={<HelpArticlePage />} />
+            <Route
+              path="/configuracion"
               element={
-                <RequireReportsAccess>
-                  <ReportsPage />
-                </RequireReportsAccess>
+                <RequireCompanyAdmin>
+                  <SettingsPage />
+                </RequireCompanyAdmin>
               }
             />
-          )}
-          {company && (
             <Route
-              path="/campanas"
+              path="/plataforma"
               element={
-                <RequireCampaignsAccess>
-                  <CampaignsPage />
-                </RequireCampaignsAccess>
+                <RequirePlatformAdmin>
+                  <PlatformPage />
+                </RequirePlatformAdmin>
               }
             />
-          )}
-          {company && (
-            <Route
-              path="/campanas/:id"
-              element={
-                <RequireCampaignsAccess>
-                  <CampaignDetailPage />
-                </RequireCampaignsAccess>
-              }
-            />
-          )}
-          {company && (
-            <Route
-              path="/campanas/:id/cola"
-              element={
-                <RequireCampaignsAccess>
-                  <CampaignQueuePage />
-                </RequireCampaignsAccess>
-              }
-            />
-          )}
-          {company && <Route path="/datos" element={<DataTransferPage />} />}
-          <Route path="/ayuda" element={<HelpHomePage />} />
-          <Route path="/ayuda/para" element={<HelpForScreenPage />} />
-          <Route path="/ayuda/:slug" element={<HelpArticlePage />} />
-          <Route
-            path="/configuracion"
-            element={
-              <RequireCompanyAdmin>
-                <SettingsPage />
-              </RequireCompanyAdmin>
-            }
-          />
-          <Route
-            path="/plataforma"
-            element={
-              <RequirePlatformAdmin>
-                <PlatformPage />
-              </RequirePlatformAdmin>
-            }
-          />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </AppShell>
   );
 }

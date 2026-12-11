@@ -35,6 +35,10 @@ pie title Quién queda en la cola de una campaña de ejemplo
   "Pidieron no contactar" : 4
 ```
 
+```kawah-video
+campana-activar-y-cola
+```
+
 > 💡 **Consejo de experto:** 30 personas bien elegidas venden más que 300 al azar. Usa **etiquetas** (por ejemplo "vip" o "feria 2026") para armar el segmento.
 
 > ⚠️ Cada persona recibe máximo un mensaje publicitario por semana. Si ya recibió uno, la cola te lo dice y puedes **Saltar**.
