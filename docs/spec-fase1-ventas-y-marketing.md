@@ -1,4 +1,4 @@
-# Kawah CRM — Spec fase 1: Vender más (v0.7)
+# Kawah CRM — Spec fase 1: Vender más (v0.8)
 
 Dec 10, 2026 · @Juan David Rpo
 
@@ -276,6 +276,7 @@ Orden: **1A → 1B → 1C → 1D → 1E**. Ninguna entrega del PMV depende de se
 | Cumpleaños | Mensaje publicitario: requiere autorización |
 | Tope publicitario | Un mensaje publicitario por persona por semana |
 | Rol asistente: edición | Opción A: edita leads, cuentas y contactos; no crea ni mueve oportunidades |
+| Formulario web (12 dic.) | Página pública del CRM (`/f/:enlace`), campo oculto contra robots con límite por IP y responsable fijo por formulario |
 | Marca por empresa | Cada empresa carga su logo, colores y datos básicos; se usan en todo lo que sale hacia sus clientes |
 
 ### Notas de implementación: recordatorios en "Hoy" (entrega 1D)
@@ -293,13 +294,19 @@ Orden: **1A → 1B → 1C → 1D → 1E**. Ninguna entrega del PMV depende de se
   - **Bienvenida:** oportunidades ganadas en los últimos 7 días a las que no se ha escrito por WhatsApp desde que se ganaron. La llamada de seguimiento a los 7 días queda fuera.
 - [S] Etiquetas libres en leads, cuentas y contactos: minúsculas, sin repetir, máximo 10 de hasta 40 caracteres. Al escribir se sugieren las de la empresa. Los segmentos filtran por "alguna de estas etiquetas"; en contactos cuenta también la etiqueta de la cuenta. Al convertir un lead, sus etiquetas no pasan a la cuenta.
 - [C] RF-46 (atribución de 30 días) quedó en el reporte de campañas de la entrega 1C.
-- Pendiente: RF-48 (formulario web) espera las decisiones de la sección "Pendientes".
+
+### Notas de implementación: formulario web (entrega 1E, RF-48)
+
+- [S] Configuración → Formularios (solo administrador): nombre interno, título, texto de presentación, interés, responsable y mensaje de gracias. Cada formulario tiene un enlace aleatorio que no se puede adivinar; se puede desactivar.
+- [S] Campos para el visitante: nombre, apellido, celular o WhatsApp, correo, ciudad y mensaje. Exige teléfono o correo y la autorización de tratamiento de datos (Ley 1581), con enlace a la política de la empresa. La autorización de WhatsApp publicitario es una casilla aparte y opcional.
+- [S] El lead llega como entrante, con origen "Formulario web", el interés del formulario y el mensaje en notas, asignado al responsable; entra a la meta de primer contacto y a "Leads esperando primer contacto".
+- [S] Contra spam: campo oculto (si un robot lo llena, se responde "ok" sin guardar nada), máximo 5 envíos por hora desde la misma IP y 300 al día por formulario. La IP se guarda cifrada (SHA-256) junto con la fecha de la autorización, como evidencia.
+- [S] La página pública lee y envía con dos funciones de la base de datos; el visitante no lee ninguna tabla.
 
 ### Pendientes
 
 - [ ] (Con el correo) Dominio remitente (ej. `notificaciones@` en un dominio de Kawah) y su verificación en Resend (SPF, DKIM, DMARC).
 - [ ] (Con el correo) Precio de los paquetes adicionales de correo.
 - [ ] ¿Los POS guardan fecha de nacimiento y autorización de datos del cliente? Revisar en los inventarios; si sí, agregarlos al contrato de eventos.
-- [ ] Formulario web (RF-48): ¿dónde vive (página pública del CRM o código para pegar en el sitio del cliente)?, ¿protección contra spam (campo oculto y límite por IP, o un captcha externo como Cloudflare Turnstile)? y ¿a quién se asigna el lead que llega?
 - [ ] Días de inactividad por vertical para recompra (sugeridos: 45 restaurantes, 90 tecnología).
 - [ ] Texto legal de autorización de tratamiento de datos que cada empresa muestra a sus clientes; ¿lo provee Kawah como plantilla?

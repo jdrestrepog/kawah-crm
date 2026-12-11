@@ -24,6 +24,7 @@ import {
   updateUserPermissions,
 } from '../api/settings-api';
 import { BrandingTab, RemindersTab, TemplatesTab } from '@/features/messaging';
+import { LeadFormsTab } from '@/features/lead-forms';
 import { PosConnectionsTab } from '@/features/pos-integration';
 import { SupportAccessTab } from '../components/SupportAccessTab';
 import {
@@ -50,6 +51,7 @@ export function SettingsPage() {
     tabParam === 'plantillas' ||
     tabParam === 'marca' ||
     tabParam === 'recordatorios' ||
+    tabParam === 'formularios' ||
     tabParam === 'pos' ||
     tabParam === 'soporte'
       ? tabParam
@@ -209,6 +211,7 @@ export function SettingsPage() {
           { key: 'plantillas', label: 'Plantillas' },
           { key: 'marca', label: 'Marca' },
           { key: 'recordatorios', label: 'Recordatorios' },
+          { key: 'formularios', label: 'Formularios' },
           { key: 'pos', label: 'Conexiones POS' },
           { key: 'soporte', label: 'Acceso soporte' },
         ].map((tab) => (
@@ -569,6 +572,8 @@ export function SettingsPage() {
       {activeTab === 'marca' && <BrandingTab companyId={companyId} />}
 
       {activeTab === 'recordatorios' && <RemindersTab companyId={companyId} />}
+
+      {activeTab === 'formularios' && <LeadFormsTab companyId={companyId} />}
 
       {/* TAB 6: Conexiones POS */}
       {activeTab === 'pos' && <PosConnectionsTab companyId={companyId} />}

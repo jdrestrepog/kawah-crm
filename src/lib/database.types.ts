@@ -14,6 +14,89 @@ export type Database = {
   }
   public: {
     Tables: {
+      lead_form_submissions: {
+        Row: {
+          company_id: string
+          created_at: string
+          data_policy_accepted_at: string
+          form_id: string
+          id: string
+          ip_hash: string
+          lead_id: string | null
+          marketing_whatsapp: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          data_policy_accepted_at: string
+          form_id: string
+          id?: string
+          ip_hash: string
+          lead_id?: string | null
+          marketing_whatsapp: boolean
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          data_policy_accepted_at?: string
+          form_id?: string
+          id?: string
+          ip_hash?: string
+          lead_id?: string | null
+          marketing_whatsapp?: boolean
+        }
+        Relationships: []
+      }
+      lead_forms: {
+        Row: {
+          active: boolean
+          assigned_to: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          interest: string | null
+          intro: string | null
+          name: string
+          slug: string
+          thanks_message: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          assigned_to: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          interest?: string | null
+          intro?: string | null
+          name: string
+          slug?: string
+          thanks_message?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          assigned_to?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          interest?: string | null
+          intro?: string | null
+          name?: string
+          slug?: string
+          thanks_message?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       automations: {
         Row: {
           company_id: string
@@ -2208,6 +2291,39 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      lead_form_stats: {
+        Args: never
+        Returns: {
+          form_id: string
+          last_submission_at: string
+          submissions: number
+        }[]
+      }
+      public_lead_form: {
+        Args: { p_slug: string }
+        Returns: {
+          intro: string | null
+          privacy_policy_url: string | null
+          thanks_message: string | null
+          title: string
+          trade_name: string
+        }[]
+      }
+      submit_lead_form: {
+        Args: {
+          p_accept_data_policy: boolean
+          p_accept_marketing_whatsapp: boolean
+          p_city: string
+          p_email: string
+          p_first_name: string
+          p_last_name: string
+          p_message: string
+          p_phone: string
+          p_slug: string
+          p_website?: string
+        }
+        Returns: string
+      }
       today_reminders: {
         Args: { p_scope?: string }
         Returns: {
