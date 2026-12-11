@@ -107,7 +107,7 @@ export async function updateUserPermissions(
   userId: string,
   patch: { role?: UserRole; can_export?: boolean; is_active?: boolean },
 ): Promise<void> {
-  const fromFn = supabase.from as unknown as (table: string) => {
+  const fromFn = supabase.from.bind(supabase) as unknown as (table: string) => {
     update: (p: Record<string, unknown>) => {
       eq: (col: string, val: string) => Promise<{ error: { message: string } | null }>;
     };

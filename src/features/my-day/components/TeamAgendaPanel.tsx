@@ -76,7 +76,7 @@ export function TeamAgendaPanel({ companyId }: { companyId: string }) {
     queryKey: ['team_agenda_tasks', companyId, today],
     enabled: Boolean(companyId),
     queryFn: async (): Promise<TeamTask[]> => {
-      const fromFn = supabase.from as unknown as (table: string) => {
+      const fromFn = supabase.from.bind(supabase) as unknown as (table: string) => {
         select: (cols: string) => {
           lte: (
             col: string,

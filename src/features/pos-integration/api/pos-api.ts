@@ -49,7 +49,7 @@ export const posKeys = {
 };
 
 async function invokePosRpc(fnName: string, args: Record<string, unknown>): Promise<unknown> {
-  const invoker = supabase.rpc as unknown as (
+  const invoker = supabase.rpc.bind(supabase) as unknown as (
     fn: string,
     params: Record<string, unknown>,
   ) => Promise<{ data: unknown; error: { message: string } | null }>;
@@ -62,7 +62,7 @@ export function posConnectionsQuery(companyId: string) {
   return queryOptions({
     queryKey: posKeys.connections(companyId),
     queryFn: async (): Promise<PosConnection[]> => {
-      const fromFn = supabase.from as unknown as (table: string) => {
+      const fromFn = supabase.from.bind(supabase) as unknown as (table: string) => {
         select: (cols: string) => {
           order: (col: string, opts: { ascending: boolean }) => Promise<{
             data: unknown;
@@ -106,7 +106,7 @@ export function accountPurchasesQuery(companyId: string, accountId: string, page
     queryFn: async (): Promise<PosPurchase[]> => {
       const from = page * PURCHASES_PAGE_SIZE;
       const to = from + PURCHASES_PAGE_SIZE - 1;
-      const fromFn = supabase.from as unknown as (table: string) => {
+      const fromFn = supabase.from.bind(supabase) as unknown as (table: string) => {
         select: (cols: string) => {
           eq: (col: string, val: string) => {
             order: (col: string, opts: { ascending: boolean }) => {
@@ -135,7 +135,7 @@ export function suggestedPosLinksQuery(companyId: string, accountId: string) {
   return queryOptions({
     queryKey: posKeys.suggestions(companyId, accountId),
     queryFn: async (): Promise<PosCustomerLink[]> => {
-      const fromFn = supabase.from as unknown as (table: string) => {
+      const fromFn = supabase.from.bind(supabase) as unknown as (table: string) => {
         select: (cols: string) => {
           eq: (col: string, val: string) => {
             limit: (n: number) => Promise<{
@@ -163,7 +163,7 @@ export async function decidePosLink(
   accountId: string,
   decision: 'linked' | 'ignored',
 ): Promise<void> {
-  const fromFn = supabase.from as unknown as (table: string) => {
+  const fromFn = supabase.from.bind(supabase) as unknown as (table: string) => {
     update: (patch: Record<string, unknown>) => {
       eq: (col: string, val: string) => Promise<{ error: { message: string } | null }>;
     };
