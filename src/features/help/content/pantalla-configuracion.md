@@ -41,17 +41,17 @@ mindmap
       Acceso de soporte de Kawah
 ```
 
-| Pestaña             | Para qué                                           |
-| ------------------- | -------------------------------------------------- |
-| Usuarios y permisos | Rol de cada persona y si puede exportar            |
-| Equipos             | Grupos de vendedores que comparten clientes        |
-| Etapas del pipeline | Nombres y orden de las etapas                      |
-| Plantillas          | Mensajes de WhatsApp con variables como {nombre}   |
-| Marca               | Nombre comercial, WhatsApp y política de datos     |
-| Recordatorios       | Qué aparece en Hoy y con qué plantilla             |
-| Formularios         | Enlaces para captar leads desde Instagram o tu web |
-| Conexiones POS      | Unir el CRM con KawahPOS o Kawah Tech              |
-| Acceso soporte      | Autorizar a Kawah a entrar para ayudarte           |
+| Pestaña             | Para qué                                                    |
+| ------------------- | ----------------------------------------------------------- |
+| Usuarios y permisos | Invitar por enlace, rol de cada persona y si puede exportar |
+| Equipos             | Grupos de vendedores que comparten clientes                 |
+| Etapas del pipeline | Nombres y orden de las etapas                               |
+| Plantillas          | Mensajes de WhatsApp con variables como {nombre}            |
+| Marca               | Nombre comercial, WhatsApp y política de datos              |
+| Recordatorios       | Qué aparece en Hoy y con qué plantilla                      |
+| Formularios         | Enlaces para captar leads desde Instagram o tu web          |
+| Conexiones POS      | Unir el CRM con KawahPOS o Kawah Tech                       |
+| Acceso soporte      | Autorizar a Kawah a entrar para ayudarte                    |
 
 [Ir a Configuración](/configuracion)
 

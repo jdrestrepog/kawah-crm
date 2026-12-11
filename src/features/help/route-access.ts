@@ -16,6 +16,7 @@ const ROUTE_ACCESS: Record<string, (role: UserRole) => boolean> = {
   '/datos': (r) => r !== 'support',
   '/configuracion': canConfigureCompany,
   '/ayuda': () => true,
+  // '/plataforma' se resuelve aparte: depende de ser superadministrador, no del rol
 };
 
 export type LinkTarget =
@@ -25,17 +26,22 @@ export type LinkTarget =
   | { kind: 'unknown'; href: string };
 
 /** Clasifica un enlace del contenido y dice si el rol puede abrir la pantalla. */
-export function classifyHelpLink(href: string, role: UserRole): LinkTarget {
+export function classifyHelpLink(
+  href: string,
+  role: UserRole,
+  isPlatformAdmin = false,
+): LinkTarget {
   if (/^https?:\/\//.test(href) || href.startsWith('mailto:')) return { kind: 'external', href };
   if (!href.startsWith('/')) return { kind: 'unknown', href };
   const path = href.split(/[?#]/)[0];
   if (path === '/ayuda' || path.startsWith('/ayuda/')) return { kind: 'help', to: href };
   const base = path === '/' ? '/' : `/${path.split('/')[1]}`;
+  if (base === '/plataforma') return { kind: 'screen', to: href, allowed: isPlatformAdmin };
   const check = ROUTE_ACCESS[base];
   if (!check) return { kind: 'unknown', href };
   return { kind: 'screen', to: href, allowed: check(role) };
 }
 
 export function isKnownRoute(href: string): boolean {
-  return classifyHelpLink(href, 'admin').kind !== 'unknown';
+  return classifyHelpLink(href, 'admin', true).kind !== 'unknown';
 }

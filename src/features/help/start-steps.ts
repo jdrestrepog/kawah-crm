@@ -20,7 +20,7 @@ export const START_STEPS: StartStep[] = [
   {
     key: 'team',
     title: 'Tu equipo',
-    text: 'Envíanos nombre, correo y rol de cada persona; luego ajustas sus permisos.',
+    text: 'Invita a cada persona con su rol: le envías un enlace por WhatsApp y ella elige su contraseña.',
     href: '/configuracion?tab=usuarios',
     action: 'Ir a Usuarios y permisos',
   },

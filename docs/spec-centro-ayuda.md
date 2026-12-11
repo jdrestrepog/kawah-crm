@@ -1,4 +1,4 @@
-# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.7)
+# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.8)
 
 Dec 12, 2026 · @Juan David Rpo
 
@@ -242,6 +242,11 @@ screens: [/cuentas, /oportunidades]         # pantallas cuyo ícono ? lleva aqu�
 - [S] El ícono **?** abre ahora la guía de la pantalla ("Cada pantalla en 1 minuto"); las guías por rol ya no están ligadas a pantallas, salvo Hoy → Equipo, que sigue llevando a "Si eres asistente". Una prueba exige que cada pantalla principal tenga su guía.
 - [S] La checklist de "Empieza en 30 minutos" se marca sola (H-07). En el contenido se inserta con un bloque ` ```kawah-checklist `. Revisa: marca mínima completa, más de un usuario activo, alguna plantilla editada más de 1 minuto después de crearse, al menos 10 leads o cuentas, un formulario activo y al menos un WhatsApp registrado.
 - Total al cierre de la A4: 27 guías y 44 gráficos, todos validados en `npm test`.
+
+### Notas de implementación: guías solo para Kawah
+
+- [C] Las guías con `platformOnly: true` en el encabezado solo existen para el superadministrador de plataforma: no salen en listas, búsqueda, ícono **?** ni enlaces para nadie más, y abrirlas por URL muestra "No encontramos esta guía". Sección "Para Kawah (superadministrador)".
+- Primera guía: **Plataforma: crear y administrar empresas** (crear tenants con su enlace de invitación, suspender o reactivar, solicitar acceso de soporte). El botón "Ir a Plataforma" solo se habilita para el superadministrador.
 
 ## 11. Métricas de éxito \[S\]
 

@@ -1,3 +1,4 @@
+import { invitationUrl } from '@/features/users';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -7,7 +8,14 @@ import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '@/components/ui/States';
 import { formatBogotaDate } from '@/lib/format';
-import { companiesDirectoryQuery, platformKeys, setCompanyStatus } from '../api/platform-api';
+import {
+  companiesDirectoryQuery,
+  pendingAdminInvitationsQuery,
+  platformKeys,
+  renewAdminInvitation,
+  setCompanyStatus,
+} from '../api/platform-api';
+import { AdminLinkDialog, type AdminLink } from '../components/AdminLinkDialog';
 import { CreateCompanyDialog } from '../components/CreateCompanyDialog';
 import { SupportAccessPanel } from '../components/SupportAccessPanel';
 
@@ -16,12 +24,32 @@ type CompanyRow = { id: string; name: string; status: 'active' | 'suspended' };
 export function PlatformPage() {
   const queryClient = useQueryClient();
   const companies = useQuery(companiesDirectoryQuery());
+  const pendingAdmins = useQuery(pendingAdminInvitationsQuery());
+  const [link, setLink] = useState<AdminLink | null>(null);
+  const linkMutation = useMutation({
+    mutationFn: async (input: {
+      invitationId: string;
+      companyName: string;
+      adminName: string;
+      email: string;
+    }) => ({
+      companyName: input.companyName,
+      adminName: input.adminName,
+      email: input.email,
+      url: invitationUrl(window.location.origin, await renewAdminInvitation(input.invitationId)),
+    }),
+    onSuccess: (result) => {
+      setLink(result);
+      void queryClient.invalidateQueries({ queryKey: platformKeys.all });
+    },
+  });
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [toggling, setToggling] = useState<CompanyRow | null>(null);
 
   const statusMutation = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: 'active' | 'suspended' }) => setCompanyStatus(id, status),
+    mutationFn: ({ id, status }: { id: string; status: 'active' | 'suspended' }) =>
+      setCompanyStatus(id, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: platformKeys.companies() }),
   });
 
@@ -48,7 +76,10 @@ export function PlatformPage() {
       />
 
       {notice && (
-        <div role="status" className="mb-4 rounded-control border border-border bg-card px-4 py-3 text-sm text-foreground">
+        <div
+          role="status"
+          className="mb-4 rounded-control border border-border bg-card px-4 py-3 text-sm break-words text-foreground"
+        >
           {notice}
         </div>
       )}
@@ -58,12 +89,18 @@ export function PlatformPage() {
       ) : companies.isError ? (
         <ErrorState error={companies.error} onRetry={() => companies.refetch()} />
       ) : companies.data.length === 0 ? (
-        <EmptyState message="Aún no hay empresas." action={<Button onClick={() => setCreating(true)}>Crear empresa</Button>} />
+        <EmptyState
+          message="Aún no hay empresas."
+          action={<Button onClick={() => setCreating(true)}>Crear empresa</Button>}
+        />
       ) : (
         <Card className="overflow-hidden">
           <ul className="divide-y divide-border">
             {companies.data.map((c) => (
-              <li key={c.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
+              <li
+                key={c.id}
+                className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6"
+              >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate font-semibold text-foreground">{c.name}</p>
@@ -77,41 +114,85 @@ export function PlatformPage() {
                     {formatBogotaDate(c.created_at)}
                   </p>
                 </div>
-                {!c.is_internal && (
-                  <Button
-                    size="sm"
-                    variant={c.status === 'active' ? 'destructive' : 'secondary'}
-                    onClick={() => setToggling(c)}
-                  >
-                    {c.status === 'active' ? 'Suspender' : 'Reactivar'}
-                  </Button>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {(() => {
+                    const pending = pendingAdmins.data?.find((p) => p.company_id === c.id);
+                    if (!pending) return null;
+                    return (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={linkMutation.isPending}
+                        title={`El administrador (${pending.email}) todavía no ha entrado`}
+                        onClick={() =>
+                          linkMutation.mutate({
+                            invitationId: pending.id,
+                            companyName: c.name,
+                            adminName: pending.full_name,
+                            email: pending.email,
+                          })
+                        }
+                      >
+                        Enlace del administrador
+                      </Button>
+                    );
+                  })()}
+                  {!c.is_internal && (
+                    <Button
+                      size="sm"
+                      variant={c.status === 'active' ? 'destructive' : 'secondary'}
+                      onClick={() => setToggling(c)}
+                    >
+                      {c.status === 'active' ? 'Suspender' : 'Reactivar'}
+                    </Button>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
         </Card>
       )}
 
-      {(companies.data?.length ?? 0) > 0 && (
-        <SupportAccessPanel companies={companies.data ?? []} />
+      {(companies.data?.length ?? 0) > 0 && <SupportAccessPanel companies={companies.data ?? []} />}
+
+      <AdminLinkDialog link={link} onClose={() => setLink(null)} />
+      {linkMutation.isError && (
+        <p role="alert" className="mt-2 text-sm text-state-lost">
+          {linkMutation.error.message}
+        </p>
       )}
 
       <CreateCompanyDialog
         open={creating}
         onClose={() => setCreating(false)}
-        onCreated={({ name, email, linked }) =>
+        onCreated={({ name, email, adminName, linked, token }) => {
+          if (token) {
+            setNotice(null);
+            setLink({
+              companyName: name,
+              adminName,
+              email,
+              url: invitationUrl(window.location.origin, token),
+            });
+            void queryClient.invalidateQueries({ queryKey: platformKeys.all });
+            return;
+          }
           setNotice(
             linked
               ? `${name} quedó creada y ${email} ya es su administrador.`
-              : `${name} quedó creada. Invita a ${email} desde Supabase → Authentication → Invite user; al registrarse quedará como administrador.`,
-          )
-        }
+              : `${name} quedó creada. Usa "Enlace del administrador" para darle acceso.`,
+          );
+        }}
       />
 
       <Dialog
         open={Boolean(toggling)}
         onClose={() => setToggling(null)}
-        title={toggling?.status === 'active' ? `Suspender ${toggling?.name}` : `Reactivar ${toggling?.name ?? ''}`}
+        title={
+          toggling?.status === 'active'
+            ? `Suspender ${toggling?.name}`
+            : `Reactivar ${toggling?.name ?? ''}`
+        }
         description={
           toggling?.status === 'active'
             ? 'Sus usuarios pierden el acceso hasta que la reactives. No se borra ningún dato.'
@@ -134,7 +215,9 @@ export function PlatformPage() {
       >
         {statusMutation.isError && (
           <p role="alert" className="text-sm text-state-lost">
-            {statusMutation.error instanceof Error ? statusMutation.error.message : 'No se pudo cambiar el estado.'}
+            {statusMutation.error instanceof Error
+              ? statusMutation.error.message
+              : 'No se pudo cambiar el estado.'}
           </p>
         )}
       </Dialog>

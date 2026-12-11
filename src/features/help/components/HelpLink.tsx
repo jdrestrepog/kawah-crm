@@ -13,8 +13,8 @@ const ACTION =
  * bloqueado si el rol no puede entrar a esa pantalla (H-03).
  */
 export function HelpLink({ href = '', children }: { href?: string; children?: ReactNode }) {
-  const { profile } = useAuth();
-  const target = classifyHelpLink(href, profile?.role ?? 'sales');
+  const { profile, isPlatformAdmin } = useAuth();
+  const target = classifyHelpLink(href, profile?.role ?? 'sales', isPlatformAdmin);
   const isAction = textOf(children).trim().startsWith('Ir a');
 
   if (target.kind === 'external') {
@@ -52,7 +52,12 @@ export function HelpLink({ href = '', children }: { href?: string; children?: Re
       >
         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
         {children}
-        <span className="text-xs">· Esto lo hace el administrador</span>
+        <span className="text-xs">
+          ·{' '}
+          {target.to.startsWith('/plataforma')
+            ? 'Solo el equipo de Kawah'
+            : 'Esto lo hace el administrador'}
+        </span>
       </span>
     );
   }

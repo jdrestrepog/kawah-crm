@@ -30,14 +30,29 @@ describe('CreateCompanyDialog', () => {
   });
 
   it('crea la empresa y avisa si el admin quedó vinculado', async () => {
-    createCompany.mockResolvedValueOnce({ company_id: 'c1', invitation_id: 'i1', admin_linked: false });
+    createCompany.mockResolvedValueOnce({
+      company_id: 'c1',
+      invitation_id: 'i1',
+      admin_linked: false,
+    });
     const { onCreated, onClose } = setup();
-    fireEvent.change(screen.getByLabelText('Nombre de la empresa'), { target: { value: 'Café Central' } });
+    fireEvent.change(screen.getByLabelText('Nombre de la empresa'), {
+      target: { value: 'Café Central' },
+    });
     fireEvent.change(screen.getByLabelText('Nombre completo'), { target: { value: 'Ana Pérez' } });
     fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'ana@cafe.co' } });
     fireEvent.click(screen.getByRole('button', { name: 'Crear empresa' }));
 
-    await waitFor(() => expect(onCreated).toHaveBeenCalledWith({ name: 'Café Central', email: 'ana@cafe.co', linked: false }));
+    await waitFor(() =>
+      expect(onCreated).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Café Central',
+          email: 'ana@cafe.co',
+          adminName: 'Ana Pérez',
+          linked: false,
+        }),
+      ),
+    );
     expect(createCompany.mock.calls[0][0]).toMatchObject({ name: 'Café Central', nit: null });
     expect(onClose).toHaveBeenCalled();
   });

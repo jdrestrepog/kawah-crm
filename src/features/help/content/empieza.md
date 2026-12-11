@@ -33,7 +33,7 @@ Se marca solo a medida que completas cada paso.
 stateDiagram-v2
   [*] --> SinMarca: Empresa nueva
   SinMarca --> ConMarca: Completas Marca
-  ConMarca --> ConEquipo: Kawah crea tus usuarios
+  ConMarca --> ConEquipo: Invitas a tu equipo
   ConEquipo --> ConClientes: Importas o llega el formulario
   ConClientes --> Vendiendo: Tu equipo abre Hoy cada día
   Vendiendo --> [*]

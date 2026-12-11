@@ -25,6 +25,7 @@ import {
 } from '../api/settings-api';
 import { BrandingTab, RemindersTab, TemplatesTab } from '@/features/messaging';
 import { LeadFormsTab } from '@/features/lead-forms';
+import { InvitationsPanel } from '@/features/users';
 import { PosConnectionsTab } from '@/features/pos-integration';
 import { SupportAccessTab } from '../components/SupportAccessTab';
 import {
@@ -232,98 +233,101 @@ export function SettingsPage() {
 
       {/* TAB 1: Usuarios y permisos */}
       {activeTab === 'usuarios' && (
-        <Card className="p-6">
-          <h2 className="text-[20px] font-semibold text-foreground">Usuarios y roles</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            El permiso de exportación masiva aplica a gerentes (los administradores siempre pueden
-            exportar; vendedores y soporte no).
-          </p>
+        <>
+          <InvitationsPanel />
+          <Card className="p-6">
+            <h2 className="text-[20px] font-semibold text-foreground">Usuarios y roles</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              El permiso de exportación masiva aplica a gerentes (los administradores siempre pueden
+              exportar; vendedores y soporte no).
+            </p>
 
-          {usersQ.isLoading ? (
-            <LoadingState />
-          ) : usersQ.isError ? (
-            <ErrorState error={usersQ.error} onRetry={() => usersQ.refetch()} />
-          ) : users.length === 0 ? (
-            <p className="mt-4 text-sm text-muted-foreground">No hay usuarios registrados.</p>
-          ) : (
-            <div className="mt-4 divide-y divide-border">
-              {users.map((u) => {
-                const isSelf = u.id === profile.id;
-                return (
-                  <div
-                    key={u.id}
-                    className="flex flex-wrap items-center justify-between gap-4 py-3"
-                  >
-                    <div>
-                      <p className="font-medium text-foreground">
-                        {u.full_name}{' '}
-                        {isSelf && <span className="text-xs text-muted-foreground">(Tú)</span>}
-                      </p>
-                      <p className="text-xs text-muted-foreground">{u.email}</p>
-                    </div>
+            {usersQ.isLoading ? (
+              <LoadingState />
+            ) : usersQ.isError ? (
+              <ErrorState error={usersQ.error} onRetry={() => usersQ.refetch()} />
+            ) : users.length === 0 ? (
+              <p className="mt-4 text-sm text-muted-foreground">No hay usuarios registrados.</p>
+            ) : (
+              <div className="mt-4 divide-y divide-border">
+                {users.map((u) => {
+                  const isSelf = u.id === profile.id;
+                  return (
+                    <div
+                      key={u.id}
+                      className="flex flex-wrap items-center justify-between gap-4 py-3"
+                    >
+                      <div>
+                        <p className="font-medium text-foreground">
+                          {u.full_name}{' '}
+                          {isSelf && <span className="text-xs text-muted-foreground">(Tú)</span>}
+                        </p>
+                        <p className="text-xs text-muted-foreground">{u.email}</p>
+                      </div>
 
-                    <div className="flex flex-wrap items-center gap-3">
-                      <select
-                        aria-label={`Rol de ${u.full_name}`}
-                        value={u.role}
-                        disabled={isSelf || updateUserMut.isPending}
-                        onChange={(e) =>
-                          updateUserMut.mutate({
-                            userId: u.id,
-                            patch: { role: e.target.value as UserRole },
-                          })
-                        }
-                        className="h-9 rounded-control bg-muted px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand disabled:opacity-60"
-                      >
-                        {(['admin', 'manager', 'sales', 'support', 'assistant'] as UserRole[]).map(
-                          (role) => (
+                      <div className="flex flex-wrap items-center gap-3">
+                        <select
+                          aria-label={`Rol de ${u.full_name}`}
+                          value={u.role}
+                          disabled={isSelf || updateUserMut.isPending}
+                          onChange={(e) =>
+                            updateUserMut.mutate({
+                              userId: u.id,
+                              patch: { role: e.target.value as UserRole },
+                            })
+                          }
+                          className="h-9 rounded-control bg-muted px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand disabled:opacity-60"
+                        >
+                          {(
+                            ['admin', 'manager', 'sales', 'support', 'assistant'] as UserRole[]
+                          ).map((role) => (
                             <option key={role} value={role}>
                               {ROLE_LABELS[role]}
                             </option>
-                          ),
-                        )}
-                      </select>
+                          ))}
+                        </select>
 
-                      {u.role === 'manager' && (
-                        <label className="inline-flex items-center gap-2 text-xs text-foreground">
-                          <input
-                            type="checkbox"
-                            checked={u.can_export}
+                        {u.role === 'manager' && (
+                          <label className="inline-flex items-center gap-2 text-xs text-foreground">
+                            <input
+                              type="checkbox"
+                              checked={u.can_export}
+                              disabled={updateUserMut.isPending}
+                              onChange={(e) =>
+                                updateUserMut.mutate({
+                                  userId: u.id,
+                                  patch: { can_export: e.target.checked },
+                                })
+                              }
+                              className="h-4 w-4 accent-brand"
+                            />
+                            Puede exportar CSV
+                          </label>
+                        )}
+
+                        {!isSelf && (
+                          <button
+                            type="button"
                             disabled={updateUserMut.isPending}
-                            onChange={(e) =>
+                            onClick={() =>
                               updateUserMut.mutate({
                                 userId: u.id,
-                                patch: { can_export: e.target.checked },
+                                patch: { is_active: !u.is_active },
                               })
                             }
-                            className="h-4 w-4 accent-brand"
-                          />
-                          Puede exportar CSV
-                        </label>
-                      )}
-
-                      {!isSelf && (
-                        <button
-                          type="button"
-                          disabled={updateUserMut.isPending}
-                          onClick={() =>
-                            updateUserMut.mutate({
-                              userId: u.id,
-                              patch: { is_active: !u.is_active },
-                            })
-                          }
-                          className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground hover:bg-muted/80 cursor-pointer"
-                        >
-                          {u.is_active ? 'Activo' : 'Inactivo'}
-                        </button>
-                      )}
+                            className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground hover:bg-muted/80 cursor-pointer"
+                          >
+                            {u.is_active ? 'Activo' : 'Inactivo'}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
+                  );
+                })}
+              </div>
+            )}
+          </Card>
+        </>
       )}
 
       {/* TAB 2: Equipos y miembros */}
