@@ -1,10 +1,10 @@
-# Kawah CRM — Spec fase 1: Vender más (v0.3)
+# Kawah CRM — Spec fase 1: Vender más (v0.4)
 
 Dec 10, 2026 · @Juan David Rpo
 
 Complementa a [spec-kawah-crm.md](spec-kawah-crm.md) (v0.7). Aprobado por el propietario el 10 de diciembre de 2026; las decisiones están en la sección 12. Usa las mismas etiquetas: **\[C\]** confirmado por el propietario, **\[S\]** supuesto o propuesta pendiente de validar.
 
-> **Decisión del 10 de diciembre de 2026 \[C\]:** campañas, WhatsApp asistido y correo automático entran al PMV. El spec principal pasó a v0.7 y sus no-objetivos se actualizaron.
+> **Decisión del 10 de diciembre de 2026 \[C\]:** campañas y WhatsApp asistido entran al PMV; el correo automático se aplazó ese mismo día a una fase posterior (con Resend). El spec principal pasó a v0.7 y sus no-objetivos se actualizaron.
 
 ## 1. Resumen
 
@@ -23,10 +23,10 @@ Lo que se construye, en orden:
 | A. Inicio "Hoy" (personal y del equipo) | La secretaria o el gerente ven todo lo programado para hoy en la empresa | \[C\] |
 | B. Contactar en un clic por WhatsApp con plantillas | Enviar uno a uno sin copiar y pegar, y que quede registrado | \[C\] |
 | C. Segmentos y campañas con cola de envío uno a uno | Crear una campaña, elegir a quién, y trabajarla persona por persona | \[C\] |
-| D. Correo automático: cumpleaños, recordatorios, recompra | Contactar sin que nadie tenga que acordarse | \[C\] |
+| D. Recordatorios por WhatsApp asistido: cumpleaños, citas de mañana, cotizaciones sin respuesta | Contactar en el momento justo sin que nadie tenga que acordarse | \[C\] |
 | E. Medición: qué campaña produjo ventas | Saber qué funciona para repetirlo | \[S\] |
-| G. Configuración de marca de cada empresa | Los correos, las plantillas y la página de baja salen con el logo, colores y datos de la empresa, no de Kawah | \[C\] |
-| F. WhatsApp automático (API oficial) | Envío sin intervención humana | \[C a futuro\] |
+| G. Configuración de marca de cada empresa | Las plantillas usan los datos de la empresa; logo y colores se usarán en el correo, cuando llegue | \[C\] |
+| F. Correo automático con Resend y WhatsApp automático (API oficial) | Envío sin intervención humana | \[C a futuro\] |
 
 ## 2. Diagnóstico: dónde está el CRM hoy (fin de fase 0)
 
@@ -83,21 +83,21 @@ El CRM no confirma que el mensaje se entregó: depende de que el usuario respond
 
 ### F9. Campaña con cola uno a uno
 
-1. El gerente crea una campaña: nombre, objetivo (texto), canal (WhatsApp asistido o correo), plantilla, segmento, responsables, fechas de inicio y fin, meta (ej. 10 demostraciones).
+1. El gerente crea una campaña: nombre, objetivo (texto), canal (WhatsApp asistido; el correo llega en una fase posterior), plantilla, segmento, responsables, fechas de inicio y fin, meta (ej. 10 demostraciones).
 2. Al activarla, el sistema "congela" el segmento en una lista de destinatarios. Por defecto toda la lista queda a cargo de un solo responsable (quien crea la campaña o quien elija), porque las empresas pequeñas tienen equipos de 1 a 3 personas \[C\]. Opcional, si es sencillo: repartir por dueño del registro o en partes iguales entre varios responsables \[C, prioridad baja\].
 3. Cada responsable ve su **cola**: una persona a la vez, con su contexto (última actividad, última compra, oportunidades abiertas) y los botones Enviar, Saltar, No contactar.
 4. Por cada destinatario se guarda el estado: pendiente → enviado → respondió → convertido (creó oportunidad o compró) o descartado / baja.
-5. Si el canal es correo, el envío lo hace el sistema en lotes; la cola sirve para dar seguimiento por WhatsApp a quien abrió o respondió.
+5. Canal correo: queda para la fase posterior con Resend. En el PMV toda campaña se trabaja por WhatsApp asistido \[C\].
 6. El gerente ve el avance: enviados, respuestas, oportunidades creadas, ventas ganadas y valor, por responsable.
 
 ### F10. Automatizaciones (lista cerrada)
 
-Cada empresa activa o desactiva cada una, ajusta su plantilla y la hora de envío. Cada automatización puede **enviar un correo** directamente o **crear una tarea** de WhatsApp en "Hoy" para el responsable (opción por defecto, porque vende más).
+Cada empresa activa o desactiva cada una y elige su plantilla. **En el PMV no hay envíos automáticos ni procesos programados \[C\]:** cada automatización se calcula al abrir "Hoy" y aparece como una fila con el botón de WhatsApp y la plantilla ya elegida, para que el responsable (o la asistente) la envíe en un clic. No se crean tareas por adelantado, así que no hay procesos que puedan fallar de noche. Cuando llegue Resend, las mismas automatizaciones podrán además enviar un correo.
 
 | Automatización | Disparador | Acción por defecto | Necesita | Origen |
 | --- | --- | --- | --- | --- |
-| Cumpleaños | Fecha de nacimiento del contacto = hoy | Correo de felicitación + tarea de WhatsApp para el responsable | Fecha de nacimiento | \[C\] |
-| Recordatorio de cita | Reunión o demostración agendada para mañana | Correo al contacto con fecha, hora y lugar | Tareas con tipo reunión/demo y correo del contacto | \[C\] |
+| Cumpleaños | Fecha de nacimiento del contacto o lead = hoy (Bogotá) | Sección "Cumpleaños de hoy" en "Hoy" con plantilla de WhatsApp de cumpleaños; solo si autorizó WhatsApp publicitario | Fecha de nacimiento y consentimiento | \[C\] |
+| Recordatorio de cita | Reunión o demostración agendada para mañana | Fila "Confirmar cita" en "Hoy" con plantilla de WhatsApp de recordatorio (transaccional) | Tareas con tipo reunión/demo y teléfono del contacto | \[C\] |
 | Lead sin contacto | Lead nuevo sin primer contacto a los 30 min hábiles | Aviso al responsable y al gerente | Ya existe la medición | \[S\] |
 | Cotización sin respuesta | Oportunidad en Propuesta sin actividad en 3 días | Tarea de seguimiento | Pipeline actual | \[S\] |
 | Bienvenida | Oportunidad ganada | Correo de bienvenida y tarea de llamada a los 7 días | — | \[S\] |
@@ -111,7 +111,7 @@ Cada empresa activa o desactiva cada una, ajusta su plantilla y la hora de enví
 
 1. Cada contacto y lead tiene consentimiento por canal: WhatsApp publicitario, correo publicitario. Valores: autorizado, no autorizado, desconocido; con fecha, origen (formulario, verbal registrado, importación, POS) y quién lo registró.
 2. Los mensajes **transaccionales** (recordatorio de cita, bienvenida tras una compra) no requieren autorización publicitaria; los **publicitarios** (campañas, recompra, recomendaciones) sí. Cada plantilla se marca como una u otra. Cumpleaños se trata como publicitario \[S\].
-3. Todo correo incluye un enlace para darse de baja que funciona sin iniciar sesión. Toda plantilla de WhatsApp publicitaria termina con un texto de baja editable (ej. "Responde NO para no recibir más mensajes").
+3. Toda plantilla de WhatsApp publicitaria termina con un texto de baja editable (ej. "Responde NO para no recibir más mensajes"). Si la persona responde NO, el usuario pulsa **No contactar** en su ficha o en "Hoy" y queda registrada la baja con fecha y autor. El enlace público de baja llega con el correo.
 4. Una baja registrada excluye a la persona de toda campaña y automatización publicitaria de esa empresa, de inmediato.
 5. La importación CSV acepta columnas de consentimiento; si no vienen, queda "desconocido" y no se usa para publicidad.
 
@@ -131,15 +131,15 @@ Cada empresa configura su imagen corporativa una vez, y todo lo que sale hacia s
 | Redes | Instagram, Facebook, TikTok (enlaces) | No |
 | Firma y pie | Firma por defecto de los mensajes, texto del pie del correo, enlace a la política de tratamiento de datos | Política sí, antes de enviar publicidad |
 
-3. **Vista previa en vivo:** al lado del formulario se ve un correo de ejemplo (cumpleaños) y un mensaje de WhatsApp con las variables ya reemplazadas, en celular y escritorio.
+3. **Vista previa en vivo:** al lado del formulario se ve un mensaje de WhatsApp de ejemplo (cumpleaños) y, cuando llegue el correo, un correo de ejemplo, con las variables ya reemplazadas, en celular y escritorio.
 4. **Dónde se usa:**
-   - **Correos:** encabezado con el logo, botones y enlaces con el color principal, pie con datos de contacto, redes, política de datos y enlace de baja. Nombre visible del remitente = nombre comercial.
+   - **Correos (fase posterior, con Resend):** encabezado con el logo, botones y enlaces con el color principal, pie con datos de contacto, redes, política de datos y enlace de baja. Nombre visible del remitente = nombre comercial.
    - **Plantillas de WhatsApp:** variables de marca `{empresa}`, `{telefono_empresa}`, `{whatsapp_empresa}`, `{direccion}`, `{sitio_web}`, `{horario}`, `{firma}`. WhatsApp asistido no lleva imágenes en el texto; el logo aplica solo al correo.
-   - **Página pública de baja y de preferencias:** logo, nombre y colores de la empresa.
+   - **Página pública de baja y de preferencias (fase posterior, con el correo):** logo, nombre y colores de la empresa.
    - **Formulario web de captura** (RF-48): logo y colores.
 5. **Plantilla base de correo única** para todas las empresas, con zonas de marca. No hay editor de diseño libre: la empresa cambia logo, colores y textos, y el sistema garantiza que el correo se vea bien en Gmail, Outlook y celular \[S\].
 6. **Contraste:** si el color principal no alcanza contraste suficiente con texto blanco (WCAG AA, 4,5:1), el sistema usa texto oscuro en los botones y avisa al administrador.
-7. **Sin marca configurada no se envía publicidad:** las campañas y automatizaciones publicitarias piden al menos logo, nombre comercial, correo de contacto y política de datos. Los mensajes transaccionales usan el nombre de la empresa aunque falte el resto.
+7. **Sin marca configurada no se envía publicidad:** las campañas y recordatorios publicitarios piden al menos nombre comercial, WhatsApp o teléfono de la empresa y política de datos. Cuando llegue el correo, también el logo. Los mensajes transaccionales usan el nombre de la empresa aunque falte el resto.
 8. La interfaz del CRM sigue con la identidad de Kawah ([spec-diseno.md](spec-diseno.md)); la marca de la empresa aplica solo a lo que sale hacia sus clientes. La marca blanca del CRM queda fuera de alcance \[S\].
 
 **Reglas de archivos \[S\]:**
@@ -165,24 +165,24 @@ Continúan la numeración del spec principal. P0 = imprescindible para salir de 
 | RF-37 | Campañas: crear, activar, pausar, terminar; destinatarios congelados al activar; un responsable por defecto | P0 | \[C\] |
 | RF-37a | Reparto de destinatarios entre varios responsables (por dueño o partes iguales) | P1 | \[C\] |
 | RF-38 | Cola de envío uno a uno por responsable con contexto del cliente y estados por destinatario | P0 | \[C\] |
-| RF-39 | Envío de correo desde el servidor con proveedor transaccional, en lotes, con registro de entregado, rebotado, abierto y baja | P0 | \[C\] |
-| RF-40 | Automatizaciones de la lista F10: cumpleaños y recordatorio de cita | P0 | \[C\] |
-| RF-41 | Automatizaciones de la lista F10: lead sin contacto, cotización sin respuesta, bienvenida | P1 | \[S\] |
+| RF-39 | Envío de correo desde el servidor con Resend, en lotes, con registro de entregado, rebotado, abierto y baja | P2 | \[C, aplazado\] |
+| RF-40 | Recordatorios en "Hoy" por WhatsApp asistido: cumpleaños y confirmación de cita de mañana, calculados al abrir la vista | P0 | \[C\] |
+| RF-41 | Recordatorios en "Hoy": lead sin contacto, cotización sin respuesta en 3 días, bienvenida tras ganar | P1 | \[S\] |
 | RF-42 | Automatizaciones con datos del POS: inactivo / recompra y recomendación por reglas | P1 | \[C\], depende de la integración |
-| RF-43 | Enlace público de baja; exclusión inmediata de toda comunicación publicitaria | P0 | \[S, exigido por ley\] |
+| RF-43 | Marcar "No contactar" en un clic con fecha y autor; exclusión inmediata de toda comunicación publicitaria. Enlace público de baja: con el correo (P2) | P0 | \[S, exigido por ley\] |
 | RF-44 | Etiquetas libres en leads, cuentas y contactos para segmentar | P1 | \[S\] |
 | RF-45 | Reporte de campañas: enviados, respuestas, oportunidades creadas, ganadas y valor en COP, por responsable | P0 | \[S\] |
 | RF-46 | Atribución: una oportunidad o compra se atribuye a la última campaña que tocó al cliente en los 30 días previos | P1 | \[S\] |
-| RF-47 | Límite diario de correos por empresa según plan, y tope de mensajes publicitarios por persona (máx. 1 por semana por defecto) | P0 | \[S\] |
+| RF-47 | Tope de mensajes publicitarios por persona (máx. 1 por semana por defecto). Límite de correos por empresa: con el correo (P2) | P0 | \[S\] |
 | RF-48 | Formulario web de captura de leads (enlace o código para pegar) con consentimiento incluido | P1 | \[S\] |
 | RF-49 | WhatsApp automático con la API oficial de WhatsApp Business (plantillas aprobadas por Meta) | P2 | \[C a futuro\] |
 | RF-50 | Recomendaciones calculadas por historial de compras | P2 | \[S\] |
-| RF-51 | Configuración de marca por empresa: logos, colores, identidad, contacto, redes, firma, pie y política de datos; solo el administrador edita | P0 | \[C\] |
-| RF-52 | Carga de logos a Storage aislado por empresa, con validación de formato, tamaño y dimensiones | P0 | \[C\] |
-| RF-53 | Plantilla base de correo con la marca de la empresa y vista previa en vivo | P0 | \[C\] |
+| RF-51 | Configuración de marca por empresa: identidad, contacto, redes, firma y política de datos en el PMV; logos, colores y pie de correo con el correo (P2); solo el administrador edita | P0 | \[C\] |
+| RF-52 | Carga de logos a Storage aislado por empresa, con validación de formato, tamaño y dimensiones | P2 | \[C\] |
+| RF-53 | Plantilla base de correo con la marca de la empresa y vista previa en vivo | P2 | \[C\] |
 | RF-54 | Variables de marca disponibles en las plantillas de WhatsApp y correo | P0 | \[C\] |
 | RF-55 | Página pública de baja y formulario web con la marca de la empresa | P0 | \[C\] |
-| RF-56 | Bloqueo de envíos publicitarios mientras falten los datos mínimos de marca y la política de datos | P0 | \[S\] |
+| RF-55 | Página pública de baja y formulario web con la marca de la empresa | P2 | \[C\] |
 
 ## 7. Modelo de datos (propuesta)
 
@@ -209,8 +209,8 @@ Todas las tablas llevan `company_id` NOT NULL, RLS activa y pruebas de aislamien
 
 ## 8. Arquitectura del envío \[S\]
 
-- **Programación:** `pg_cron` en Supabase ejecuta cada 5 minutos una función que evalúa automatizaciones (en hora de `America/Bogota`) y encola correos en `email_messages`.
-- **Envío:** una Edge Function toma lotes de la cola y los envía con **Resend** \[C\]. Motivos: API simple con SDK oficial para Deno y Supabase, plantillas en React (mismo stack del CRM), webhooks firmados de entregado, rebote, apertura y queja, verificación de dominios por API (sirve para el dominio propio por empresa en la fase comercial) y plan gratuito de 3.000 correos al mes para DEV y el piloto. Si el volumen crece mucho, Amazon SES es más barato por correo; el envío queda detrás de una interfaz para poder cambiar de proveedor. La llave de Resend vive solo en los secretos de las Edge Functions, una por ambiente. Webhooks del proveedor actualizan entregado, rebote, apertura y queja.
+- **Programación (PMV):** sin procesos programados. Los recordatorios se calculan en consultas al abrir "Hoy", en hora de `America/Bogota`. Con el correo llegará `pg_cron` cada 5 minutos para evaluar automatizaciones y encolar correos en `email_messages`.
+- **Envío de correo (fase posterior, aplazado el 10 de diciembre de 2026):** una Edge Function toma lotes de la cola y los envía con **Resend** \[C\]. Motivos: API simple con SDK oficial para Deno y Supabase, plantillas en React (mismo stack del CRM), webhooks firmados de entregado, rebote, apertura y queja, verificación de dominios por API (sirve para el dominio propio por empresa en la fase comercial) y plan gratuito de 3.000 correos al mes para DEV y el piloto. Si el volumen crece mucho, Amazon SES es más barato por correo; el envío queda detrás de una interfaz para poder cambiar de proveedor. La llave de Resend vive solo en los secretos de las Edge Functions, una por ambiente. Webhooks del proveedor actualizan entregado, rebote, apertura y queja.
 - **Remitente:** en el piloto, un dominio de Kawah (ej. `notificaciones@...`) con el nombre de la empresa cliente como nombre visible y `Reply-To` al correo de la empresa. Dominio propio por empresa (SPF/DKIM) queda para la fase comercial.
 - **WhatsApp asistido:** solo frontend (`wa.me`), sin servidor ni costo.
 - **WhatsApp automático (P2):** API oficial de WhatsApp Business Cloud. Requiere número verificado por empresa, plantillas aprobadas por Meta y tiene costo por conversación. No se usan librerías no oficiales: arriesgan el bloqueo del número del cliente.
@@ -223,14 +223,15 @@ Cada entrega se puede usar por sí sola. Duraciones estimadas para una persona c
 | Entrega | Contenido | RF | Estimado | Valor inmediato |
 | --- | --- | --- | --- | --- |
 | **1A. Hoy y WhatsApp en un clic** | Inicio "Hoy" con pestaña Equipo, tipo y hora en tareas, plantillas de WhatsApp, botón asistido con registro automático, rol asistente, datos básicos de marca (nombre comercial, contacto, firma) para las variables | RF-29 a 31, 34, 35, 51 (datos) | 1,5 a 2 semanas | La secretaria trabaja la agenda del día; los vendedores escriben más rápido y todo queda registrado |
-| **1B. Datos y marca para comunicar** | Cumpleaños, consentimiento e historial, carga de logos y colores con vista previa, baja pública con marca, columnas nuevas en importación CSV | RF-32, 33, 43, 51 a 52, 55, 56 | 1,5 semanas | Base legal y datos para todo lo que sigue |
+| **1B. Datos para comunicar** | Cumpleaños, consentimiento e historial, "No contactar" en un clic, política de datos en la marca, columnas nuevas en importación CSV | RF-32, 33, 43, 56 | 1 semana | Base legal y datos para todo lo que sigue |
 | **1C. Segmentos y campañas uno a uno** | Segmentos, campañas, cola por responsable, reporte de campañas, topes | RF-36 a 38, 45, 47 | 2 semanas | Primera campaña real de Kawah a su base |
-| **1D. Correo automático** | Resend, cola de salida, webhooks, plantilla base con marca, cumpleaños y recordatorio de cita; campañas por correo | RF-39, 40, 53 | 1,5 semanas | Cumpleaños y recordatorios sin intervención |
-| **1E. Seguimiento automático** | Lead sin contacto, cotización sin respuesta, bienvenida, etiquetas, formulario web, atribución | RF-41, 44, 46, 48 | 1,5 semanas | Menos oportunidades olvidadas |
+| **1D. Recordatorios por WhatsApp** | Secciones en "Hoy": cumpleaños de hoy y citas de mañana por confirmar, con su plantilla; plantillas de ejemplo precargadas | RF-40 | 0,5 a 1 semana | Cumpleaños y confirmaciones sin que nadie tenga que acordarse |
+| **1E. Seguimiento** | Lead sin contacto, cotización sin respuesta, bienvenida, etiquetas, formulario web, atribución | RF-41, 44, 46, 48 | 1,5 semanas | Menos oportunidades olvidadas |
 | **1F. Con datos del POS** | Inactivo / recompra, recomendaciones por reglas | RF-42 | 1 semana tras la integración | El diferencial frente a un CRM genérico |
+| **Después: correo** | Resend, cola de salida, webhooks, plantilla de correo con logo y colores, página pública de baja, campañas y automatizaciones por correo | RF-39, 47 (correo), 51 a 53, 55 | 2 semanas | Envío sin intervención humana |
 | **Después** | WhatsApp automático con API oficial, recomendaciones calculadas | RF-49, 50 | Por definir | — |
 
-Recomendación de orden: **1A → 1B → 1C → 1D**. 1A da resultado la primera semana y no depende de nada externo. El correo va después de campañas porque necesita proveedor, dominio y consentimiento resueltos.
+Orden: **1A → 1B → 1C → 1D → 1E**. Ninguna entrega del PMV depende de servicios externos. Limitación aceptada: sin correo, nada sale si nadie abre "Hoy"; por eso la pestaña Equipo es la pieza central del PMV.
 
 ## 10. Métricas de éxito
 
@@ -242,7 +243,7 @@ Recomendación de orden: **1A → 1B → 1C → 1D**. 1A da resultado la primera
 | Mensajes enviados desde el CRM / mensajes registrados a mano | ≥ 70 % al mes de 1A | \[S\] |
 | Tasa de respuesta de campañas por WhatsApp | Línea base en el primer mes | \[S\] |
 | Oportunidades y ventas atribuidas a campañas o automatizaciones | Línea base, luego +20 % trimestral | \[S\] |
-| Rebote de correo | < 3 % | \[S\] |
+| Rebote de correo (cuando llegue el correo) | < 3 % | \[S\] |
 | Quejas por spam y bajas por envío | < 0,1 % y < 1 % | \[S\] |
 | Clientes inactivos reactivados (con POS) | Línea base en el piloto | \[S\] |
 
@@ -265,11 +266,12 @@ Recomendación de orden: **1A → 1B → 1C → 1D**. 1A da resultado la primera
 
 | Tema | Decisión |
 | --- | --- |
-| Alcance | Campañas, WhatsApp asistido y correo automático entran al PMV |
+| Alcance | Campañas y WhatsApp asistido entran al PMV; el correo automático se aplaza |
 | Secretaria | Nuevo rol "asistente" (ver sección 4) |
 | Reparto de campañas | Un responsable por defecto; reparto entre varios solo si es sencillo (RF-37a, P1) |
-| Proveedor de correo | Resend |
-| Correos incluidos | 1.000 al mes en el plan base de $39.900; paquetes adicionales por definir |
+| Proveedor de correo | Resend, cuando llegue el correo |
+| Correo en el PMV | Aplazado. El PMV comunica solo por WhatsApp asistido; cumpleaños y recordatorios aparecen en "Hoy" con su plantilla |
+| Correos incluidos | 1.000 al mes en el plan base de $39.900, cuando llegue el correo; paquetes adicionales por definir |
 | Año de nacimiento | Opcional |
 | Cumpleaños | Mensaje publicitario: requiere autorización |
 | Tope publicitario | Un mensaje publicitario por persona por semana |
@@ -277,8 +279,8 @@ Recomendación de orden: **1A → 1B → 1C → 1D**. 1A da resultado la primera
 
 ### Pendientes
 
-- [ ] Dominio remitente del piloto (ej. `notificaciones@` en un dominio de Kawah) y su verificación en Resend (SPF, DKIM, DMARC).
-- [ ] Precio de los paquetes adicionales de correo.
+- [ ] (Con el correo) Dominio remitente (ej. `notificaciones@` en un dominio de Kawah) y su verificación en Resend (SPF, DKIM, DMARC).
+- [ ] (Con el correo) Precio de los paquetes adicionales de correo.
 - [ ] ¿Los POS guardan fecha de nacimiento y autorización de datos del cliente? Revisar en los inventarios; si sí, agregarlos al contrato de eventos.
 - [ ] Días de inactividad por vertical para recompra (sugeridos: 45 restaurantes, 90 tecnología).
 - [ ] Texto legal de autorización de tratamiento de datos que cada empresa muestra a sus clientes; ¿lo provee Kawah como plantilla?
