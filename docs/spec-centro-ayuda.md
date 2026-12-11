@@ -1,4 +1,4 @@
-# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.3)
+# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.4)
 
 Dec 12, 2026 · @Juan David Rpo
 
@@ -95,9 +95,9 @@ La checklist del administrador marca sola los pasos que ya están hechos \[S\]:
 | Empieza en 30 minutos | 1 | Escrita |
 | Si eres… (administrador, gerente, vendedor, asistente) | 4 | Escritas |
 | Si eres soporte | 1 | Por escribir |
-| Recetas para vender más | 8 | Semana 2 |
+| Recetas para vender más | 8 | Escritas (entrega A3) |
 | Cada pantalla en 1 minuto | 8 a 10 | Semana 3 |
-| Datos y permisos (Ley 1581, autorizaciones, quién ve qué) | 2 | Semana 3 |
+| Datos y permisos (Ley 1581, autorizaciones, quién ve qué) | 2 | "Autorizaciones" escrita (A2); "Quién ve qué" en la A4 |
 | Preguntas rápidas | 1, con unas 20 preguntas | Semana 3 |
 
 Las 8 recetas:
