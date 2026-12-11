@@ -19,7 +19,7 @@ export const leadKeys = {
 };
 
 const LEAD_COLUMNS =
-  'id, first_name, last_name, business_name, phone, email, document, city, source, is_inbound, interest, status, owner_id, notes, first_contact_at, created_at, converted_opportunity_id, converted_account_id' as const;
+  'id, first_name, last_name, business_name, phone, email, document, city, source, is_inbound, interest, status, owner_id, notes, first_contact_at, created_at, converted_opportunity_id, converted_account_id, tags' as const;
 
 export type LeadRow = Pick<
   Tables<'leads'>,
@@ -41,6 +41,7 @@ export type LeadRow = Pick<
   | 'created_at'
   | 'converted_opportunity_id'
   | 'converted_account_id'
+  | 'tags'
 >;
 
 /** Quita caracteres que rompen la sintaxis de filtros de PostgREST. */

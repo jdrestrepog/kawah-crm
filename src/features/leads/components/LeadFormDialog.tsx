@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { TagInput } from '@/features/tags';
 import { membersQuery } from '@/features/users';
 import type { LeadRow } from '../api/leads-api';
 import { useLeadMutations } from '../hooks/useLeadMutations';
@@ -33,6 +34,7 @@ function toFormValues(lead: LeadRow | null | undefined, ownerId: string): LeadFo
     interest: lead?.interest ?? '',
     owner_id: lead?.owner_id ?? ownerId,
     notes: lead?.notes ?? '',
+    tags: lead?.tags ?? [],
   };
 }
 
@@ -48,6 +50,7 @@ export function LeadFormDialog({ open, onClose, lead }: LeadFormDialogProps) {
   });
   const {
     register,
+    control,
     handleSubmit,
     reset,
     setError,
@@ -154,6 +157,11 @@ export function LeadFormDialog({ open, onClose, lead }: LeadFormDialogProps) {
             </span>
           </span>
         </label>
+        <Controller
+          control={control}
+          name="tags"
+          render={({ field }) => <TagInput value={field.value ?? []} onChange={field.onChange} />}
+        />
         <Field label="Notas" error={errors.notes?.message}>
           {(p) => <Textarea {...p} {...register('notes')} />}
         </Field>

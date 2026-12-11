@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { HELP_LINKS } from '@/lib/help-links';
+import { Link } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -14,7 +16,7 @@ import {
   type MessageSubject,
 } from '../api/whatsapp-api';
 import { useWhatsAppReturn } from '../hooks/useWhatsAppReturn';
-import { normalizeWhatsAppPhone, renderTemplate } from '../render-template';
+import { normalizeWhatsAppPhone, renderTemplate, type TemplateVars } from '../render-template';
 
 export interface WhatsAppTarget {
   firstName: string;
@@ -35,9 +37,20 @@ function subjectOf(target: WhatsAppTarget): MessageSubject | null {
 export function WhatsAppAssistButton({
   target,
   size = 'sm',
+  defaultTemplateId,
+  extraVars,
+  label = 'WhatsApp',
+  followupTaskId,
 }: {
   target: WhatsAppTarget;
   size?: 'sm' | 'md';
+  /** Plantilla elegida al abrir (recordatorios de "Hoy"). */
+  defaultTemplateId?: string | null;
+  /** Variables propias del recordatorio, como fecha y hora de la cita. */
+  extraVars?: Pick<TemplateVars, 'fecha_cita' | 'hora_cita' | 'producto'>;
+  label?: string;
+  /** Recompra o recomendación programada (publicitaria): al enviar se da por hecha. */
+  followupTaskId?: string;
 }) {
   const { company, profile } = useAuth();
   const queryClient = useQueryClient();
@@ -53,13 +66,15 @@ export function WhatsAppAssistButton({
 
   const validPhone = normalizeWhatsAppPhone(target.phone);
 
+  // Con plantilla por defecto se precargan (caché compartida) para aplicarla al abrir.
+  const preload = open || Boolean(defaultTemplateId);
   const templatesQ = useQuery({
     ...messageTemplatesQuery(companyId),
-    enabled: open && Boolean(companyId),
+    enabled: preload && Boolean(companyId),
   });
   const brandingQ = useQuery({
     ...companyBrandingQuery(companyId),
-    enabled: open && Boolean(companyId),
+    enabled: preload && Boolean(companyId),
   });
   const consentQ = useQuery({
     ...whatsappConsentQuery(companyId, subject ?? { type: 'lead', id: '' }),
@@ -72,7 +87,8 @@ export function WhatsAppAssistButton({
 
   const waTemplates = (templatesQ.data ?? []).filter((t) => t.channel === 'whatsapp' && t.active);
   const selectedTemplate = waTemplates.find((t) => t.id === selectedTemplateId);
-  const isMarketing = selectedTemplate?.purpose === 'marketing';
+  // Las recompras y recomendaciones siempre son publicidad, con o sin plantilla.
+  const isMarketing = Boolean(followupTaskId) || selectedTemplate?.purpose === 'marketing';
   const missingBranding = isMarketing ? getMissingMarketingBrandingFields(brandingQ.data) : [];
   const consent = consentQ.data ?? 'unknown';
   const marketingBlockReason = !isMarketing
@@ -109,6 +125,7 @@ export function WhatsAppAssistButton({
       sitio_web: b?.website,
       horario: b?.business_hours,
       firma: b?.signature,
+      ...extraVars,
     });
     setMessageText(rendered.text);
     setMissingVars(rendered.missing);
@@ -124,6 +141,7 @@ export function WhatsAppAssistButton({
         accountId: target.parent.kind === 'account' ? target.parent.id : undefined,
         opportunityId: target.parent.kind === 'opportunity' ? target.parent.id : undefined,
         contactId: target.contactId,
+        followupTaskId,
       });
     },
     onSuccess: () => {
@@ -133,6 +151,10 @@ export function WhatsAppAssistButton({
       void queryClient.invalidateQueries({ queryKey: ['activities'] });
       void queryClient.invalidateQueries({ queryKey: ['leads'] });
       void queryClient.invalidateQueries({ queryKey: whatsappKeys.all });
+      // Recordatorios de "Hoy" (my-day): el enviado pasa a "Enviado hoy".
+      void queryClient.invalidateQueries({ queryKey: ['today_reminders'] });
+      // Recompras: la tarea queda hecha y, si se repite, aparece la siguiente.
+      if (followupTaskId) void queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
     onError: (err) =>
       setSaveError(err instanceof Error ? err.message : 'No pudimos registrar la actividad.'),
@@ -153,11 +175,12 @@ export function WhatsAppAssistButton({
         onClick={() => {
           resetReturn();
           setSaveError(null);
+          if (defaultTemplateId && !selectedTemplateId) applyTemplate(defaultTemplateId);
           setOpen(true);
         }}
       >
         <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-        WhatsApp
+        {label}
       </Button>
 
       <Dialog
@@ -177,7 +200,18 @@ export function WhatsAppAssistButton({
               Si confirmas, registraremos automáticamente una actividad de WhatsApp en este
               registro.
             </p>
-            {saveError && <p className="text-xs text-state-lost">{saveError}</p>}
+            {saveError && (
+              <p className="text-xs text-state-lost">
+                {saveError}
+                {isMarketing && (
+                  <>{' '}
+                    <Link to={HELP_LINKS.authorizations} className="font-semibold underline">
+                      ¿Por qué?
+                    </Link>
+                  </>
+                )}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -249,7 +283,10 @@ export function WhatsAppAssistButton({
 
             {marketingBlockReason && (
               <p className="rounded-control border border-state-lost/30 bg-state-lost/5 px-3 py-2 text-xs text-state-lost">
-                {marketingBlockReason}
+                {marketingBlockReason}{' '}
+                <Link to={HELP_LINKS.authorizations} className="font-semibold underline">
+                  ¿Por qué?
+                </Link>
               </p>
             )}
 

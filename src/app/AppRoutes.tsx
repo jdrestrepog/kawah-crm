@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { Card } from '@/components/ui/Card';
 import { LoadingState, PageHeader } from '@/components/ui/States';
@@ -40,6 +40,16 @@ const CampaignDetailPage = lazy(() =>
 );
 const CampaignQueuePage = lazy(() =>
   import('@/features/campaigns').then((m) => ({ default: m.CampaignQueuePage })),
+);
+const PublicLeadFormPage = lazy(() =>
+  import('@/features/lead-forms').then((m) => ({ default: m.PublicLeadFormPage })),
+);
+const HelpHomePage = lazy(() => import('@/features/help').then((m) => ({ default: m.HelpHomePage })));
+const HelpForScreenPage = lazy(() =>
+  import('@/features/help').then((m) => ({ default: m.HelpForScreenPage })),
+);
+const HelpArticlePage = lazy(() =>
+  import('@/features/help').then((m) => ({ default: m.HelpArticlePage })),
 );
 const SettingsPage = lazy(() =>
   import('@/features/settings').then((m) => ({ default: m.SettingsPage })),
@@ -98,6 +108,18 @@ function NoCompany() {
 
 export function AppRoutes() {
   const { session, loading, company, isPlatformAdmin } = useAuth();
+  const location = useLocation();
+
+  // Formulario web de leads (RF-48): público, sin sesión ni menú.
+  if (location.pathname.startsWith('/f/')) {
+    return (
+      <Suspense fallback={<LoadingState />}>
+        <Routes>
+          <Route path="/f/:slug" element={<PublicLeadFormPage />} />
+        </Routes>
+      </Suspense>
+    );
+  }
 
   if (loading) return <LoadingState />;
   if (!session) return <LoginPage />;
@@ -159,6 +181,9 @@ export function AppRoutes() {
             />
           )}
           {company && <Route path="/datos" element={<DataTransferPage />} />}
+          <Route path="/ayuda" element={<HelpHomePage />} />
+          <Route path="/ayuda/para" element={<HelpForScreenPage />} />
+          <Route path="/ayuda/:slug" element={<HelpArticlePage />} />
           <Route
             path="/configuracion"
             element={

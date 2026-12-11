@@ -16,6 +16,7 @@ export interface BoardOpportunity {
   status: 'open' | 'won' | 'lost';
   owner_id: string;
   account_id: string;
+  contact_id: string | null;
   expected_close_date: string | null;
   stage_changed_at: string;
   accounts: { name: string } | null;

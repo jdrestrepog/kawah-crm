@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Mail, Pencil, Phone, Plus, Star } from 'lucide-react';
+import { ArrowLeft, Mail, Pencil, Phone, Plus, Repeat, Star } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
@@ -9,15 +9,16 @@ import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/States';
 import { ActivityPanel } from '@/features/activities';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { TagList } from '@/features/tags';
 import {
   accountCasesQuery,
   CASE_STATUS_LABELS,
   CASE_STATUS_TONES,
   CaseFormDialog,
 } from '@/features/cases';
-import { DoNotContactButton, WhatsAppAssistButton } from '@/features/messaging';
+import { ConsentControl, DoNotContactButton, WhatsAppAssistButton } from '@/features/messaging';
 import { AccountPosPurchasesPanel } from '@/features/pos-integration';
-import { TaskPanel } from '@/features/tasks';
+import { ScheduleFollowupDialog, TaskPanel } from '@/features/tasks';
 import { membersQuery } from '@/features/users';
 import { formatBogotaDate, formatCOP } from '@/lib/format';
 import { canManageCases } from '@/lib/permissions';
@@ -72,6 +73,7 @@ export function AccountDetailPage() {
   const [contact, setContact] = useState<Contact | null | undefined>(undefined);
   const [archiving, setArchiving] = useState(false);
   const [creatingCase, setCreatingCase] = useState(false);
+  const [schedulingFollowup, setSchedulingFollowup] = useState(false);
   const cases = useQuery({ ...accountCasesQuery(companyId, id), enabled: Boolean(companyId && id) });
 
   const archive = useMutation({
@@ -115,7 +117,13 @@ export function AccountDetailPage() {
             {a.source_system && <Badge tone="brand">Origen: {SOURCE_LABELS[a.source_system]}</Badge>}
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {canSeeOpportunities && (
+            <Button variant="secondary" onClick={() => setSchedulingFollowup(true)}>
+              <Repeat className="h-4 w-4" aria-hidden="true" />
+              Programar recompra
+            </Button>
+          )}
           <Button variant="destructive" onClick={() => setArchiving(true)}>
             Archivar
           </Button>
@@ -158,6 +166,7 @@ export function AccountDetailPage() {
                         )}
                       </p>
                       {c.job_title && <p className="text-sm text-muted-foreground">{c.job_title}</p>}
+                      <TagList tags={c.tags} />
                       <div className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
                         {c.phone && (
                           <a href={`tel:${c.phone}`} className="inline-flex items-center gap-1 hover:text-brand">
@@ -182,6 +191,10 @@ export function AccountDetailPage() {
                           parent: { kind: 'account', id: a.id },
                           contactId: c.id,
                         }}
+                      />
+                      <ConsentControl
+                        subject={{ type: 'contact', id: c.id }}
+                        name={[c.first_name, c.last_name].filter(Boolean).join(' ')}
                       />
                       <DoNotContactButton subjectType="contact" subjectId={c.id} />
                       <Button variant="ghost" size="sm" aria-label={`Editar ${c.first_name}`} onClick={() => setContact(c)}>
@@ -266,6 +279,7 @@ export function AccountDetailPage() {
             <DataRow label="Ciudad">{a.city}</DataRow>
             <DataRow label="Dirección">{a.address}</DataRow>
             <DataRow label="Sector">{a.industry}</DataRow>
+            <DataRow label="Etiquetas">{a.tags.length > 0 && <TagList tags={a.tags} />}</DataRow>
             <DataRow label="Responsable">{owner}</DataRow>
             <DataRow label="Creada">{formatBogotaDate(a.created_at)}</DataRow>
             {a.notes && <DataRow label="Notas"><span className="whitespace-pre-line">{a.notes}</span></DataRow>}
@@ -276,6 +290,11 @@ export function AccountDetailPage() {
 
       <AccountFormDialog open={editing} onClose={() => setEditing(false)} account={a} />
       <CaseFormDialog open={creatingCase} onClose={() => setCreatingCase(false)} account={{ id: a.id, name: a.name }} />
+      <ScheduleFollowupDialog
+        open={schedulingFollowup}
+        onClose={() => setSchedulingFollowup(false)}
+        target={{ accountId: a.id, ownerId: a.owner_id }}
+      />
       <ContactFormDialog accountId={a.id} contact={contact} isFirst={contacts.length === 0} onClose={() => setContact(undefined)} />
       <Dialog
         open={archiving}

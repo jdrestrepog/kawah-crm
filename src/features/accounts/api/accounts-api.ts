@@ -20,7 +20,7 @@ export const accountKeys = {
 };
 
 const ACCOUNT_COLUMNS =
-  'id, name, kind, status, document_type, document, phone, email, city, address, industry, owner_id, notes, source_system, source_id, created_at' as const;
+  'id, name, kind, status, document_type, document, phone, email, city, address, industry, owner_id, notes, tags, source_system, source_id, created_at' as const;
 
 function sanitize(q: string) {
   return q.replace(/[,()*%\\]/g, ' ').trim();
@@ -71,7 +71,7 @@ export function accountDetailQuery(companyId: string, id: string) {
         .from('accounts')
         .select(
           `${ACCOUNT_COLUMNS},
-           contacts(id, first_name, last_name, job_title, phone, email, is_primary, notes, archived_at),
+           contacts(id, first_name, last_name, job_title, phone, email, is_primary, notes, tags, archived_at),
            opportunities(id, name, amount, status, stage_changed_at, closed_at, pipeline_stages(name))`,
         )
         .eq('id', id)

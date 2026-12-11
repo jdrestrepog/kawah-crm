@@ -45,6 +45,10 @@ La integración con KawahPOS espera decisiones abiertas (ver "Decisiones y pregu
 - Cada PR: migración + RLS + pruebas de aislamiento + tipos generados, cuando aplique.
 - **Git:** el propietario sube siempre los cambios. El agente puede hacer commits locales, pero nunca hace `push`, no abre PR ni hace merge. Al terminar cada ajuste, deja el trabajo listo y avisa qué commits quedan pendientes de subir.
 
-## 7. Lineamientos de frontend
+## 7. Centro de ayuda
+
+La ayuda para clientes vive en el CRM, en `src/features/help/content/` (spec: [docs/spec-centro-ayuda.md](docs/spec-centro-ayuda.md)). Todo cambio que modifica una pantalla o un flujo actualiza su página de ayuda en el mismo PR. Guía de escritura en `src/features/help/README.md`.
+
+## 8. Lineamientos de frontend
 
 Los lineamientos de ingeniería de frontend son obligatorios para todo el código del cliente y están definidos en [docs/lineamientos-frontend.md](docs/lineamientos-frontend.md).

@@ -44,7 +44,7 @@ export function boardQuery(companyId: string, pipelineId: string, filters: Board
       let query = supabase
         .from('opportunities')
         .select(
-          'id, name, amount, stage_id, status, owner_id, account_id, expected_close_date, stage_changed_at, accounts(name)',
+          'id, name, amount, stage_id, status, owner_id, account_id, contact_id, expected_close_date, stage_changed_at, accounts(name)',
         )
         .eq('pipeline_id', pipelineId)
         .is('archived_at', null)

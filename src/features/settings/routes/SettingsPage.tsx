@@ -23,7 +23,8 @@ import {
   updatePipelineStage,
   updateUserPermissions,
 } from '../api/settings-api';
-import { BrandingTab, TemplatesTab } from '@/features/messaging';
+import { BrandingTab, RemindersTab, TemplatesTab } from '@/features/messaging';
+import { LeadFormsTab } from '@/features/lead-forms';
 import { PosConnectionsTab } from '@/features/pos-integration';
 import { SupportAccessTab } from '../components/SupportAccessTab';
 import {
@@ -49,6 +50,8 @@ export function SettingsPage() {
     tabParam === 'pipeline' ||
     tabParam === 'plantillas' ||
     tabParam === 'marca' ||
+    tabParam === 'recordatorios' ||
+    tabParam === 'formularios' ||
     tabParam === 'pos' ||
     tabParam === 'soporte'
       ? tabParam
@@ -85,7 +88,8 @@ export function SettingsPage() {
       setActionError(null);
       queryClient.invalidateQueries({ queryKey: settingsKeys.users(companyId) });
     },
-    onError: (err) => setActionError(err instanceof Error ? err.message : 'Error al actualizar usuario'),
+    onError: (err) =>
+      setActionError(err instanceof Error ? err.message : 'Error al actualizar usuario'),
   });
 
   const createTeamMut = useMutation({
@@ -106,7 +110,8 @@ export function SettingsPage() {
       setSelectedUserByTeam((prev) => ({ ...prev, [vars.teamId]: '' }));
       queryClient.invalidateQueries({ queryKey: settingsKeys.teamMembers(companyId) });
     },
-    onError: (err) => setActionError(err instanceof Error ? err.message : 'Error al agregar miembro'),
+    onError: (err) =>
+      setActionError(err instanceof Error ? err.message : 'Error al agregar miembro'),
   });
 
   const removeMemberMut = useMutation({
@@ -116,7 +121,8 @@ export function SettingsPage() {
       setActionError(null);
       queryClient.invalidateQueries({ queryKey: settingsKeys.teamMembers(companyId) });
     },
-    onError: (err) => setActionError(err instanceof Error ? err.message : 'Error al quitar miembro'),
+    onError: (err) =>
+      setActionError(err instanceof Error ? err.message : 'Error al quitar miembro'),
   });
 
   const createStageMut = useMutation({
@@ -155,7 +161,8 @@ export function SettingsPage() {
       queryClient.invalidateQueries({ queryKey: settingsKeys.pipeline(companyId) });
       queryClient.invalidateQueries({ queryKey: ['opportunities'] });
     },
-    onError: (err) => setActionError(err instanceof Error ? err.message : 'Error al actualizar etapa'),
+    onError: (err) =>
+      setActionError(err instanceof Error ? err.message : 'Error al actualizar etapa'),
   });
 
   async function moveStage(index: number, direction: -1 | 1) {
@@ -203,6 +210,8 @@ export function SettingsPage() {
           { key: 'pipeline', label: 'Etapas del pipeline' },
           { key: 'plantillas', label: 'Plantillas' },
           { key: 'marca', label: 'Marca' },
+          { key: 'recordatorios', label: 'Recordatorios' },
+          { key: 'formularios', label: 'Formularios' },
           { key: 'pos', label: 'Conexiones POS' },
           { key: 'soporte', label: 'Acceso soporte' },
         ].map((tab) => (
@@ -247,7 +256,8 @@ export function SettingsPage() {
                   >
                     <div>
                       <p className="font-medium text-foreground">
-                        {u.full_name} {isSelf && <span className="text-xs text-muted-foreground">(Tú)</span>}
+                        {u.full_name}{' '}
+                        {isSelf && <span className="text-xs text-muted-foreground">(Tú)</span>}
                       </p>
                       <p className="text-xs text-muted-foreground">{u.email}</p>
                     </div>
@@ -265,11 +275,13 @@ export function SettingsPage() {
                         }
                         className="h-9 rounded-control bg-muted px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand disabled:opacity-60"
                       >
-                        {(['admin', 'manager', 'sales', 'support', 'assistant'] as UserRole[]).map((role) => (
-                          <option key={role} value={role}>
-                            {ROLE_LABELS[role]}
-                          </option>
-                        ))}
+                        {(['admin', 'manager', 'sales', 'support', 'assistant'] as UserRole[]).map(
+                          (role) => (
+                            <option key={role} value={role}>
+                              {ROLE_LABELS[role]}
+                            </option>
+                          ),
+                        )}
                       </select>
 
                       {u.role === 'manager' && (
@@ -558,6 +570,10 @@ export function SettingsPage() {
 
       {/* TAB 5: Marca básica (RF-51) */}
       {activeTab === 'marca' && <BrandingTab companyId={companyId} />}
+
+      {activeTab === 'recordatorios' && <RemindersTab companyId={companyId} />}
+
+      {activeTab === 'formularios' && <LeadFormsTab companyId={companyId} />}
 
       {/* TAB 6: Conexiones POS */}
       {activeTab === 'pos' && <PosConnectionsTab companyId={companyId} />}

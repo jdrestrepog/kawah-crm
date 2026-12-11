@@ -14,6 +14,21 @@ describe('renderTemplate', () => {
   });
 });
 
+describe('renderTemplate con datos de la cita', () => {
+  it('reemplaza fecha y hora de la cita', () => {
+    const { text, missing } = renderTemplate(
+      'Hola {nombre}, mañana {fecha_cita} a las {hora_cita}.',
+      {
+        nombre: 'Ana',
+        fecha_cita: 'viernes 12 de diciembre',
+        hora_cita: '10:00 a. m.',
+      },
+    );
+    expect(text).toBe('Hola Ana, mañana viernes 12 de diciembre a las 10:00 a. m..');
+    expect(missing).toEqual([]);
+  });
+});
+
 describe('buildWhatsAppUrl', () => {
   it('agrega 57 a celulares colombianos de 10 dígitos y codifica el texto', () => {
     expect(normalizeWhatsAppPhone('300 123 4567')).toBe('573001234567');

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { HELP_LINKS } from '@/lib/help-links';
 import { ArrowLeft, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -89,7 +90,10 @@ function ActivateDialog({
           </p>
           <p className="text-muted-foreground tabular-nums">
             Quedan fuera: {preview.data.no_phone} sin teléfono válido, {preview.data.no_consent} sin
-            autorización y {preview.data.do_not_contact} que pidieron no ser contactadas.
+            autorización y {preview.data.do_not_contact} que pidieron no ser contactadas.{' '}
+            <Link to={HELP_LINKS.authorizations} className="text-brand underline">
+              Cómo conseguir más autorizaciones
+            </Link>
           </p>
           {preview.data.eligible === 0 && (
             <p className="text-state-lost">

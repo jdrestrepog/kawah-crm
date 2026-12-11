@@ -70,6 +70,7 @@ export function describeSegmentFilters(
   if (filters.owner_ids?.length)
     parts.push(`Responsable: ${filters.owner_ids.map(labels.member).join(', ')}`);
   if (filters.cities?.length) parts.push(`Ciudad: ${filters.cities.join(', ')}`);
+  if (filters.tags?.length) parts.push(`Etiquetas: ${filters.tags.join(', ')}`);
   if (filters.inactive_days) parts.push(`Sin actividad en ${filters.inactive_days} días`);
   if (filters.birthday_month)
     parts.push(`Cumpleaños en ${MONTH_LABELS[filters.birthday_month - 1].toLowerCase()}`);

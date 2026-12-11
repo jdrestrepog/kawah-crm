@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { tagsSchema } from '@/features/tags';
 
 const optionalText = z
   .string()
@@ -25,6 +26,7 @@ export const leadFormSchema = z
     is_inbound: z.boolean(),
     interest: optionalText,
     owner_id: z.string().uuid('Elige un responsable'),
+    tags: tagsSchema.default([]),
     notes: z
       .string()
       .trim()

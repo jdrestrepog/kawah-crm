@@ -9,16 +9,10 @@ import { ErrorState, LoadingState } from '@/components/ui/States';
 import { DoNotContactButton, WhatsAppAssistButton } from '@/features/messaging';
 import { membersQuery } from '@/features/users';
 import { timeAgo, todayInBogota } from '@/lib/dates';
+import { AGENDA_TASK_TYPES, isFollowupType, TASK_TYPE_LABELS } from '@/features/tasks';
 import type { TaskType } from '@/lib/db';
 import { supabase } from '@/lib/supabase';
 
-const TASK_TYPE_LABELS: Record<TaskType, string> = {
-  call: 'Llamada',
-  whatsapp: 'WhatsApp',
-  meeting: 'Reunión',
-  demo: 'Demostración',
-  other: 'Otro',
-};
 
 const teamTaskSchema = z.object({
   id: z.string(),
@@ -26,14 +20,20 @@ const teamTaskSchema = z.object({
   due_date: z.string(),
   due_time: z.string().nullable(),
   status: z.string(),
-  task_type: z.enum(['call', 'whatsapp', 'meeting', 'demo', 'other']).default('other'),
+  task_type: z
+    .enum(['call', 'whatsapp', 'meeting', 'demo', 'other', 'repurchase', 'recommendation'])
+    .default('other'),
   assigned_to: z.string(),
   team_id: z.string().nullable(),
   lead_id: z.string().nullable(),
   account_id: z.string().nullable(),
   opportunity_id: z.string().nullable(),
   leads: z
-    .object({ first_name: z.string(), last_name: z.string().nullable(), phone: z.string().nullable() })
+    .object({
+      first_name: z.string(),
+      last_name: z.string().nullable(),
+      phone: z.string().nullable(),
+    })
     .nullable()
     .optional(),
   accounts: z.object({ name: z.string(), phone: z.string().nullable() }).nullable().optional(),
@@ -78,8 +78,14 @@ export function TeamAgendaPanel({ companyId }: { companyId: string }) {
     queryFn: async (): Promise<TeamTask[]> => {
       const fromFn = supabase.from as unknown as (table: string) => {
         select: (cols: string) => {
-          lte: (col: string, val: string) => {
-            order: (col: string, opts: { ascending: boolean; nullsFirst?: boolean }) => Promise<{
+          lte: (
+            col: string,
+            val: string,
+          ) => {
+            order: (
+              col: string,
+              opts: { ascending: boolean; nullsFirst?: boolean },
+            ) => Promise<{
               data: unknown;
               error: { message: string } | null;
             }>;
@@ -135,7 +141,8 @@ export function TeamAgendaPanel({ companyId }: { companyId: string }) {
   const memberMap = useMemo(() => new Map(members.map((m) => [m.id, m.full_name])), [members]);
 
   const allTasks = tasksQ.data ?? [];
-  const openTasks = allTasks.filter((t) => t.status === 'open');
+  // Recompras y recomendaciones salen en los recordatorios, no en la agenda
+  const openTasks = allTasks.filter((t) => t.status === 'open' && !isFollowupType(t.task_type));
   const doneTodayCount = allTasks.filter((t) => t.status === 'done' && t.due_date === today).length;
   const overdueCount = openTasks.filter((t) => t.due_date < today).length;
   const leadsWithoutContact = leadsQ.data ?? [];
@@ -160,9 +167,7 @@ export function TeamAgendaPanel({ companyId }: { companyId: string }) {
       const ta = a.due_time ?? '99:99';
       const tb = b.due_time ?? '99:99';
       if (ta !== tb) return ta.localeCompare(tb);
-      return (memberMap.get(a.assigned_to) ?? '').localeCompare(
-        memberMap.get(b.assigned_to) ?? '',
-      );
+      return (memberMap.get(a.assigned_to) ?? '').localeCompare(memberMap.get(b.assigned_to) ?? '');
     });
     for (const task of sorted) {
       const key = task.due_time ? task.due_time.slice(0, 5) : 'Sin hora';
@@ -233,7 +238,7 @@ export function TeamAgendaPanel({ companyId }: { companyId: string }) {
           className="h-9 rounded-control bg-muted px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand"
         >
           <option value="">Todos los tipos</option>
-          {(['call', 'whatsapp', 'meeting', 'demo', 'other'] as TaskType[]).map((t) => (
+          {AGENDA_TASK_TYPES.map((t) => (
             <option key={t} value={t}>
               {TASK_TYPE_LABELS[t]}
             </option>
@@ -277,8 +282,7 @@ export function TeamAgendaPanel({ companyId }: { companyId: string }) {
               <ul className="divide-y divide-border">
                 {items.map((task) => {
                   const phone = task.leads?.phone ?? task.accounts?.phone ?? null;
-                  const firstName =
-                    task.leads?.first_name ?? task.accounts?.name ?? task.title;
+                  const firstName = task.leads?.first_name ?? task.accounts?.name ?? task.title;
                   const parent = task.lead_id
                     ? ({ kind: 'lead', id: task.lead_id } as const)
                     : task.account_id
@@ -288,7 +292,10 @@ export function TeamAgendaPanel({ companyId }: { companyId: string }) {
                         : null;
 
                   return (
-                    <li key={task.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <li
+                      key={task.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3"
+                    >
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-foreground">
                           {task.title}{' '}

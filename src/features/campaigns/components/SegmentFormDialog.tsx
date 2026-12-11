@@ -8,6 +8,7 @@ import { Field, Input, Select } from '@/components/ui/Field';
 import { ACCOUNT_STATUS_LABELS } from '@/features/accounts';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { LEAD_SOURCES, LEAD_STATUS_LABELS } from '@/features/leads';
+import { TagInput } from '@/features/tags';
 import { membersQuery } from '@/features/users';
 import { segmentPreviewQuery } from '../api/campaigns-api';
 import { MONTH_LABELS, SEGMENT_ENTITY_LABELS } from '../campaign-utils';
@@ -241,6 +242,13 @@ export function SegmentFormDialog({ open, onClose }: { open: boolean; onClose: (
             {(p) => <Input {...p} inputMode="numeric" {...register('inactive_days')} />}
           </Field>
         </div>
+
+        <TagInput
+          label="Con alguna de estas etiquetas"
+          hint="Vacío = sin filtrar por etiquetas. En contactos cuenta también la etiqueta de la cuenta."
+          value={values.tags ?? []}
+          onChange={(next) => setValue('tags', next)}
+        />
 
         <PreviewPanel values={{ ...EMPTY_SEGMENT_FORM, ...values }} />
 

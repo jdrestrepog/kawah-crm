@@ -22,6 +22,7 @@ import { myTasksQuery, TaskFormDialog, TaskItem, type TaskRow } from '@/features
 import { todayInBogota, timeAgo } from '@/lib/dates';
 import { formatBogotaDate, formatCOP } from '@/lib/format';
 import { seesWholeCompany } from '@/lib/permissions';
+import { RemindersSection } from '../components/RemindersSection';
 import { TeamAgendaPanel } from '../components/TeamAgendaPanel';
 
 function Section({
@@ -127,7 +128,10 @@ export function MyDayPage() {
       )}
 
       {activeTab === 'equipo' ? (
-        <TeamAgendaPanel companyId={companyId} />
+        <div className="space-y-4">
+          <RemindersSection scope="team" />
+          <TeamAgendaPanel companyId={companyId} />
+        </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-5">
           <div className="lg:col-span-3">
@@ -160,6 +164,7 @@ export function MyDayPage() {
           </div>
 
           <div className="space-y-4 lg:col-span-2">
+            <RemindersSection scope="mine" />
             <PendingCampaignsCard />
             {!isSupport && (
               <Section title="Leads por contactar" count={leads.data?.length}>

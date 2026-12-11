@@ -63,6 +63,8 @@ export interface WhatsAppSendInput {
   accountId?: string;
   contactId?: string;
   opportunityId?: string;
+  /** Recompra o recomendación programada: se envía y se da por hecha. */
+  followupTaskId?: string;
 }
 
 /**
@@ -70,6 +72,14 @@ export interface WhatsAppSendInput {
  * autorización, "No contactar" y tope semanal cuando es publicitario.
  */
 export async function registerWhatsAppSend(input: WhatsAppSendInput): Promise<string> {
+  if (input.followupTaskId) {
+    const { data, error } = await supabase.rpc('send_followup', {
+      p_task_id: input.followupTaskId,
+      p_body: input.body,
+    });
+    if (error) throw new Error(error.message);
+    return data;
+  }
   const { data, error } = await supabase.rpc('register_whatsapp_send', {
     p_body: input.body,
     p_is_marketing: input.isMarketing,
@@ -88,5 +98,38 @@ export async function markDoNotContact(subject: MessageSubject): Promise<void> {
     p_subject_id: subject.id,
     p_channel: 'whatsapp',
   });
+  if (error) throw new Error(error.message);
+}
+
+export const CONSENT_SOURCES = [
+  { value: 'verbal', label: 'De palabra (llamada o visita)' },
+  { value: 'whatsapp', label: 'Por WhatsApp' },
+  { value: 'written', label: 'Por escrito o formulario en papel' },
+] as const;
+export type ConsentSource = (typeof CONSENT_SOURCES)[number]['value'];
+
+/**
+ * Registra que la persona autorizó WhatsApp publicitario (RF-33). El
+ * historial queda en communication_consent_history con fecha y autor.
+ */
+export async function grantWhatsAppConsent(
+  companyId: string,
+  userId: string,
+  subject: MessageSubject,
+  source: ConsentSource,
+): Promise<void> {
+  const { error } = await supabase.from('communication_consents').upsert(
+    {
+      company_id: companyId,
+      subject_type: subject.type,
+      subject_id: subject.id,
+      channel: 'whatsapp',
+      status: 'granted',
+      source,
+      granted_at: new Date().toISOString(),
+      recorded_by: userId,
+    },
+    { onConflict: 'company_id,subject_type,subject_id,channel' },
+  );
   if (error) throw new Error(error.message);
 }
