@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import {
+  normalizeSearch,
+  pagesForSection,
+  parseHelpFile,
+  rolePage,
+  searchHelp,
+  type HelpPage,
+} from './help-content';
+import { findHelpPage, HELP_PAGES } from './help-pages';
+import { classifyHelpLink, isKnownRoute } from './route-access';
+
+const LINK = /\]\(([^)\s]+)\)/g;
+const MERMAID = /```mermaid\n([\s\S]*?)```/g;
+
+describe('contenido del centro de ayuda', () => {
+  it('todas las páginas tienen encabezado válido y slug único', () => {
+    expect(HELP_PAGES.length).toBeGreaterThanOrEqual(6);
+    const slugs = HELP_PAGES.map((p) => p.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it('cada enlace apunta a una página de ayuda existente o a una pantalla conocida', () => {
+    const broken: string[] = [];
+    for (const page of HELP_PAGES) {
+      for (const [, href] of page.body.matchAll(LINK)) {
+        if (href.startsWith('http')) continue;
+        if (href.startsWith('/ayuda/')) {
+          if (!findHelpPage(href.slice('/ayuda/'.length).split(/[?#]/)[0]))
+            broken.push(`${page.slug} → ${href}`);
+        } else if (!isKnownRoute(href)) {
+          broken.push(`${page.slug} → ${href}`);
+        }
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it('las pantallas con ícono ? son rutas conocidas', () => {
+    const unknown = HELP_PAGES.flatMap((p) => p.screens).filter((s) => !isKnownRoute(s));
+    expect(unknown).toEqual([]);
+  });
+
+  it('los roles con página propia la encuentran', () => {
+    for (const role of ['admin', 'manager', 'sales', 'assistant'] as const) {
+      expect(rolePage(HELP_PAGES, role)?.roles).toContain(role);
+    }
+  });
+
+  it('las páginas tienen gráficos Mermaid', () => {
+    const withDiagrams = HELP_PAGES.filter((p) => [...p.body.matchAll(MERMAID)].length > 0);
+    expect(withDiagrams.length).toBe(HELP_PAGES.length);
+  });
+});
+
+describe('lectura y búsqueda', () => {
+  const page = (over: Partial<HelpPage>): HelpPage => ({
+    slug: 'x',
+    title: 'X',
+    description: 'd',
+    section: 'recetas',
+    roles: ['admin'],
+    order: 0,
+    keywords: [],
+    screens: [],
+    body: '',
+    ...over,
+  });
+
+  it('separa encabezado y cuerpo', () => {
+    const parsed = parseHelpFile(
+      '---\nslug: recompra\ntitle: "Recompra: vende otra vez"\ndescription: d\nsection: recetas\nroles: [sales]\norder: 4\n---\n\nHola',
+    );
+    expect(parsed).toMatchObject({
+      slug: 'recompra',
+      title: 'Recompra: vende otra vez',
+      body: 'Hola',
+    });
+    expect(() => parseHelpFile('sin encabezado')).toThrow();
+  });
+
+  it('busca sin tildes y con varias palabras', () => {
+    const pages = [
+      page({ slug: 'a', title: 'Campañas de WhatsApp' }),
+      page({ slug: 'b', title: 'Recompra', keywords: ['tóner'] }),
+    ];
+    expect(normalizeSearch('  CAMPAÑAS ')).toBe('campanas');
+    expect(searchHelp(pages, 'campanas whatsapp').map((p) => p.slug)).toEqual(['a']);
+    expect(searchHelp(pages, 'toner').map((p) => p.slug)).toEqual(['b']);
+    expect(searchHelp(pages, '')).toHaveLength(2);
+  });
+
+  it('ordena primero lo del rol del usuario', () => {
+    const pages = [
+      page({ slug: 'admin', roles: ['admin'], order: 1 }),
+      page({ slug: 'sales', roles: ['sales'], order: 2 }),
+    ];
+    expect(pagesForSection(pages, 'recetas', 'sales').map((p) => p.slug)).toEqual([
+      'sales',
+      'admin',
+    ]);
+  });
+});
+
+describe('enlaces según permisos', () => {
+  it('clasifica ayuda, pantallas y externos', () => {
+    expect(classifyHelpLink('/ayuda/empieza', 'sales')).toEqual({
+      kind: 'help',
+      to: '/ayuda/empieza',
+    });
+    expect(classifyHelpLink('https://kawah.co', 'sales').kind).toBe('external');
+    expect(classifyHelpLink('/no-existe', 'admin').kind).toBe('unknown');
+  });
+
+  it('solo el administrador entra a Configuración', () => {
+    expect(classifyHelpLink('/configuracion?tab=marca', 'admin')).toMatchObject({ allowed: true });
+    expect(classifyHelpLink('/configuracion?tab=marca', 'manager')).toMatchObject({
+      allowed: false,
+    });
+  });
+
+  it('el asistente no ve reportes y soporte no entra a leads', () => {
+    expect(classifyHelpLink('/reportes', 'assistant')).toMatchObject({ allowed: false });
+    expect(classifyHelpLink('/leads', 'support')).toMatchObject({ allowed: false });
+    expect(classifyHelpLink('/?tab=equipo', 'assistant')).toMatchObject({ allowed: true });
+  });
+});

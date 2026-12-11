@@ -1,4 +1,4 @@
-# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.1, borrador)
+# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.2)
 
 Dec 12, 2026 · @Juan David Rpo
 
@@ -15,7 +15,8 @@ Cada página puede llevar al usuario a la pantalla real del CRM con un clic ("Ir
 | La ayuda vive dentro del CRM, en el menú principal | \[C\] |
 | Gráficos primero (Mermaid), poco texto | \[C\] |
 | Enlaces desde la ayuda a las pantallas del CRM | \[C\] |
-| Nombre del menú "¿Cómo lo hago?" | \[S\], pendiente de confirmar |
+| Nombre del menú "¿Cómo lo hago?" | \[C\] |
+| Dependencias `react-markdown`, `remark-gfm`, `mermaid` y `yaml` (lector del encabezado, en lugar de `gray-matter`, que depende de Node) | \[C\] |
 | Contenido en Markdown dentro del repositorio, en el mismo cambio que modifica la pantalla | \[S\] |
 | Notion y el sitio público quedan descartados por ahora; una landing pública para vender el CRM es otro proyecto | \[S\] |
 
@@ -154,7 +155,7 @@ screens: [/cuentas, /oportunidades]         # pantallas cuyo ícono ? lleva aqu�
 ## 8. Diseño técnico \[S\]
 
 - **Ubicación del código:** una funcionalidad nueva, `src/features/help/`, con:
-  - `content/*.md`, adonde pasan los archivos de `docs/ayuda/`;
+  - `content/*.md` (los archivos de la semana 1 ya se movieron desde `docs/ayuda/`);
   - un índice generado al compilar, con título, sección, roles y palabras clave;
   - `routes/HelpHomePage.tsx`, `routes/HelpArticlePage.tsx` y `components/MermaidDiagram.tsx`;
   - `screen-help.ts`, que relaciona cada ruta del CRM con su página.
@@ -198,7 +199,5 @@ screens: [/cuentas, /oportunidades]         # pantallas cuyo ícono ? lleva aqu�
 
 ## 12. Preguntas abiertas
 
-- [ ] Nombre del menú: "¿Cómo lo hago?" (recomendado), "Cómo usarlo" o "Ayuda".
-- [ ] Aprobar las dependencias `react-markdown`, `remark-gfm`, `mermaid` y un lector de datos de encabezado.
 - [ ] ¿Los videos se guardan en el repositorio, en Supabase Storage o en Loom?
 - [ ] Bloqueo relacionado con la ayuda: hoy una empresa no puede invitar a sus usuarios desde el CRM (los crea Kawah desde Supabase). La página "Empieza en 30 minutos" lo explica así mientras se construye la invitación por correo (pendiente del spec principal).

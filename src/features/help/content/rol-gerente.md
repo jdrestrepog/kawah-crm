@@ -1,4 +1,13 @@
-# 📊 Si eres gerente
+---
+slug: rol-gerente
+title: 'Si eres gerente'
+description: 'Que el equipo venda más: campañas y reportes.'
+section: roles
+roles: [manager]
+order: 11
+keywords: [gerente, campañas, segmentos, reportes]
+screens: [/campanas, /reportes]
+---
 
 **Para qué sirve tu rol:** que el equipo venda más. Ves toda la empresa, creas campañas y mides resultados.
 
@@ -50,4 +59,6 @@ sequenceDiagram
 
 > ⚠️ La campaña solo incluye a quien autorizó WhatsApp publicitario. El CRM te muestra cuántos quedan fuera y por qué.
 
-**Siguiente paso:** 👉 [Si eres vendedor](12-rol-vendedor.md), para saber qué ve tu equipo.
+[Ir a Hoy → Equipo](/?tab=equipo) · [Ir a Campañas](/campanas) · [Ir a Oportunidades](/oportunidades)
+
+**Siguiente paso:** 👉 [Si eres vendedor](/ayuda/rol-vendedor), para saber qué ve tu equipo.

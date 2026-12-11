@@ -1,4 +1,13 @@
-# 🎯 Si eres vendedor
+---
+slug: rol-vendedor
+title: 'Si eres vendedor'
+description: 'Hoy te dice a quién escribir; tú lo haces en un clic.'
+section: roles
+roles: [sales]
+order: 12
+keywords: [vendedor, hoy, whatsapp, oportunidades, leads]
+screens: [/, /leads, /oportunidades]
+---
 
 **Para qué sirve tu rol:** vender. **Hoy** te dice a quién escribir y tú lo haces en un clic por WhatsApp.
 
@@ -40,4 +49,6 @@ stateDiagram-v2
 
 > 💡 Si el cliente te dice "no me escriban más", pulsa **No contactar**. El CRM no te dejará enviarle publicidad de nuevo.
 
-**Siguiente paso:** 👉 [Inicio](00-inicio.md)
+[Ir a Hoy](/) · [Ir a Oportunidades](/oportunidades)
+
+**Siguiente paso:** 👉 [Inicio](/ayuda)

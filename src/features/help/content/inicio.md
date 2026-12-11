@@ -1,4 +1,13 @@
-# 🏠 Kawah CRM: vende más con lo que ya tienes
+---
+slug: inicio
+title: 'Kawah CRM: vende más con lo que ya tienes'
+description: 'Qué es Kawah CRM y por dónde empezar.'
+section: inicio
+roles: [admin, manager, sales, assistant, support]
+order: 0
+keywords: [inicio, qué es, para qué sirve]
+screens: []
+---
 
 Kawah CRM te dice **a quién contactar hoy** y te deja hacerlo **en un clic por WhatsApp**. Todo queda registrado, para que ningún cliente se te olvide.
 
@@ -25,11 +34,11 @@ flowchart TD
   H --> V["📈 Vender más<br/>→ Recetas"]
 ```
 
-- 🚀 [Empieza en 30 minutos](01-empieza-en-30-minutos.md)
-- 👑 [Si eres administrador](10-rol-administrador.md)
-- 📊 [Si eres gerente](11-rol-gerente.md)
-- 🎯 [Si eres vendedor](12-rol-vendedor.md)
-- 🗂️ [Si eres asistente](13-rol-asistente.md)
+- 🚀 [Empieza en 30 minutos](/ayuda/empieza)
+- 👑 [Si eres administrador](/ayuda/rol-administrador)
+- 📊 [Si eres gerente](/ayuda/rol-gerente)
+- 🎯 [Si eres vendedor](/ayuda/rol-vendedor)
+- 🗂️ [Si eres asistente](/ayuda/rol-asistente)
 
 ## Todo lo que hace, en un vistazo
 

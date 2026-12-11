@@ -1,4 +1,13 @@
-# 🗂️ Si eres asistente
+---
+slug: rol-asistente
+title: 'Si eres asistente'
+description: 'Organiza el día de todo el equipo.'
+section: roles
+roles: [assistant]
+order: 13
+keywords: [asistente, secretaria, equipo, citas, reprogramar]
+screens: []
+---
 
 **Para qué sirve tu rol:** organizar el día de todo el equipo. Ves las tareas y recordatorios de todos, escribes por WhatsApp y reprogramas.
 
@@ -31,16 +40,18 @@ journey
 
 ## Lo que puedes y no puedes hacer
 
-| ✅ Puedes | ❌ No puedes |
-| --- | --- |
-| Ver toda la empresa | Mover o crear oportunidades |
-| Editar leads, cuentas y contactos | Ver reportes |
-| Escribir por WhatsApp | Exportar datos |
+| ✅ Puedes                             | ❌ No puedes                              |
+| ------------------------------------- | ----------------------------------------- |
+| Ver toda la empresa                   | Mover o crear oportunidades               |
+| Editar leads, cuentas y contactos     | Ver reportes                              |
+| Escribir por WhatsApp                 | Exportar datos                            |
 | Crear, reprogramar y reasignar tareas | Crear campañas o cambiar la configuración |
-| Trabajar la cola de campañas | |
+| Trabajar la cola de campañas          |                                           |
 
 > 🎬 **GIF:** confirmar una cita de mañana desde Hoy → Equipo (15 s).
 
 > 💡 **Consejo de experto:** a las 4 p. m. revisa Hoy → Equipo y reprograma lo que no se hizo. Un equipo sin tareas vencidas vende más, porque nadie pierde el hilo.
 
-**Siguiente paso:** 👉 [Inicio](00-inicio.md)
+[Ir a Hoy → Equipo](/?tab=equipo)
+
+**Siguiente paso:** 👉 [Inicio](/ayuda)

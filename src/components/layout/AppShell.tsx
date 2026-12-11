@@ -3,6 +3,7 @@ import {
   BarChart3,
   Building,
   Building2,
+  CircleHelp,
   KanbanSquare,
   LifeBuoy,
   LogOut,
@@ -76,6 +77,7 @@ export function AppShell({ children }: AppShellProps) {
       show: profile ? canConfigureCompany(profile.role) : false,
     },
     { to: '/plataforma', label: 'Plataforma', icon: Building2, show: isPlatformAdmin },
+    { to: '/ayuda', label: '¿Cómo lo hago?', icon: CircleHelp, show: true },
   ].filter((item) => item.show);
 
   const sidebarContent = (

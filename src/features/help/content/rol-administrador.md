@@ -1,4 +1,13 @@
-# 👑 Si eres administrador (dueño)
+---
+slug: rol-administrador
+title: 'Si eres administrador'
+description: 'Configura la empresa y mira todo.'
+section: roles
+roles: [admin]
+order: 10
+keywords: [administrador, dueño, configuración, permisos]
+screens: [/configuracion]
+---
 
 **Para qué sirve tu rol:** configurar la empresa y ver todo. Eres el único que entra a **Configuración**.
 
@@ -35,17 +44,19 @@ journey
 
 ## Quién ve qué
 
-| | Administrador | Gerente | Vendedor | Asistente |
-| --- | :---: | :---: | :---: | :---: |
-| Ve toda la empresa | ✅ | ✅ | Solo lo suyo y su equipo | ✅ |
-| Mueve oportunidades | ✅ | ✅ | ✅ | ❌ |
-| Crea campañas | ✅ | ✅ | ❌ | ❌ |
-| Ve reportes | ✅ | ✅ | ✅ | ❌ |
-| Exporta datos | ✅ | Si se lo permites | ❌ | ❌ |
-| Configuración | ✅ | ❌ | ❌ | ❌ |
+|                     | Administrador |      Gerente      |         Vendedor         | Asistente |
+| ------------------- | :-----------: | :---------------: | :----------------------: | :-------: |
+| Ve toda la empresa  |      ✅       |        ✅         | Solo lo suyo y su equipo |    ✅     |
+| Mueve oportunidades |      ✅       |        ✅         |            ✅            |    ❌     |
+| Crea campañas       |      ✅       |        ✅         |            ❌            |    ❌     |
+| Ve reportes         |      ✅       |        ✅         |            ✅            |    ❌     |
+| Exporta datos       |      ✅       | Si se lo permites |            ❌            |    ❌     |
+| Configuración       |      ✅       |        ❌         |            ❌            |    ❌     |
 
 > 🎬 **GIF:** Configuración → Recordatorios: encender uno y cambiar su plantilla (20 s).
 
 > 💡 **Consejo de experto:** no le des a todos el rol de gerente. Si tu secretaria organiza el día del equipo, dale el rol **asistente**: ve todo, pero no mueve ventas ni ve reportes.
 
-**Siguiente paso:** 👉 [Empieza en 30 minutos](01-empieza-en-30-minutos.md)
+[Ir a Reportes](/reportes) · [Ir a Configuración](/configuracion) · [Ir a Hoy → Equipo](/?tab=equipo)
+
+**Siguiente paso:** 👉 [Empieza en 30 minutos](/ayuda/empieza)
