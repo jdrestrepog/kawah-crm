@@ -2346,7 +2346,7 @@ export type Database = {
           block_reason: string | null
           contact_id: string | null
           detail: string | null
-          first_name: string
+          first_name: string | null
           kind: Database["public"]["Enums"]["automation_kind"]
           last_name: string | null
           lead_id: string | null
