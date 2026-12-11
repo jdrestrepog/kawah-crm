@@ -4,9 +4,15 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { supabase } from '@/lib/supabase';
 import { companyBrandingQuery, getMissingMarketingBrandingFields } from '../api/branding-api';
 import { messageTemplatesQuery } from '../api/templates-api';
+import {
+  recentMarketingQuery,
+  registerWhatsAppSend,
+  whatsappConsentQuery,
+  whatsappKeys,
+  type MessageSubject,
+} from '../api/whatsapp-api';
 import { buildWhatsAppUrl, normalizeWhatsAppPhone, renderTemplate } from '../render-template';
 
 export interface WhatsAppTarget {
@@ -14,6 +20,15 @@ export interface WhatsAppTarget {
   lastName?: string | null;
   phone: string | null | undefined;
   parent: { kind: 'lead' | 'account' | 'opportunity'; id: string };
+  /** Contacto de la cuenta: es la persona que autoriza y a quien aplica el tope. */
+  contactId?: string;
+}
+
+/** Persona del mensaje para autorización y tope: el lead o el contacto. */
+function subjectOf(target: WhatsAppTarget): MessageSubject | null {
+  if (target.parent.kind === 'lead') return { type: 'lead', id: target.parent.id };
+  if (target.contactId) return { type: 'contact', id: target.contactId };
+  return null;
 }
 
 export function WhatsAppAssistButton({
@@ -26,6 +41,7 @@ export function WhatsAppAssistButton({
   const { company, profile } = useAuth();
   const queryClient = useQueryClient();
   const companyId = company?.id ?? '';
+  const subject = subjectOf(target);
 
   const [open, setOpen] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] = useState('');
@@ -46,72 +62,32 @@ export function WhatsAppAssistButton({
     enabled: open && Boolean(companyId),
   });
   const consentQ = useQuery({
-    queryKey: ['wa_consent', companyId, target.parent.kind, target.parent.id],
-    enabled: open && Boolean(companyId) && target.parent.kind === 'lead',
-    queryFn: async (): Promise<string> => {
-      const fromFn = supabase.from as unknown as (table: string) => {
-        select: (c: string) => {
-          eq: (a: string, b: string) => {
-            eq: (a: string, b: string) => {
-              eq: (a: string, b: string) => {
-                maybeSingle: () => Promise<{ data: { status?: string } | null }>;
-              };
-            };
-          };
-        };
-      };
-      const { data } = await fromFn('communication_consents')
-        .select('status')
-        .eq('subject_type', 'lead')
-        .eq('subject_id', target.parent.id)
-        .eq('channel', 'whatsapp')
-        .maybeSingle();
-      return data?.status ?? 'unknown';
-    },
+    ...whatsappConsentQuery(companyId, subject ?? { type: 'lead', id: '' }),
+    enabled: open && Boolean(companyId) && Boolean(subject),
   });
-
   const recentMarketingQ = useQuery({
-    queryKey: ['wa_recent_marketing', companyId, target.parent.kind, target.parent.id],
-    enabled: open && Boolean(companyId) && target.parent.kind !== 'opportunity',
-    queryFn: async (): Promise<boolean> => {
-      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-      const parentCol = target.parent.kind === 'lead' ? 'lead_id' : 'account_id';
-      const fromFn = supabase.from as unknown as (table: string) => {
-        select: (c: string) => {
-          eq: (a: string, b: unknown) => {
-            eq: (a: string, b: unknown) => {
-              gte: (a: string, b: string) => {
-                limit: (n: number) => Promise<{ data: unknown[] | null }>;
-              };
-            };
-          };
-        };
-      };
-      const { data } = await fromFn('activities')
-        .select('id')
-        .eq(parentCol, target.parent.id)
-        .eq('is_marketing', true)
-        .gte('occurred_at', sevenDaysAgo)
-        .limit(1);
-      return (data?.length ?? 0) > 0;
-    },
+    ...recentMarketingQuery(companyId, subject ?? { type: 'lead', id: '' }),
+    enabled: open && Boolean(companyId) && Boolean(subject),
   });
 
   const waTemplates = (templatesQ.data ?? []).filter((t) => t.channel === 'whatsapp' && t.active);
   const selectedTemplate = waTemplates.find((t) => t.id === selectedTemplateId);
   const isMarketing = selectedTemplate?.purpose === 'marketing';
   const missingBranding = isMarketing ? getMissingMarketingBrandingFields(brandingQ.data) : [];
-  const missingConsent =
-    isMarketing && target.parent.kind === 'lead' && consentQ.data !== 'granted';
-  const hitWeeklyCap = isMarketing && Boolean(recentMarketingQ.data);
-  const marketingBlockReason =
-    missingBranding.length > 0
+  const consent = consentQ.data ?? 'unknown';
+  const marketingBlockReason = !isMarketing
+    ? null
+    : missingBranding.length > 0
       ? `Completa en Configuración → Marca antes de enviar publicidad: ${missingBranding.join(', ')}.`
-      : missingConsent
-        ? 'Esta persona no tiene consentimiento autorizado para WhatsApp publicitario (RF-33).'
-        : hitWeeklyCap
-          ? 'Tope semanal alcanzado: máximo 1 mensaje publicitario por persona cada 7 días.'
-          : null;
+      : !subject
+        ? 'Para enviar publicidad elige un lead o un contacto con autorización.'
+        : consent === 'denied'
+          ? 'Esta persona pidió no ser contactada.'
+          : consent !== 'granted'
+            ? 'Esta persona no ha autorizado mensajes publicitarios por WhatsApp.'
+            : recentMarketingQ.data
+              ? 'Esta persona ya recibió un mensaje publicitario en los últimos 7 días.'
+              : null;
 
   function applyTemplate(templateId: string) {
     setSelectedTemplateId(templateId);
@@ -121,7 +97,6 @@ export function WhatsAppAssistButton({
       setMissingVars([]);
       return;
     }
-    // TODO (RF-33, Entrega 1B): bloquear si tpl.purpose === 'marketing' y no hay consentimiento
     const b = brandingQ.data;
     const rendered = renderTemplate(tpl.body, {
       nombre: target.firstName,
@@ -156,41 +131,24 @@ export function WhatsAppAssistButton({
   }, [awaitingReturn]);
 
   const registerActivityMut = useMutation({
-    mutationFn: async (responded: boolean) => {
-      if (!company || !profile) return;
-      const body = responded
-        ? `${messageText.trim() || 'Mensaje enviado por WhatsApp'}\n\n[El cliente respondió]`
-        : messageText.trim() || 'Mensaje enviado por WhatsApp';
-
-      const payload: {
-        company_id: string;
-        owner_id: string;
-        type: 'whatsapp';
-        body: string;
-        occurred_at: string;
-        lead_id?: string;
-        account_id?: string;
-        opportunity_id?: string;
-      } = {
-        company_id: company.id,
-        owner_id: profile.id,
-        type: 'whatsapp',
-        body,
-        occurred_at: new Date().toISOString(),
-      };
-      if (target.parent.kind === 'lead') payload.lead_id = target.parent.id;
-      if (target.parent.kind === 'account') payload.account_id = target.parent.id;
-      if (target.parent.kind === 'opportunity') payload.opportunity_id = target.parent.id;
-
-      const { error } = await supabase.from('activities').insert(payload);
-      if (error) throw new Error(error.message);
+    mutationFn: (responded: boolean) => {
+      const text = messageText.trim() || 'Mensaje enviado por WhatsApp';
+      return registerWhatsAppSend({
+        body: responded ? `${text}\n\n[El cliente respondió]` : text,
+        isMarketing,
+        leadId: target.parent.kind === 'lead' ? target.parent.id : undefined,
+        accountId: target.parent.kind === 'account' ? target.parent.id : undefined,
+        opportunityId: target.parent.kind === 'opportunity' ? target.parent.id : undefined,
+        contactId: target.contactId,
+      });
     },
     onSuccess: () => {
       setSaveError(null);
       setShowConfirm(false);
       setOpen(false);
-      queryClient.invalidateQueries({ queryKey: ['activities'] });
-      queryClient.invalidateQueries({ queryKey: ['leads'] });
+      void queryClient.invalidateQueries({ queryKey: ['activities'] });
+      void queryClient.invalidateQueries({ queryKey: ['leads'] });
+      void queryClient.invalidateQueries({ queryKey: whatsappKeys.all });
     },
     onError: (err) => setSaveError(err instanceof Error ? err.message : 'No pudimos registrar la actividad.'),
   });

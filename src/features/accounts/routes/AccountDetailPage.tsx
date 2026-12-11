@@ -180,6 +180,7 @@ export function AccountDetailPage() {
                           lastName: c.last_name,
                           phone: c.phone,
                           parent: { kind: 'account', id: a.id },
+                          contactId: c.id,
                         }}
                       />
                       <DoNotContactButton subjectType="contact" subjectId={c.id} />

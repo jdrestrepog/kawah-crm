@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
+import type { UserRole } from '@/lib/db';
 import { supabase } from '@/lib/supabase';
 
 export const memberKeys = {
@@ -9,7 +10,7 @@ export const memberKeys = {
 export interface Member {
   id: string;
   full_name: string;
-  role: 'admin' | 'manager' | 'sales' | 'support';
+  role: UserRole;
   is_active: boolean;
 }
 

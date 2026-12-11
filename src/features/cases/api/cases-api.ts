@@ -129,7 +129,8 @@ export function accountContactsQuery(companyId: string, accountId: string) {
 export async function createCase(companyId: string, values: CaseFormValues): Promise<string> {
   const { data, error } = await supabase
     .from('cases')
-    .insert({ company_id: companyId, ...values })
+    // `number` lo asigna el trigger del consecutivo por empresa; 0 es un marcador.
+    .insert({ company_id: companyId, number: 0, ...values })
     .select('id')
     .single();
   if (error) throw error;
