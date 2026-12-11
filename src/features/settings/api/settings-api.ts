@@ -107,10 +107,12 @@ export async function updateUserPermissions(
   userId: string,
   patch: { role?: UserRole; can_export?: boolean; is_active?: boolean },
 ): Promise<void> {
-  const { error } = await supabase
-    .from('user_profiles')
-    .update(patch)
-    .eq('id', userId);
+  const fromFn = supabase.from as unknown as (table: string) => {
+    update: (p: Record<string, unknown>) => {
+      eq: (col: string, val: string) => Promise<{ error: { message: string } | null }>;
+    };
+  };
+  const { error } = await fromFn('user_profiles').update(patch).eq('id', userId);
   if (error) throw new Error(error.message);
 }
 

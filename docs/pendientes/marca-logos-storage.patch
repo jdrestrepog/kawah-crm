@@ -1,0 +1,14 @@
+# Respaldo para entrega futura "Después: correo" (RF-39, RF-51 a RF-53, RF-55)
+# Extraído de la Entrega 1B al pasar al spec Fase 1 v0.4 (solo WhatsApp asistido en el PMV).
+#
+# Incluye para reutilizar cuando llegue el canal correo:
+# 1. Columnas en public.company_branding:
+#      logo_path text, logo_square_path text,
+#      primary_color text CHECK (primary_color ~ '^#[0-9A-Fa-f]{6}$'),
+#      accent_color text CHECK (accent_color ~ '^#[0-9A-Fa-f]{6}$'),
+#      social_links jsonb NOT NULL DEFAULT '{}'::jsonb,
+#      email_footer text
+# 2. Bucket Storage `company-branding` (public=true, 1 MB, image/png y image/jpeg, nunca SVG)
+#    con políticas RLS por (storage.foldername(name))[1] = private.current_company_id()::text.
+# 3. Tabla `public.unsubscribe_tokens` + RPCs `get_unsubscribe_context` y `confirm_public_unsubscribe`.
+# 4. Utilidad WCAG AA `contrastRatio` / `getAccessibleButtonText` y página `/baja/:token`.

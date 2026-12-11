@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { LoadingState, PageHeader } from '@/components/ui/States';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { LoginPage } from '@/features/auth/LoginPage';
+import { canViewReports } from '@/lib/permissions';
 
 // Carga diferida por funcionalidad (docs/lineamientos-frontend.md §5)
 const LeadsPage = lazy(() => import('@/features/leads').then((m) => ({ default: m.LeadsPage })));
@@ -56,6 +57,11 @@ function RequireCompanyAdmin({ children }: { children: ReactNode }) {
   return profile?.role === 'admin' ? children : <Navigate to="/" replace />;
 }
 
+function RequireReportsAccess({ children }: { children: ReactNode }) {
+  const { profile } = useAuth();
+  return profile && canViewReports(profile.role) ? children : <Navigate to="/" replace />;
+}
+
 function NoCompany() {
   const { signOut, loadError, session, profile } = useAuth();
   const reason = loadError
@@ -91,13 +97,23 @@ export function AppRoutes() {
             path="/"
             element={company ? <MyDayPage /> : <Navigate to="/plataforma" replace />}
           />
+          <Route path="/mi-dia" element={<Navigate to="/" replace />} />
           {company && <Route path="/leads" element={<LeadsPage />} />}
           {company && <Route path="/oportunidades" element={<OpportunitiesPage />} />}
           {company && <Route path="/cuentas" element={<AccountsPage />} />}
           {company && <Route path="/cuentas/:id" element={<AccountDetailPage />} />}
           {company && <Route path="/casos" element={<CasesPage />} />}
           {company && <Route path="/casos/:id" element={<CaseDetailPage />} />}
-          {company && <Route path="/reportes" element={<ReportsPage />} />}
+          {company && (
+            <Route
+              path="/reportes"
+              element={
+                <RequireReportsAccess>
+                  <ReportsPage />
+                </RequireReportsAccess>
+              }
+            />
+          )}
           {company && <Route path="/datos" element={<DataTransferPage />} />}
           <Route
             path="/configuracion"

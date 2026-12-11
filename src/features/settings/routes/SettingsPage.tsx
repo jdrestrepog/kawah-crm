@@ -23,6 +23,7 @@ import {
   updatePipelineStage,
   updateUserPermissions,
 } from '../api/settings-api';
+import { BrandingTab, TemplatesTab } from '@/features/messaging';
 import { PosConnectionsTab } from '@/features/pos-integration';
 import { SupportAccessTab } from '../components/SupportAccessTab';
 import {
@@ -46,8 +47,10 @@ export function SettingsPage() {
   const activeTab =
     tabParam === 'equipos' ||
     tabParam === 'pipeline' ||
-    tabParam === 'soporte' ||
-    tabParam === 'pos'
+    tabParam === 'plantillas' ||
+    tabParam === 'marca' ||
+    tabParam === 'pos' ||
+    tabParam === 'soporte'
       ? tabParam
       : 'usuarios';
 
@@ -198,6 +201,8 @@ export function SettingsPage() {
           { key: 'usuarios', label: 'Usuarios y permisos' },
           { key: 'equipos', label: 'Equipos' },
           { key: 'pipeline', label: 'Etapas del pipeline' },
+          { key: 'plantillas', label: 'Plantillas' },
+          { key: 'marca', label: 'Marca' },
           { key: 'pos', label: 'Conexiones POS' },
           { key: 'soporte', label: 'Acceso soporte' },
         ].map((tab) => (
@@ -260,7 +265,7 @@ export function SettingsPage() {
                         }
                         className="h-9 rounded-control bg-muted px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand disabled:opacity-60"
                       >
-                        {(['admin', 'manager', 'sales', 'support'] as UserRole[]).map((role) => (
+                        {(['admin', 'manager', 'sales', 'support', 'assistant'] as UserRole[]).map((role) => (
                           <option key={role} value={role}>
                             {ROLE_LABELS[role]}
                           </option>
@@ -548,7 +553,13 @@ export function SettingsPage() {
           )}
         </Card>
       )}
-      {/* TAB 4: Conexiones POS */}
+      {/* TAB 4: Plantillas (RF-34) */}
+      {activeTab === 'plantillas' && <TemplatesTab companyId={companyId} />}
+
+      {/* TAB 5: Marca básica (RF-51) */}
+      {activeTab === 'marca' && <BrandingTab companyId={companyId} />}
+
+      {/* TAB 6: Conexiones POS */}
       {activeTab === 'pos' && <PosConnectionsTab companyId={companyId} />}
 
       {/* TAB 5: Acceso soporte (RF-21, RF-22) */}

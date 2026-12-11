@@ -13,7 +13,10 @@ export type TablesUpdate<T extends keyof PublicSchema['Tables']> =
   PublicSchema['Tables'][T]['Update'];
 export type Enums<T extends keyof PublicSchema['Enums']> = PublicSchema['Enums'][T];
 
-export type UserRole = Enums<'user_role'>;
+export type UserRole = Enums<'user_role'> | 'assistant';
+export type TaskType = 'call' | 'whatsapp' | 'meeting' | 'demo' | 'other';
+export type MessageChannel = 'whatsapp' | 'email';
+export type MessagePurpose = 'transactional' | 'marketing';
 export type CompanyStatus = Enums<'company_status'>;
 export type SourceSystem = Enums<'source_system'>;
 export type LeadStatus = Enums<'lead_status'>;

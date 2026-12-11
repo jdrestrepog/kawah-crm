@@ -15,6 +15,28 @@ const optionalEmail = z
   })
   .transform((v) => (v && v.length > 0 ? v : null));
 
+const optionalInt = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => {
+      if (!v) return null;
+      const n = Number(v);
+      return Number.isInteger(n) && n >= min && n <= max ? n : null;
+    });
+
+const optionalConsent = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .optional()
+  .transform((v) => {
+    if (v === 'granted' || v === 'si' || v === 'sí' || v === 'autorizado') return 'granted' as const;
+    if (v === 'denied' || v === 'no' || v === 'no_autorizado') return 'denied' as const;
+    return 'unknown' as const;
+  });
+
 export const leadCsvRowSchema = z.object({
   first_name: z.string().trim().min(1, 'El nombre es obligatorio'),
   last_name: optionalText,
@@ -30,6 +52,11 @@ export const leadCsvRowSchema = z.object({
     .optional()
     .transform((v) => (v && v.length > 0 ? v : 'importación')),
   interest: optionalText,
+  birth_day: optionalInt(1, 31),
+  birth_month: optionalInt(1, 12),
+  birth_year: optionalInt(1900, 2100),
+  consent_whatsapp: optionalConsent,
+  consent_email: optionalConsent,
 });
 
 export type LeadCsvRow = z.infer<typeof leadCsvRowSchema>;
@@ -93,6 +120,11 @@ export function mapCsvRowAliases(
       city: pick('city', 'ciudad'),
       source: pick('source', 'origen', 'fuente'),
       interest: pick('interest', 'interes', 'producto'),
+      birth_day: pick('birth_day', 'dia_nacimiento', 'cumpleanos_dia'),
+      birth_month: pick('birth_month', 'mes_nacimiento', 'cumpleanos_mes'),
+      birth_year: pick('birth_year', 'ano_nacimiento', 'cumpleanos_ano'),
+      consent_whatsapp: pick('consent_whatsapp', 'consentimiento_whatsapp'),
+      consent_email: pick('consent_email', 'consentimiento_correo'),
     };
   }
 

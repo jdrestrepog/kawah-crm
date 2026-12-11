@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Phone, Plus } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -9,10 +9,13 @@ import { ErrorState, LoadingState, PageHeader } from '@/components/ui/States';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { CASE_PRIORITY_LABELS, CASE_PRIORITY_TONES, CASE_STATUS_LABELS, myOpenCasesQuery } from '@/features/cases';
 import { myLeadsToContactQuery } from '@/features/leads';
+import { WhatsAppAssistButton } from '@/features/messaging';
 import { myQuietOpportunitiesQuery, NO_ACTIVITY_DAYS } from '@/features/opportunities';
 import { myTasksQuery, TaskFormDialog, TaskItem, type TaskRow } from '@/features/tasks';
 import { todayInBogota, timeAgo } from '@/lib/dates';
 import { formatBogotaDate, formatCOP } from '@/lib/format';
+import { seesWholeCompany } from '@/lib/permissions';
+import { TeamAgendaPanel } from '../components/TeamAgendaPanel';
 
 function Section({ title, count, action, children }: { title: string; count?: number; action?: ReactNode; children: ReactNode }) {
   return (
@@ -50,10 +53,13 @@ function greeting(): string {
 
 export function MyDayPage() {
   const { company, profile } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const companyId = company?.id ?? '';
   const userId = profile?.id ?? '';
   const today = todayInBogota();
   const isSupport = profile?.role === 'support';
+  const canSeeTeam = profile ? seesWholeCompany(profile.role) : false;
+  const activeTab = canSeeTeam && searchParams.get('tab') === 'equipo' ? 'equipo' : 'mio';
   const enabled = Boolean(companyId && userId);
   const [creating, setCreating] = useState(false);
 
@@ -69,10 +75,40 @@ export function MyDayPage() {
   return (
     <div>
       <PageHeader
-        title="Mi día"
+        title="Hoy"
         description={`${greeting()}, ${profile?.full_name.split(' ')[0] ?? ''}. ${formatBogotaDate(new Date().toISOString(), "EEEE d 'de' MMMM")}.`}
       />
 
+      {canSeeTeam && (
+        <div className="mb-6 flex gap-2 border-b border-border">
+          <button
+            type="button"
+            onClick={() => setSearchParams({ tab: 'mio' })}
+            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
+              activeTab === 'mio'
+                ? 'border-brand text-brand'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Mío
+          </button>
+          <button
+            type="button"
+            onClick={() => setSearchParams({ tab: 'equipo' })}
+            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
+              activeTab === 'equipo'
+                ? 'border-brand text-brand'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Equipo
+          </button>
+        </div>
+      )}
+
+      {activeTab === 'equipo' ? (
+        <TeamAgendaPanel companyId={companyId} />
+      ) : (
       <div className="grid gap-4 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <Section
@@ -118,6 +154,16 @@ export function MyDayPage() {
                         <Link to={`/leads?q=${encodeURIComponent(l.first_name)}`} className="block truncate font-medium text-foreground hover:text-brand">
                           {l.business_name || `${l.first_name} ${l.last_name ?? ''}`.trim()}
                         </Link>
+                        <div className="mt-1">
+                          <WhatsAppAssistButton
+                            target={{
+                              firstName: l.first_name,
+                              lastName: l.last_name,
+                              phone: l.phone,
+                              parent: { kind: 'lead', id: l.id },
+                            }}
+                          />
+                        </div>
                         <p className="flex items-center gap-2 text-xs text-muted-foreground">
                           {l.is_inbound && <Badge tone="risk">Entrante</Badge>}
                           {timeAgo(l.created_at)}
@@ -200,6 +246,7 @@ export function MyDayPage() {
           )}
         </div>
       </div>
+      )}
 
       <TaskFormDialog open={creating} onClose={() => setCreating(false)} />
     </div>
