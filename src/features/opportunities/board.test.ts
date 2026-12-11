@@ -16,6 +16,7 @@ function opp(id: string, stage_id: string, amount: number): BoardOpportunity {
     status: stage_id === 's3' ? 'won' : 'open',
     owner_id: 'u',
     account_id: 'a',
+    contact_id: null,
     expected_close_date: null,
     stage_changed_at: '2026-12-01T00:00:00Z',
     accounts: { name: 'Cuenta' },

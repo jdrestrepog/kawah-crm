@@ -2059,6 +2059,9 @@ export type Database = {
           team_id: string | null
           title: string
           updated_at: string
+          offer: string | null
+          template_id: string | null
+          repeat_every_days: number | null
         }
         ComputedFields: never
         Insert: {
@@ -2082,6 +2085,9 @@ export type Database = {
           team_id?: string | null
           title: string
           updated_at?: string
+          offer?: string | null
+          template_id?: string | null
+          repeat_every_days?: number | null
         }
         Update: {
           account_id?: string | null
@@ -2104,6 +2110,9 @@ export type Database = {
           team_id?: string | null
           title?: string
           updated_at?: string
+          offer?: string | null
+          template_id?: string | null
+          repeat_every_days?: number | null
         }
         Relationships: [
           {
@@ -2291,6 +2300,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      send_followup: {
+        Args: { p_body: string; p_task_id: string }
+        Returns: string
+      }
       lead_form_stats: {
         Args: never
         Returns: {
@@ -2632,6 +2645,8 @@ export type Database = {
         | "lead_no_contact"
         | "quote_no_reply"
         | "welcome"
+        | "repurchase"
+        | "recommendation"
       campaign_recipient_status:
         | "pending"
         | "sent"
@@ -2664,7 +2679,14 @@ export type Database = {
       source_system: "kawahpos" | "kawahtech"
       stage_kind: "open" | "won" | "lost"
       task_status: "open" | "done"
-      task_type: "call" | "whatsapp" | "meeting" | "demo" | "other"
+      task_type:
+        | "call"
+        | "whatsapp"
+        | "meeting"
+        | "demo"
+        | "other"
+        | "repurchase"
+        | "recommendation"
       user_role: "admin" | "manager" | "sales" | "support" | "assistant"
     }
     CompositeTypes: {
@@ -2802,6 +2824,8 @@ export const Constants = {
         "lead_no_contact",
         "quote_no_reply",
         "welcome",
+        "repurchase",
+        "recommendation",
       ],
       campaign_recipient_status: [
         "pending",
@@ -2838,7 +2862,15 @@ export const Constants = {
       source_system: ["kawahpos", "kawahtech"],
       stage_kind: ["open", "won", "lost"],
       task_status: ["open", "done"],
-      task_type: ["call", "whatsapp", "meeting", "demo", "other"],
+      task_type: [
+        "call",
+        "whatsapp",
+        "meeting",
+        "demo",
+        "other",
+        "repurchase",
+        "recommendation",
+      ],
       user_role: ["admin", "manager", "sales", "support", "assistant"],
     },
   },

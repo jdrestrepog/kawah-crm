@@ -1,4 +1,4 @@
-# Kawah CRM — Spec fase 1: Vender más (v0.8)
+# Kawah CRM — Spec fase 1: Vender más (v0.9)
 
 Dec 10, 2026 · @Juan David Rpo
 
@@ -115,6 +115,17 @@ Cada empresa activa o desactiva cada una y elige su plantilla. **En el PMV no ha
 4. Una baja registrada excluye a la persona de toda campaña y automatización publicitaria de esa empresa, de inmediato.
 5. La importación CSV acepta columnas de consentimiento; si no vienen, queda "desconocido" y no se usa para publicidad.
 
+### F13. Recompra y recomendación programadas a mano \[C\]
+
+Decisión del 12 de diciembre de 2026: recompra y recomendación entran al PMV de forma manual, sin esperar al POS. El vendedor sabe cuándo se le acaba el producto al cliente o qué le conviene después; el POS solo pondrá esas fechas automáticamente más adelante.
+
+1. Se programa desde la ficha de la cuenta ("Programar recompra") o al marcar una oportunidad como Ganada, donde aparece "¡Ganada! ¿Programar recompra?" con la opción "Ahora no" \[C\].
+2. Campos: tipo (recompra o recomendación), producto o servicio (variable `{producto}`), cuándo (en 15, 30, 60, 90 o 180 días, o una fecha), repetir (no, cada 15 días, cada 1, 2, 3 o 6 meses) \[C\], contacto al que se escribe, plantilla de WhatsApp (por defecto la de Configuración → Recordatorios) y responsable.
+3. Ese día, y mientras siga pendiente, aparece en "Hoy" en "Recompras de hoy" o "Recomendaciones de hoy", con el WhatsApp asistido y el mensaje armado.
+4. Son publicidad: solo se envían a quien autorizó WhatsApp publicitario y respetan el tope de 1 mensaje por semana. Si no se puede, la fila muestra el motivo.
+5. Al enviarla (o marcarla como hecha) queda cerrada; si se repite, se programa la siguiente contando desde hoy.
+6. Cuando llegue la integración con el POS (RF-42), el POS creará estas mismas recompras y recomendaciones a partir de las compras (por ejemplo, sin compras en 45 días). Cambia quién las crea, no cómo se ven ni cómo se envían.
+
 ### F12. Configuración de marca \[C\]
 
 Cada empresa configura su imagen corporativa una vez, y todo lo que sale hacia sus clientes la usa. Un cliente final debe reconocer al restaurante o a la tienda, no a Kawah.
@@ -168,7 +179,8 @@ Continúan la numeración del spec principal. P0 = imprescindible para salir de 
 | RF-39 | Envío de correo desde el servidor con Resend, en lotes, con registro de entregado, rebotado, abierto y baja | P2 | \[C, aplazado\] |
 | RF-40 | Recordatorios en "Hoy" por WhatsApp asistido: cumpleaños y confirmación de cita de mañana, calculados al abrir la vista | P0 | \[C\] |
 | RF-41 | Recordatorios en "Hoy": lead sin contacto, cotización sin respuesta en 3 días, bienvenida tras ganar | P1 | \[S\] |
-| RF-42 | Automatizaciones con datos del POS: inactivo / recompra y recomendación por reglas | P1 | \[C\], depende de la integración |
+| RF-42 | Automatizaciones con datos del POS: inactivo / recompra y recomendación por reglas; crean las mismas tareas de RF-42a | P1 | \[C\], depende de la integración |
+| RF-42a | Recompra y recomendación programadas a mano por cliente, con repetición, plantilla y aviso al ganar una oportunidad (F13) | P0 | \[C\] |
 | RF-43 | Marcar "No contactar" en un clic con fecha y autor; exclusión inmediata de toda comunicación publicitaria. Enlace público de baja: con el correo (P2) | P0 | \[S, exigido por ley\] |
 | RF-44 | Etiquetas libres en leads, cuentas y contactos para segmentar | P1 | \[S\] |
 | RF-45 | Reporte de campañas: enviados, respuestas, oportunidades creadas, ganadas y valor en COP, por responsable | P0 | \[S\] |
@@ -227,7 +239,8 @@ Cada entrega se puede usar por sí sola. Duraciones estimadas para una persona c
 | **1C. Segmentos y campañas uno a uno** | Segmentos, campañas, cola por responsable, reporte de campañas, topes | RF-36 a 38, 45, 47 | 2 semanas | Primera campaña real de Kawah a su base |
 | **1D. Recordatorios por WhatsApp** | Secciones en "Hoy": cumpleaños de hoy y citas de mañana por confirmar, con su plantilla; plantillas de ejemplo precargadas | RF-40 | 0,5 a 1 semana | Cumpleaños y confirmaciones sin que nadie tenga que acordarse |
 | **1E. Seguimiento** | Lead sin contacto, cotización sin respuesta, bienvenida, etiquetas, formulario web, atribución | RF-41, 44, 46, 48 | 1,5 semanas | Menos oportunidades olvidadas |
-| **1F. Con datos del POS** | Inactivo / recompra, recomendaciones por reglas | RF-42 | 1 semana tras la integración | El diferencial frente a un CRM genérico |
+| **1F manual. Recompra y recomendación** | Programar por cliente, repetición, aviso al ganar, sección en "Hoy" | RF-42a | 3 a 4 días | Vender otra vez a quien ya compró, sin esperar al POS |
+| **1F con POS** | Las recompras y recomendaciones se crean solas desde las compras | RF-42 | 1 semana tras la integración | El diferencial frente a un CRM genérico |
 | **Después: correo** | Resend, cola de salida, webhooks, plantilla de correo con logo y colores, página pública de baja, campañas y automatizaciones por correo | RF-39, 47 (correo), 51 a 53, 55 | 2 semanas | Envío sin intervención humana |
 | **Después** | WhatsApp automático con API oficial, recomendaciones calculadas | RF-49, 50 | Por definir | — |
 
@@ -277,6 +290,7 @@ Orden: **1A → 1B → 1C → 1D → 1E**. Ninguna entrega del PMV depende de se
 | Tope publicitario | Un mensaje publicitario por persona por semana |
 | Rol asistente: edición | Opción A: edita leads, cuentas y contactos; no crea ni mueve oportunidades |
 | Formulario web (12 dic.) | Página pública del CRM (`/f/:enlace`), campo oculto contra robots con límite por IP y responsable fijo por formulario |
+| Recompra y recomendación (12 dic.) | Entran al PMV de forma manual (F13), con repetición y aviso al ganar; el POS las automatiza después |
 | Marca por empresa | Cada empresa carga su logo, colores y datos básicos; se usan en todo lo que sale hacia sus clientes |
 
 ### Notas de implementación: recordatorios en "Hoy" (entrega 1D)
@@ -302,6 +316,12 @@ Orden: **1A → 1B → 1C → 1D → 1E**. Ninguna entrega del PMV depende de se
 - [S] El lead llega como entrante, con origen "Formulario web", el interés del formulario y el mensaje en notas, asignado al responsable; entra a la meta de primer contacto y a "Leads esperando primer contacto".
 - [S] Contra spam: campo oculto (si un robot lo llena, se responde "ok" sin guardar nada), máximo 5 envíos por hora desde la misma IP y 300 al día por formulario. La IP se guarda cifrada (SHA-256) junto con la fecha de la autorización, como evidencia.
 - [S] La página pública lee y envía con dos funciones de la base de datos; el visitante no lee ninguna tabla.
+
+### Notas de implementación: recompra y recomendación manual (entrega 1F manual)
+
+- [S] Son tareas con tipo `repurchase` o `recommendation`, producto, plantilla y cada cuántos días se repiten. No salen en las listas de tareas de "Hoy" ni en la agenda del equipo, para no duplicarlas: salen en sus secciones de recordatorios. En la ficha de la cuenta sí aparecen entre sus tareas.
+- [S] Para una cuenta hay que elegir el contacto al que se escribe (se propone el principal), porque la autorización es por persona.
+- [S] Configuración → Recordatorios permite apagarlas y elegir la plantilla por defecto de cada una.
 
 ### Pendientes
 

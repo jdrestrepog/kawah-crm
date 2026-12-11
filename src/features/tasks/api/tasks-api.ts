@@ -32,6 +32,8 @@ export function myTasksQuery(companyId: string, userId: string, today: string) {
         .select(TASK_COLUMNS)
         .eq('assigned_to', userId)
         .eq('status', 'open')
+        // Recompras y recomendaciones van en los recordatorios de "Hoy"
+        .not('task_type', 'in', '(repurchase,recommendation)')
         .lte('due_date', addDaysToDate(today, 7))
         .order('due_date')
         .order('due_time', { nullsFirst: false })
@@ -83,4 +85,41 @@ export async function setTaskDone(id: string, done: boolean) {
 export async function rescheduleTask(id: string, dueDate: string) {
   const { error } = await supabase.from('tasks').update({ due_date: dueDate }).eq('id', id);
   if (error) throw error;
+}
+
+export interface FollowupInput {
+  title: string;
+  task_type: 'repurchase' | 'recommendation';
+  due_date: string;
+  offer: string;
+  template_id: string | null;
+  repeat_every_days: number | null;
+  assigned_to: string;
+  lead_id: string | null;
+  account_id: string | null;
+  contact_id: string | null;
+  opportunity_id: string | null;
+}
+
+/** Recompra o recomendación programada a mano (entrega 1F manual). */
+export async function createFollowup(companyId: string, input: FollowupInput): Promise<void> {
+  const { error } = await supabase.from('tasks').insert({ company_id: companyId, ...input });
+  if (error) throw new Error(error.message);
+}
+
+/** Contactos de una cuenta, para elegir a quién va el mensaje. */
+export function accountContactsForFollowupQuery(companyId: string, accountId: string) {
+  return queryOptions({
+    queryKey: [...taskKeys.company(companyId), 'followup-contacts', accountId] as const,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('contacts')
+        .select('id, first_name, last_name, is_primary')
+        .eq('account_id', accountId)
+        .is('archived_at', null)
+        .order('is_primary', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
 }

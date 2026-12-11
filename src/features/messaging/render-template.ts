@@ -11,6 +11,7 @@ export interface TemplateVars {
   firma?: string | null;
   fecha_cita?: string | null;
   hora_cita?: string | null;
+  producto?: string | null;
 }
 
 export const SUPPORTED_TEMPLATE_VARS = [
@@ -26,6 +27,7 @@ export const SUPPORTED_TEMPLATE_VARS = [
   'firma',
   'fecha_cita',
   'hora_cita',
+  'producto',
 ] as const;
 
 const VAR_REGEX = /\{([a-z_]+)\}/g;

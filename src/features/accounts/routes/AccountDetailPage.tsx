@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Mail, Pencil, Phone, Plus, Star } from 'lucide-react';
+import { ArrowLeft, Mail, Pencil, Phone, Plus, Repeat, Star } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
@@ -18,7 +18,7 @@ import {
 } from '@/features/cases';
 import { DoNotContactButton, WhatsAppAssistButton } from '@/features/messaging';
 import { AccountPosPurchasesPanel } from '@/features/pos-integration';
-import { TaskPanel } from '@/features/tasks';
+import { ScheduleFollowupDialog, TaskPanel } from '@/features/tasks';
 import { membersQuery } from '@/features/users';
 import { formatBogotaDate, formatCOP } from '@/lib/format';
 import { canManageCases } from '@/lib/permissions';
@@ -73,6 +73,7 @@ export function AccountDetailPage() {
   const [contact, setContact] = useState<Contact | null | undefined>(undefined);
   const [archiving, setArchiving] = useState(false);
   const [creatingCase, setCreatingCase] = useState(false);
+  const [schedulingFollowup, setSchedulingFollowup] = useState(false);
   const cases = useQuery({ ...accountCasesQuery(companyId, id), enabled: Boolean(companyId && id) });
 
   const archive = useMutation({
@@ -116,7 +117,13 @@ export function AccountDetailPage() {
             {a.source_system && <Badge tone="brand">Origen: {SOURCE_LABELS[a.source_system]}</Badge>}
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {canSeeOpportunities && (
+            <Button variant="secondary" onClick={() => setSchedulingFollowup(true)}>
+              <Repeat className="h-4 w-4" aria-hidden="true" />
+              Programar recompra
+            </Button>
+          )}
           <Button variant="destructive" onClick={() => setArchiving(true)}>
             Archivar
           </Button>
@@ -279,6 +286,11 @@ export function AccountDetailPage() {
 
       <AccountFormDialog open={editing} onClose={() => setEditing(false)} account={a} />
       <CaseFormDialog open={creatingCase} onClose={() => setCreatingCase(false)} account={{ id: a.id, name: a.name }} />
+      <ScheduleFollowupDialog
+        open={schedulingFollowup}
+        onClose={() => setSchedulingFollowup(false)}
+        target={{ accountId: a.id, ownerId: a.owner_id }}
+      />
       <ContactFormDialog accountId={a.id} contact={contact} isFirst={contacts.length === 0} onClose={() => setContact(undefined)} />
       <Dialog
         open={archiving}

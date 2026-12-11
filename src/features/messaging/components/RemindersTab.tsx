@@ -63,6 +63,21 @@ const REMINDERS: ReminderConfig[] = [
     numbers: [{ key: 'days', label: 'Mostrar durante (días)', fallback: 7, max: 30 }],
   },
   {
+    kind: 'repurchase',
+    title: 'Recompras programadas',
+    description:
+      'Las que programan los vendedores para cada cliente. Aparecen en "Hoy" el día elegido. Usa {producto}.',
+    purpose: 'marketing',
+    numbers: [],
+  },
+  {
+    kind: 'recommendation',
+    title: 'Recomendaciones programadas',
+    description: 'Igual que la recompra, para sugerir otro producto o servicio. Usa {producto}.',
+    purpose: 'marketing',
+    numbers: [],
+  },
+  {
     kind: 'birthday',
     title: 'Cumpleaños de hoy',
     description: 'Quienes cumplen años hoy y autorizaron WhatsApp publicitario.',

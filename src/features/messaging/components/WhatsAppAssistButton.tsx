@@ -38,14 +38,17 @@ export function WhatsAppAssistButton({
   defaultTemplateId,
   extraVars,
   label = 'WhatsApp',
+  followupTaskId,
 }: {
   target: WhatsAppTarget;
   size?: 'sm' | 'md';
   /** Plantilla elegida al abrir (recordatorios de "Hoy"). */
   defaultTemplateId?: string | null;
   /** Variables propias del recordatorio, como fecha y hora de la cita. */
-  extraVars?: Pick<TemplateVars, 'fecha_cita' | 'hora_cita'>;
+  extraVars?: Pick<TemplateVars, 'fecha_cita' | 'hora_cita' | 'producto'>;
   label?: string;
+  /** Recompra o recomendación programada (publicitaria): al enviar se da por hecha. */
+  followupTaskId?: string;
 }) {
   const { company, profile } = useAuth();
   const queryClient = useQueryClient();
@@ -82,7 +85,8 @@ export function WhatsAppAssistButton({
 
   const waTemplates = (templatesQ.data ?? []).filter((t) => t.channel === 'whatsapp' && t.active);
   const selectedTemplate = waTemplates.find((t) => t.id === selectedTemplateId);
-  const isMarketing = selectedTemplate?.purpose === 'marketing';
+  // Las recompras y recomendaciones siempre son publicidad, con o sin plantilla.
+  const isMarketing = Boolean(followupTaskId) || selectedTemplate?.purpose === 'marketing';
   const missingBranding = isMarketing ? getMissingMarketingBrandingFields(brandingQ.data) : [];
   const consent = consentQ.data ?? 'unknown';
   const marketingBlockReason = !isMarketing
@@ -135,6 +139,7 @@ export function WhatsAppAssistButton({
         accountId: target.parent.kind === 'account' ? target.parent.id : undefined,
         opportunityId: target.parent.kind === 'opportunity' ? target.parent.id : undefined,
         contactId: target.contactId,
+        followupTaskId,
       });
     },
     onSuccess: () => {
@@ -146,6 +151,8 @@ export function WhatsAppAssistButton({
       void queryClient.invalidateQueries({ queryKey: whatsappKeys.all });
       // Recordatorios de "Hoy" (my-day): el enviado pasa a "Enviado hoy".
       void queryClient.invalidateQueries({ queryKey: ['today_reminders'] });
+      // Recompras: la tarea queda hecha y, si se repite, aparece la siguiente.
+      if (followupTaskId) void queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
     onError: (err) =>
       setSaveError(err instanceof Error ? err.message : 'No pudimos registrar la actividad.'),

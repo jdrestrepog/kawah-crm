@@ -63,6 +63,8 @@ export interface WhatsAppSendInput {
   accountId?: string;
   contactId?: string;
   opportunityId?: string;
+  /** Recompra o recomendación programada: se envía y se da por hecha. */
+  followupTaskId?: string;
 }
 
 /**
@@ -70,6 +72,14 @@ export interface WhatsAppSendInput {
  * autorización, "No contactar" y tope semanal cuando es publicitario.
  */
 export async function registerWhatsAppSend(input: WhatsAppSendInput): Promise<string> {
+  if (input.followupTaskId) {
+    const { data, error } = await supabase.rpc('send_followup', {
+      p_task_id: input.followupTaskId,
+      p_body: input.body,
+    });
+    if (error) throw new Error(error.message);
+    return data;
+  }
   const { data, error } = await supabase.rpc('register_whatsapp_send', {
     p_body: input.body,
     p_is_marketing: input.isMarketing,

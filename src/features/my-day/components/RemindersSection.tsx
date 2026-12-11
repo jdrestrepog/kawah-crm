@@ -1,5 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { CalendarCheck, Check, FileClock, Gift, Handshake, Phone, Timer } from 'lucide-react';
+import {
+  CalendarCheck,
+  Check,
+  FileClock,
+  Gift,
+  Handshake,
+  Lightbulb,
+  Phone,
+  Repeat,
+  Timer,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
@@ -25,6 +35,16 @@ interface KindConfig {
   detail: (r: TodayReminder) => string;
   urgent?: boolean;
 }
+
+/** Producto u oferta y, si se pasó la fecha, desde cuándo está pendiente. */
+function followupDetail(r: TodayReminder): string {
+  const overdue = r.appointment_date && r.appointment_date < todayInBogota();
+  return [r.detail, overdue ? `Pendiente desde ${formatAppointmentDate(r.appointment_date)}` : null]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+const FOLLOWUP_KINDS: Kind[] = ['repurchase', 'recommendation'];
 
 /** Orden de las secciones: lo más urgente para vender, primero. */
 const KINDS: [Kind, KindConfig][] = [
@@ -67,6 +87,24 @@ const KINDS: [Kind, KindConfig][] = [
       icon: Handshake,
       action: 'Dar la bienvenida',
       detail: (r) => (r.detail ? `Ganó: ${r.detail}` : ''),
+    },
+  ],
+  [
+    'repurchase',
+    {
+      title: 'Recompras de hoy',
+      icon: Repeat,
+      action: 'Escribir',
+      detail: (r) => followupDetail(r),
+    },
+  ],
+  [
+    'recommendation',
+    {
+      title: 'Recomendaciones de hoy',
+      icon: Lightbulb,
+      action: 'Recomendar',
+      detail: (r) => followupDetail(r),
     },
   ],
   [
@@ -149,8 +187,14 @@ function ReminderRow({
                 extraVars={{
                   fecha_cita: formatAppointmentDate(reminder.appointment_date),
                   hora_cita: formatAppointmentTime(reminder.appointment_time),
+                  producto: reminder.detail,
                 }}
                 label={config.action}
+                followupTaskId={
+                  FOLLOWUP_KINDS.includes(reminder.kind)
+                    ? (reminder.task_id ?? undefined)
+                    : undefined
+                }
               />
             )}
           </>

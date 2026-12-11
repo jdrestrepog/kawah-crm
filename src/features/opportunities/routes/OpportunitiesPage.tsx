@@ -1,3 +1,4 @@
+import { ScheduleFollowupDialog } from '@/features/tasks';
 import { canEditOpportunities } from '@/lib/permissions';
 import {
   DndContext,
@@ -55,6 +56,7 @@ export function OpportunitiesPage() {
     stageId: string;
   } | null>(null);
   const [moveError, setMoveError] = useState<string | null>(null);
+  const [wonOpportunity, setWonOpportunity] = useState<BoardOpportunity | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -83,6 +85,10 @@ export function OpportunitiesPage() {
       {
         onError: (e) =>
           setMoveError(e instanceof Error ? e.message : 'No se pudo mover la oportunidad.'),
+        // Al ganar, se ofrece programar la recompra (entrega 1F manual)
+        onSuccess: () => {
+          if (stage.kind === 'won') setWonOpportunity(opportunity);
+        },
       },
     );
   }
@@ -221,6 +227,21 @@ export function OpportunitiesPage() {
           if (!stage) return;
           await move.mutateAsync({ id: pendingLost.opportunity.id, stage, lost });
           setPendingLost(null);
+        }}
+      />
+
+      <ScheduleFollowupDialog
+        open={Boolean(wonOpportunity)}
+        onClose={() => setWonOpportunity(null)}
+        title="¡Ganada! ¿Programar recompra?"
+        description="Si el cliente volverá a necesitarlo, déjalo programado ahora. Ese día aparece en Hoy con el WhatsApp listo."
+        cancelLabel="Ahora no"
+        target={{
+          accountId: wonOpportunity?.account_id,
+          contactId: wonOpportunity?.contact_id,
+          opportunityId: wonOpportunity?.id,
+          offer: wonOpportunity?.name,
+          ownerId: wonOpportunity?.owner_id,
         }}
       />
     </div>
