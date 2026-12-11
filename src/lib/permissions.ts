@@ -34,3 +34,18 @@ export function canExportData(role: UserRole, canExportFlag: boolean): boolean {
 export function canManageCases(role: UserRole): boolean {
   return role === 'admin' || role === 'manager' || role === 'support';
 }
+
+/** Crear segmentos y campañas, activarlas y ver su reporte (RF-36, RF-37, RF-45). */
+export function canManageCampaigns(role: UserRole): boolean {
+  return role === 'admin' || role === 'manager';
+}
+
+/** Trabajar la cola de campañas por WhatsApp; soporte no participa (RF-38). */
+export function canWorkCampaigns(role: UserRole): boolean {
+  return role !== 'support';
+}
+
+/** El asistente no crea ni edita oportunidades (opción A, 10 dic. 2026). */
+export function canEditOpportunities(role: UserRole): boolean {
+  return role !== 'support' && role !== 'assistant';
+}

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -13,7 +13,8 @@ import {
   whatsappKeys,
   type MessageSubject,
 } from '../api/whatsapp-api';
-import { buildWhatsAppUrl, normalizeWhatsAppPhone, renderTemplate } from '../render-template';
+import { useWhatsAppReturn } from '../hooks/useWhatsAppReturn';
+import { normalizeWhatsAppPhone, renderTemplate } from '../render-template';
 
 export interface WhatsAppTarget {
   firstName: string;
@@ -47,8 +48,7 @@ export function WhatsAppAssistButton({
   const [selectedTemplateId, setSelectedTemplateId] = useState('');
   const [messageText, setMessageText] = useState('');
   const [missingVars, setMissingVars] = useState<string[]>([]);
-  const [awaitingReturn, setAwaitingReturn] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
+  const { openWhatsApp, returned: showConfirm, reset: resetReturn } = useWhatsAppReturn();
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const validPhone = normalizeWhatsAppPhone(target.phone);
@@ -114,22 +114,6 @@ export function WhatsAppAssistButton({
     setMissingVars(rendered.missing);
   }
 
-  useEffect(() => {
-    if (!awaitingReturn) return;
-    function onReturn() {
-      if (document.visibilityState === 'visible') {
-        setAwaitingReturn(false);
-        setShowConfirm(true);
-      }
-    }
-    window.addEventListener('focus', onReturn);
-    document.addEventListener('visibilitychange', onReturn);
-    return () => {
-      window.removeEventListener('focus', onReturn);
-      document.removeEventListener('visibilitychange', onReturn);
-    };
-  }, [awaitingReturn]);
-
   const registerActivityMut = useMutation({
     mutationFn: (responded: boolean) => {
       const text = messageText.trim() || 'Mensaje enviado por WhatsApp';
@@ -144,20 +128,18 @@ export function WhatsAppAssistButton({
     },
     onSuccess: () => {
       setSaveError(null);
-      setShowConfirm(false);
+      resetReturn();
       setOpen(false);
       void queryClient.invalidateQueries({ queryKey: ['activities'] });
       void queryClient.invalidateQueries({ queryKey: ['leads'] });
       void queryClient.invalidateQueries({ queryKey: whatsappKeys.all });
     },
-    onError: (err) => setSaveError(err instanceof Error ? err.message : 'No pudimos registrar la actividad.'),
+    onError: (err) =>
+      setSaveError(err instanceof Error ? err.message : 'No pudimos registrar la actividad.'),
   });
 
   function handleOpenWhatsApp() {
-    const url = buildWhatsAppUrl(target.phone, messageText);
-    if (!url) return;
-    window.open(url, '_blank', 'noopener,noreferrer');
-    setAwaitingReturn(true);
+    openWhatsApp(target.phone, messageText);
   }
 
   return (
@@ -169,7 +151,7 @@ export function WhatsAppAssistButton({
         disabled={!validPhone}
         title={validPhone ? 'Enviar WhatsApp asistido' : 'Sin teléfono válido para WhatsApp'}
         onClick={() => {
-          setShowConfirm(false);
+          resetReturn();
           setSaveError(null);
           setOpen(true);
         }}
@@ -183,9 +165,7 @@ export function WhatsAppAssistButton({
         onClose={() => setOpen(false)}
         title={`WhatsApp a ${target.firstName}`}
         description={
-          validPhone
-            ? `Destino: +${validPhone}`
-            : 'Este registro no tiene un teléfono válido.'
+          validPhone ? `Destino: +${validPhone}` : 'Este registro no tiene un teléfono válido.'
         }
       >
         {showConfirm ? (
@@ -219,7 +199,7 @@ export function WhatsAppAssistButton({
                 variant="ghost"
                 disabled={registerActivityMut.isPending}
                 onClick={() => {
-                  setShowConfirm(false);
+                  resetReturn();
                   setOpen(false);
                 }}
               >

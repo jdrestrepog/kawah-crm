@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { LoadingState, PageHeader } from '@/components/ui/States';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { LoginPage } from '@/features/auth/LoginPage';
-import { canViewReports } from '@/lib/permissions';
+import { canViewReports, canWorkCampaigns } from '@/lib/permissions';
 
 // Carga diferida por funcionalidad (docs/lineamientos-frontend.md §5)
 const LeadsPage = lazy(() => import('@/features/leads').then((m) => ({ default: m.LeadsPage })));
@@ -32,6 +32,15 @@ const MyDayPage = lazy(() => import('@/features/my-day').then((m) => ({ default:
 const PlatformPage = lazy(() =>
   import('@/features/platform').then((m) => ({ default: m.PlatformPage })),
 );
+const CampaignsPage = lazy(() =>
+  import('@/features/campaigns').then((m) => ({ default: m.CampaignsPage })),
+);
+const CampaignDetailPage = lazy(() =>
+  import('@/features/campaigns').then((m) => ({ default: m.CampaignDetailPage })),
+);
+const CampaignQueuePage = lazy(() =>
+  import('@/features/campaigns').then((m) => ({ default: m.CampaignQueuePage })),
+);
 const SettingsPage = lazy(() =>
   import('@/features/settings').then((m) => ({ default: m.SettingsPage })),
 );
@@ -41,7 +50,7 @@ function NotFound() {
     <div>
       <PageHeader title="Página no encontrada" />
       <Link to="/" className="text-brand underline">
-        Volver a Mi día
+        Volver a Hoy
       </Link>
     </div>
   );
@@ -60,6 +69,11 @@ function RequireCompanyAdmin({ children }: { children: ReactNode }) {
 function RequireReportsAccess({ children }: { children: ReactNode }) {
   const { profile } = useAuth();
   return profile && canViewReports(profile.role) ? children : <Navigate to="/" replace />;
+}
+
+function RequireCampaignsAccess({ children }: { children: ReactNode }) {
+  const { profile } = useAuth();
+  return profile && canWorkCampaigns(profile.role) ? children : <Navigate to="/" replace />;
 }
 
 function NoCompany() {
@@ -111,6 +125,36 @@ export function AppRoutes() {
                 <RequireReportsAccess>
                   <ReportsPage />
                 </RequireReportsAccess>
+              }
+            />
+          )}
+          {company && (
+            <Route
+              path="/campanas"
+              element={
+                <RequireCampaignsAccess>
+                  <CampaignsPage />
+                </RequireCampaignsAccess>
+              }
+            />
+          )}
+          {company && (
+            <Route
+              path="/campanas/:id"
+              element={
+                <RequireCampaignsAccess>
+                  <CampaignDetailPage />
+                </RequireCampaignsAccess>
+              }
+            />
+          )}
+          {company && (
+            <Route
+              path="/campanas/:id/cola"
+              element={
+                <RequireCampaignsAccess>
+                  <CampaignQueuePage />
+                </RequireCampaignsAccess>
               }
             />
           )}

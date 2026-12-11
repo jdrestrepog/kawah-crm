@@ -64,10 +64,7 @@ export function normalizeWhatsAppPhone(raw: string | null | undefined): string |
   return null;
 }
 
-export function buildWhatsAppUrl(
-  rawPhone: string | null | undefined,
-  text: string,
-): string | null {
+export function buildWhatsAppUrl(rawPhone: string | null | undefined, text: string): string | null {
   const phone = normalizeWhatsAppPhone(rawPhone);
   if (!phone) return null;
   const trimmed = text.trim();

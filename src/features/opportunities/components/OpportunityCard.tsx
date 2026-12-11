@@ -12,12 +12,21 @@ interface OpportunityCardProps {
   ownerName: string;
   onMove: (opportunity: BoardOpportunity, stageId: string) => void;
   overlay?: boolean;
+  /** Sin permiso para mover (rol asistente): ni arrastre ni selector de etapa. */
+  readOnly?: boolean;
 }
 
-export function OpportunityCard({ opportunity, stages, ownerName, onMove, overlay }: OpportunityCardProps) {
+export function OpportunityCard({
+  opportunity,
+  stages,
+  ownerName,
+  onMove,
+  overlay,
+  readOnly,
+}: OpportunityCardProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: opportunity.id,
-    disabled: overlay,
+    disabled: overlay || readOnly,
   });
   const days = daysInStage(opportunity.stage_changed_at);
   const stale = opportunity.status === 'open' && days >= STALE_DAYS;
@@ -27,9 +36,10 @@ export function OpportunityCard({ opportunity, stages, ownerName, onMove, overla
       ref={setNodeRef}
       {...attributes}
       {...listeners}
-      aria-roledescription="Tarjeta arrastrable"
+      aria-roledescription={readOnly ? undefined : 'Tarjeta arrastrable'}
       className={cn(
-        'cursor-grab touch-none rounded-control border border-border bg-card p-3 text-left active:cursor-grabbing',
+        'rounded-control border border-border bg-card p-3 text-left',
+        !readOnly && 'cursor-grab touch-none active:cursor-grabbing',
         isDragging && 'opacity-40',
         overlay && 'shadow-floating',
       )}
@@ -42,7 +52,9 @@ export function OpportunityCard({ opportunity, stages, ownerName, onMove, overla
       >
         {opportunity.accounts?.name ?? '—'}
       </Link>
-      <p className="mt-2 text-right font-semibold text-foreground tabular-nums">{formatCOP(opportunity.amount)}</p>
+      <p className="mt-2 text-right font-semibold text-foreground tabular-nums">
+        {formatCOP(opportunity.amount)}
+      </p>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="truncate">{ownerName}</span>
         {stale ? (
@@ -54,7 +66,7 @@ export function OpportunityCard({ opportunity, stages, ownerName, onMove, overla
           <span>Cierre {formatBogotaDate(`${opportunity.expected_close_date}T12:00:00Z`)}</span>
         ) : null}
       </div>
-      {!overlay && (
+      {!overlay && !readOnly && (
         // Alternativa a arrastrar: celular, teclado y lectores de pantalla
         <select
           aria-label={`Mover ${opportunity.name} a otra etapa`}
