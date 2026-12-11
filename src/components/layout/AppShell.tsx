@@ -17,7 +17,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthProvider';
 import { NotificationsBell } from '../../features/notifications';
 import { GlobalSearchBar } from '../../features/search';
-import { canConfigureCompany, ROLE_LABELS } from '../../lib/permissions';
+import { canConfigureCompany, canViewReports, ROLE_LABELS } from '../../lib/permissions';
 import { KawahLogo } from '../brand/KawahLogo';
 
 interface AppShellProps {
@@ -29,7 +29,7 @@ export function AppShell({ children }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
-    { to: '/', label: 'Mi día', icon: Sun, show: Boolean(company) },
+    { to: '/', label: 'Hoy', icon: Sun, show: Boolean(company) },
     {
       to: '/leads',
       label: 'Leads',
@@ -45,7 +45,12 @@ export function AppShell({ children }: AppShellProps) {
     },
     { to: '/cuentas', label: 'Cuentas', icon: Building, show: Boolean(company) },
     { to: '/casos', label: 'Casos', icon: LifeBuoy, show: Boolean(company) },
-    { to: '/reportes', label: 'Reportes', icon: BarChart3, show: Boolean(company) },
+    {
+      to: '/reportes',
+      label: 'Reportes',
+      icon: BarChart3,
+      show: Boolean(company) && (profile ? canViewReports(profile.role) : false),
+    },
     {
       to: '/datos',
       label: 'Importar / Exportar',
