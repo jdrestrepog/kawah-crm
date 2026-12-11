@@ -48,11 +48,13 @@ export function TemplatesTab({ companyId }: { companyId: string }) {
       setBody('');
       queryClient.invalidateQueries({ queryKey: templateKeys.all(companyId) });
     },
-    onError: (err) => setErrorMsg(err instanceof Error ? err.message : 'Error al guardar plantilla.'),
+    onError: (err) =>
+      setErrorMsg(err instanceof Error ? err.message : 'Error al guardar plantilla.'),
   });
 
   const toggleMut = useMutation({
-    mutationFn: ({ id, active }: { id: string; active: boolean }) => toggleMessageTemplate(id, active),
+    mutationFn: ({ id, active }: { id: string; active: boolean }) =>
+      toggleMessageTemplate(id, active),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: templateKeys.all(companyId) }),
   });
 

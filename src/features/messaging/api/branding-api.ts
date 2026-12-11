@@ -44,14 +44,8 @@ export function companyBrandingQuery(companyId: string) {
   return queryOptions({
     queryKey: brandingKeys.company(companyId),
     queryFn: async (): Promise<CompanyBranding | null> => {
-      const fromFn = supabase.from as unknown as (table: string) => {
-        select: (cols: string) => {
-          eq: (col: string, val: string) => {
-            maybeSingle: () => Promise<{ data: unknown; error: { message: string } | null }>;
-          };
-        };
-      };
-      const { data, error } = await fromFn('company_branding')
+      const { data, error } = await supabase
+        .from('company_branding')
         .select(
           'company_id, trade_name, legal_name, tax_id, phone, whatsapp, contact_email, address, city, website, business_hours, signature, privacy_policy_url',
         )
@@ -68,15 +62,8 @@ export async function upsertCompanyBranding(
   companyId: string,
   values: Omit<CompanyBranding, 'company_id'>,
 ): Promise<void> {
-  const fromFn = supabase.from as unknown as (table: string) => {
-    upsert: (
-      row: Record<string, unknown>,
-      opts: { onConflict: string },
-    ) => Promise<{ error: { message: string } | null }>;
-  };
-  const { error } = await fromFn('company_branding').upsert(
-    { company_id: companyId, ...values },
-    { onConflict: 'company_id' },
-  );
+  const { error } = await supabase
+    .from('company_branding')
+    .upsert({ company_id: companyId, ...values }, { onConflict: 'company_id' });
   if (error) throw new Error(error.message);
 }

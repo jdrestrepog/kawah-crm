@@ -6,6 +6,7 @@ import {
   KanbanSquare,
   LifeBuoy,
   LogOut,
+  Megaphone,
   Menu,
   Settings,
   Sun,
@@ -17,7 +18,12 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthProvider';
 import { NotificationsBell } from '../../features/notifications';
 import { GlobalSearchBar } from '../../features/search';
-import { canConfigureCompany, canViewReports, ROLE_LABELS } from '../../lib/permissions';
+import {
+  canConfigureCompany,
+  canViewReports,
+  canWorkCampaigns,
+  ROLE_LABELS,
+} from '../../lib/permissions';
 import { KawahLogo } from '../brand/KawahLogo';
 
 interface AppShellProps {
@@ -45,6 +51,12 @@ export function AppShell({ children }: AppShellProps) {
     },
     { to: '/cuentas', label: 'Cuentas', icon: Building, show: Boolean(company) },
     { to: '/casos', label: 'Casos', icon: LifeBuoy, show: Boolean(company) },
+    {
+      to: '/campanas',
+      label: 'Campañas',
+      icon: Megaphone,
+      show: Boolean(company) && (profile ? canWorkCampaigns(profile.role) : false),
+    },
     {
       to: '/reportes',
       label: 'Reportes',

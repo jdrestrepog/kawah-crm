@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ban } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { supabase } from '@/lib/supabase';
+import { markDoNotContact, whatsappKeys } from '../api/whatsapp-api';
 
 /**
  * Botón "No contactar" en un clic (RF-43, spec v0.4).
@@ -19,21 +19,10 @@ export function DoNotContactButton({
   const [done, setDone] = useState(false);
 
   const mut = useMutation({
-    mutationFn: async () => {
-      const rpcInvoker = supabase.rpc as unknown as (
-        fn: string,
-        args: Record<string, unknown>,
-      ) => Promise<{ error: { message: string } | null }>;
-      const { error } = await rpcInvoker('mark_do_not_contact', {
-        p_subject_type: subjectType,
-        p_subject_id: subjectId,
-        p_channel: 'whatsapp',
-      });
-      if (error) throw new Error(error.message);
-    },
+    mutationFn: () => markDoNotContact({ type: subjectType, id: subjectId }),
     onSuccess: () => {
       setDone(true);
-      queryClient.invalidateQueries({ queryKey: ['wa_consent'] });
+      void queryClient.invalidateQueries({ queryKey: whatsappKeys.all });
     },
   });
 

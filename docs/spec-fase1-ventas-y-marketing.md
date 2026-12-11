@@ -1,4 +1,4 @@
-# Kawah CRM — Spec fase 1: Vender más (v0.4)
+# Kawah CRM — Spec fase 1: Vender más (v0.5)
 
 Dec 10, 2026 · @Juan David Rpo
 
@@ -59,7 +59,7 @@ Conclusión: el núcleo de registro está completo. Lo que falta es la parte **p
 | Gerente / administrador | Crear campañas y plantillas, encender automatizaciones, ver resultados | \[S\] |
 | Cliente final (persona que recibe) | Mensajes pertinentes y poder darse de baja | \[S\] |
 
-**Rol asistente \[C\]:** se crea el rol "asistente" para la secretaria o asistente comercial. Ve la agenda y los registros de toda la empresa, registra actividades, envía por WhatsApp, crea, reprograma y reasigna tareas; no ve reportes, no exporta, no administra usuarios ni configura campañas o automatizaciones. Se suma a la matriz de permisos del spec principal.
+**Rol asistente \[C\]:** se crea el rol "asistente" para la secretaria o asistente comercial. Ve la agenda y los registros de toda la empresa, registra actividades, envía por WhatsApp, crea, reprograma y reasigna tareas; no ve reportes, no exporta, no administra usuarios ni configura campañas o automatizaciones. Edita leads, cuentas y contactos, pero no crea ni mueve oportunidades; al convertir un lead crea cuenta y contacto sin oportunidad (opción A, decisión del 10 de diciembre de 2026) \[C\]. Se suma a la matriz de permisos del spec principal.
 
 ## 5. Flujos
 
@@ -275,6 +275,7 @@ Orden: **1A → 1B → 1C → 1D → 1E**. Ninguna entrega del PMV depende de se
 | Año de nacimiento | Opcional |
 | Cumpleaños | Mensaje publicitario: requiere autorización |
 | Tope publicitario | Un mensaje publicitario por persona por semana |
+| Rol asistente: edición | Opción A: edita leads, cuentas y contactos; no crea ni mueve oportunidades |
 | Marca por empresa | Cada empresa carga su logo, colores y datos básicos; se usan en todo lo que sale hacia sus clientes |
 
 ### Pendientes
