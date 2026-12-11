@@ -14,7 +14,7 @@ import {
   type MessageSubject,
 } from '../api/whatsapp-api';
 import { useWhatsAppReturn } from '../hooks/useWhatsAppReturn';
-import { normalizeWhatsAppPhone, renderTemplate } from '../render-template';
+import { normalizeWhatsAppPhone, renderTemplate, type TemplateVars } from '../render-template';
 
 export interface WhatsAppTarget {
   firstName: string;
@@ -35,9 +35,17 @@ function subjectOf(target: WhatsAppTarget): MessageSubject | null {
 export function WhatsAppAssistButton({
   target,
   size = 'sm',
+  defaultTemplateId,
+  extraVars,
+  label = 'WhatsApp',
 }: {
   target: WhatsAppTarget;
   size?: 'sm' | 'md';
+  /** Plantilla elegida al abrir (recordatorios de "Hoy"). */
+  defaultTemplateId?: string | null;
+  /** Variables propias del recordatorio, como fecha y hora de la cita. */
+  extraVars?: Pick<TemplateVars, 'fecha_cita' | 'hora_cita'>;
+  label?: string;
 }) {
   const { company, profile } = useAuth();
   const queryClient = useQueryClient();
@@ -53,13 +61,15 @@ export function WhatsAppAssistButton({
 
   const validPhone = normalizeWhatsAppPhone(target.phone);
 
+  // Con plantilla por defecto se precargan (caché compartida) para aplicarla al abrir.
+  const preload = open || Boolean(defaultTemplateId);
   const templatesQ = useQuery({
     ...messageTemplatesQuery(companyId),
-    enabled: open && Boolean(companyId),
+    enabled: preload && Boolean(companyId),
   });
   const brandingQ = useQuery({
     ...companyBrandingQuery(companyId),
-    enabled: open && Boolean(companyId),
+    enabled: preload && Boolean(companyId),
   });
   const consentQ = useQuery({
     ...whatsappConsentQuery(companyId, subject ?? { type: 'lead', id: '' }),
@@ -109,6 +119,7 @@ export function WhatsAppAssistButton({
       sitio_web: b?.website,
       horario: b?.business_hours,
       firma: b?.signature,
+      ...extraVars,
     });
     setMessageText(rendered.text);
     setMissingVars(rendered.missing);
@@ -133,6 +144,8 @@ export function WhatsAppAssistButton({
       void queryClient.invalidateQueries({ queryKey: ['activities'] });
       void queryClient.invalidateQueries({ queryKey: ['leads'] });
       void queryClient.invalidateQueries({ queryKey: whatsappKeys.all });
+      // Recordatorios de "Hoy" (my-day): el enviado pasa a "Enviado hoy".
+      void queryClient.invalidateQueries({ queryKey: ['today_reminders'] });
     },
     onError: (err) =>
       setSaveError(err instanceof Error ? err.message : 'No pudimos registrar la actividad.'),
@@ -153,11 +166,12 @@ export function WhatsAppAssistButton({
         onClick={() => {
           resetReturn();
           setSaveError(null);
+          if (defaultTemplateId && !selectedTemplateId) applyTemplate(defaultTemplateId);
           setOpen(true);
         }}
       >
         <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-        WhatsApp
+        {label}
       </Button>
 
       <Dialog

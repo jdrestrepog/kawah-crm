@@ -9,6 +9,8 @@ export interface TemplateVars {
   sitio_web?: string | null;
   horario?: string | null;
   firma?: string | null;
+  fecha_cita?: string | null;
+  hora_cita?: string | null;
 }
 
 export const SUPPORTED_TEMPLATE_VARS = [
@@ -22,6 +24,8 @@ export const SUPPORTED_TEMPLATE_VARS = [
   'sitio_web',
   'horario',
   'firma',
+  'fecha_cita',
+  'hora_cita',
 ] as const;
 
 const VAR_REGEX = /\{([a-z_]+)\}/g;

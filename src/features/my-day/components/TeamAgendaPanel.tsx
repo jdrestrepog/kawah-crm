@@ -33,7 +33,11 @@ const teamTaskSchema = z.object({
   account_id: z.string().nullable(),
   opportunity_id: z.string().nullable(),
   leads: z
-    .object({ first_name: z.string(), last_name: z.string().nullable(), phone: z.string().nullable() })
+    .object({
+      first_name: z.string(),
+      last_name: z.string().nullable(),
+      phone: z.string().nullable(),
+    })
     .nullable()
     .optional(),
   accounts: z.object({ name: z.string(), phone: z.string().nullable() }).nullable().optional(),
@@ -78,8 +82,14 @@ export function TeamAgendaPanel({ companyId }: { companyId: string }) {
     queryFn: async (): Promise<TeamTask[]> => {
       const fromFn = supabase.from as unknown as (table: string) => {
         select: (cols: string) => {
-          lte: (col: string, val: string) => {
-            order: (col: string, opts: { ascending: boolean; nullsFirst?: boolean }) => Promise<{
+          lte: (
+            col: string,
+            val: string,
+          ) => {
+            order: (
+              col: string,
+              opts: { ascending: boolean; nullsFirst?: boolean },
+            ) => Promise<{
               data: unknown;
               error: { message: string } | null;
             }>;
@@ -160,9 +170,7 @@ export function TeamAgendaPanel({ companyId }: { companyId: string }) {
       const ta = a.due_time ?? '99:99';
       const tb = b.due_time ?? '99:99';
       if (ta !== tb) return ta.localeCompare(tb);
-      return (memberMap.get(a.assigned_to) ?? '').localeCompare(
-        memberMap.get(b.assigned_to) ?? '',
-      );
+      return (memberMap.get(a.assigned_to) ?? '').localeCompare(memberMap.get(b.assigned_to) ?? '');
     });
     for (const task of sorted) {
       const key = task.due_time ? task.due_time.slice(0, 5) : 'Sin hora';
@@ -277,8 +285,7 @@ export function TeamAgendaPanel({ companyId }: { companyId: string }) {
               <ul className="divide-y divide-border">
                 {items.map((task) => {
                   const phone = task.leads?.phone ?? task.accounts?.phone ?? null;
-                  const firstName =
-                    task.leads?.first_name ?? task.accounts?.name ?? task.title;
+                  const firstName = task.leads?.first_name ?? task.accounts?.name ?? task.title;
                   const parent = task.lead_id
                     ? ({ kind: 'lead', id: task.lead_id } as const)
                     : task.account_id
@@ -288,7 +295,10 @@ export function TeamAgendaPanel({ companyId }: { companyId: string }) {
                         : null;
 
                   return (
-                    <li key={task.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <li
+                      key={task.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3"
+                    >
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-foreground">
                           {task.title}{' '}

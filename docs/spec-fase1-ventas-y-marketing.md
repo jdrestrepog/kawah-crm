@@ -1,4 +1,4 @@
-# Kawah CRM — Spec fase 1: Vender más (v0.5)
+# Kawah CRM — Spec fase 1: Vender más (v0.6)
 
 Dec 10, 2026 · @Juan David Rpo
 
@@ -277,6 +277,13 @@ Orden: **1A → 1B → 1C → 1D → 1E**. Ninguna entrega del PMV depende de se
 | Tope publicitario | Un mensaje publicitario por persona por semana |
 | Rol asistente: edición | Opción A: edita leads, cuentas y contactos; no crea ni mueve oportunidades |
 | Marca por empresa | Cada empresa carga su logo, colores y datos básicos; se usan en todo lo que sale hacia sus clientes |
+
+### Notas de implementación: recordatorios en "Hoy" (entrega 1D)
+
+- [S] Se configuran en Configuración → Recordatorios: encendido y plantilla por recordatorio. Cada empresa nace con dos plantillas de ejemplo ("Cumpleaños", publicitaria, y "Confirmar cita de mañana", transaccional) y ambos recordatorios encendidos.
+- [S] "Citas de mañana por confirmar" son las tareas abiertas de tipo reunión o demostración con fecha de mañana. Variables nuevas: `{fecha_cita}` y `{hora_cita}`.
+- [S] Los cumpleaños del 29 de febrero aparecen el 28 en años no bisiestos.
+- [S] Un recordatorio se marca "Enviado hoy" si ese día ya hay un WhatsApp registrado para esa persona. En Mío salen los registros propios (dueño del lead o de la cuenta, tarea asignada); en Equipo, los de toda la empresa.
 
 ### Pendientes
 

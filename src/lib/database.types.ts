@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      automations: {
+        Row: {
+          company_id: string
+          created_at: string
+          enabled: boolean
+          kind: Database["public"]["Enums"]["automation_kind"]
+          template_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          enabled?: boolean
+          kind: Database["public"]["Enums"]["automation_kind"]
+          template_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          enabled?: boolean
+          kind?: Database["public"]["Enums"]["automation_kind"]
+          template_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       campaign_recipients: {
         Row: {
           account_id: string | null
@@ -2165,6 +2196,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      today_reminders: {
+        Args: { p_scope?: string }
+        Returns: {
+          account_id: string | null
+          appointment_date: string | null
+          appointment_time: string | null
+          appointment_title: string | null
+          block_reason: string | null
+          contact_id: string | null
+          first_name: string
+          kind: Database["public"]["Enums"]["automation_kind"]
+          last_name: string | null
+          lead_id: string | null
+          owner_id: string
+          phone: string | null
+          sent_today: boolean
+          task_id: string | null
+          template_id: string | null
+        }[]
+      }
       activate_campaign: { Args: { p_campaign_id: string }; Returns: Json }
       campaign_report: {
         Args: { p_campaign_id: string }
@@ -2441,6 +2492,7 @@ export type Database = {
         | "email"
         | "meeting"
         | "note"
+      automation_kind: "birthday" | "appointment_reminder"
       campaign_recipient_status:
         | "pending"
         | "sent"
@@ -2605,6 +2657,7 @@ export const Constants = {
       account_kind: ["business", "person"],
       account_status: ["prospect", "customer", "former_customer"],
       activity_type: ["call", "whatsapp", "visit", "email", "meeting", "note"],
+      automation_kind: ["birthday", "appointment_reminder"],
       campaign_recipient_status: [
         "pending",
         "sent",
