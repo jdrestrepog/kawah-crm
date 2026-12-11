@@ -1,4 +1,4 @@
-# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.6)
+# Kawah CRM — Spec: Centro de ayuda dentro del CRM, "¿Cómo lo hago?" (v0.7)
 
 Dec 12, 2026 · @Juan David Rpo
 
@@ -89,7 +89,7 @@ flowchart LR
 | Tema | Decisión |
 | --- | --- |
 | Almacenamiento | Bucket público `ayuda-videos` en Supabase Storage (migración 19). Lectura pública; nadie sube desde el CRM, solo con la llave de servicio. Máximo 5 MB por archivo \[C\] |
-| Formato | Video corto en bucle sin sonido, en vez de GIF: WebM y MP4 (H.264), 8 a 20 segundos, 1280 × 800, meta menos de 1,5 MB por clip, con una imagen de portada \[S\] |
+| Formato | Video corto en bucle sin sonido, en vez de GIF: WebM y MP4 (H.264), 8 a 20 segundos, 1280 × 800, meta menos de 1,5 MB por clip, con una portada PNG (el ffmpeg disponible no trae WebP). Resultado: 90 a 200 KB por clip \[S\] |
 | Datos | Empresa **Café Demo (Kawah)** con datos inventados y correos `@example.com`. Usuarios demo: administrador, vendedor y asistente \[C\] |
 | Cómo se crea la demo | Script `scripts/demo/seed-demo.mjs`, no una migración: así la demo nunca llega a PROD y la contraseña no queda en el repositorio (va en `.env.demo.local`, ignorado por git). Se niega a correr fuera de DEV o local. Idempotente: borra y vuelve a crear la empresa con fechas relativas a hoy \[C, con ajuste de Claude\] |
 | Grabación | Script `scripts/demo/record-videos.mjs` con Playwright: inicia sesión con el usuario demo, hace cada recorrido y graba. Al cambiar una pantalla se regraban todos con un comando \[S\] |
@@ -111,6 +111,8 @@ flowchart LR
 | `recordatorios-configurar` | Si eres administrador |
 | `importar-csv` | Importar / Exportar |
 | `reportes-lunes` | Mide qué funciona |
+
+**Estado (13 dic.):** los 12 clips están grabados y subidos a DEV. Comandos en `scripts/demo/README.md`. La grabación encontró tres errores reales del CRM, ya corregidos: importar CSV y otras 9 llamadas a Supabase fallaban en ejecución, Reportes quedaba en blanco con datos semanales, y los campos de Marca no tenían etiqueta accesible.
 
 ### H4. Empieza en 30 minutos con avance real (P1)
 

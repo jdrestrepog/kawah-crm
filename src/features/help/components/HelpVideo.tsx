@@ -55,7 +55,7 @@ export function HelpVideo({ name }: { name: VideoClipName }) {
           loop
           playsInline
           preload="none"
-          poster={visible ? videoClipUrl(base, name, 'webp') : undefined}
+          poster={visible ? videoClipUrl(base, name, 'png') : undefined}
           aria-label={label}
           onPlay={() => setPaused(false)}
           onPause={() => setPaused(true)}

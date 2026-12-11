@@ -2,7 +2,7 @@
  * Catálogo de videos de la ayuda (H-08). Lo usan las guías (bloque
  * ```kawah-video) y el script de grabación (scripts/demo/record-videos.spec.ts).
  * Los archivos viven en el bucket público "ayuda-videos" de Supabase Storage:
- * <nombre>.webm, <nombre>.mp4 y <nombre>.webp (portada).
+ * <nombre>.webm, <nombre>.mp4 y <nombre>.png (portada).
  */
 export const VIDEO_CLIPS = {
   'hoy-whatsapp': 'De Hoy a WhatsApp y de vuelta a "Sí, se envió"',
@@ -31,7 +31,7 @@ export function isVideoClipName(name: string): name is VideoClipName {
 export function videoClipUrl(
   supabaseUrl: string,
   name: VideoClipName,
-  ext: 'webm' | 'mp4' | 'webp',
+  ext: 'webm' | 'mp4' | 'png',
 ): string {
   return `${supabaseUrl.replace(/\/$/, '')}/storage/v1/object/public/${VIDEO_BUCKET}/${name}.${ext}`;
 }
